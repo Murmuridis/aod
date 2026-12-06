@@ -1,0 +1,464 @@
+package nl.mikem.aod
+
+import android.Manifest
+import android.app.NotificationManager
+import android.app.TimePickerDialog
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.widget.TextViewCompat
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipDrawable
+import com.google.android.material.chip.ChipGroup
+import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.slider.Slider
+import com.google.android.material.R as M
+
+/** Настройки AOD и проверка разрешений. */
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var p: Prefs
+    private lateinit var list: LinearLayout
+    private lateinit var status: TextView
+    private lateinit var permsBox: LinearLayout
+    private lateinit var photosLabel: TextView
+    private lateinit var enableSwitch: MaterialSwitch
+
+    private val pickPhotos = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNullOrEmpty()) return@registerForActivityResult
+        val current = p.photos.toMutableList()
+        uris.forEach { uri ->
+            try {
+                contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                val s = uri.toString()
+                if (s !in current) current.add(s)
+            } catch (e: Exception) {
+            }
+        }
+        p.photos = current.takeLast(60)
+        if (p.photoStyle == "off") p.photoStyle = "frame"
+        updatePhotosLabel()
+    }
+
+    private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        refresh()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        p = Prefs(this)
+        AodService.createChannels(this)
+        build()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (p.enabled) AodService.start(this)
+        refresh()
+    }
+
+    // ---------------------------------------------------------------- состояние
+
+    private fun refresh() {
+        enableSwitch.isChecked = p.enabled
+        val overlay = Settings.canDrawOverlays(this)
+        val reason = AodService.blockReason(this)
+        status.text = when {
+            !p.enabled -> "AOD выключен. Включи переключатель ниже."
+            !overlay && !fsiAllowed() -> "Нужно разрешение «Поверх других приложений» — без него экран AOD не появится."
+            reason != null -> "Включён, но сейчас не показывается: $reason."
+            else -> "Работает. Погаси экран кнопкой питания или дождись тайм-аута — появятся часы."
+        }
+        renderPermissions()
+        updatePhotosLabel()
+    }
+
+    private fun fsiAllowed(): Boolean =
+        Build.VERSION.SDK_INT >= 34 && getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
+
+    private fun notificationsAllowed(): Boolean =
+        Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+
+    private fun batteryFree(): Boolean =
+        getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
+
+    private fun renderPermissions() {
+        permsBox.removeAllViews()
+        permRow(
+            "Поверх других приложений",
+            "Обязательно: так AOD появляется, когда гаснет экран.",
+            Settings.canDrawOverlays(this)
+        ) {
+            startSafe(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+        }
+        permRow(
+            "Без ограничений батареи",
+            "Иначе Samsung усыпит приложение и AOD перестанет появляться.",
+            batteryFree()
+        ) {
+            startSafe(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            permRow(
+                "Уведомления приложения",
+                "Для значка «AOD включён» и запасного способа показа.",
+                notificationsAllowed()
+            ) {
+                askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+        permRow(
+            "Доступ к уведомлениям",
+            "Чтобы показывать значки новых сообщений. Если переключатель серый: " +
+                "Настройки → Приложения → МурAOD → ⋮ → «Разрешить ограниченные настройки».",
+            NotifListener.isAllowed(this),
+            extra = "О приложении" to {
+                startSafe(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+            }
+        ) {
+            startSafe(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        }
+        if (Build.VERSION.SDK_INT >= 34) {
+            permRow(
+                "Полноэкранные уведомления",
+                "Запасной способ показа, если первое разрешение не сработает.",
+                fsiAllowed()
+            ) {
+                startSafe(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:$packageName")))
+            }
+        }
+    }
+
+    private fun startSafe(i: Intent) {
+        try {
+            startActivity(i)
+        } catch (e: Exception) {
+            try {
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+            } catch (e2: Exception) {
+            }
+        }
+    }
+
+    private fun updatePhotosLabel() {
+        if (!::photosLabel.isInitialized) return
+        val n = p.photos.size
+        photosLabel.text = if (n == 0) "Фото не выбраны" else "Выбрано фото: $n (каждый раз новое)"
+    }
+
+    // ---------------------------------------------------------------- экран настроек
+
+    private fun build() {
+        val scroll = ScrollView(this)
+        list = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val pad = dp(16)
+            setPadding(pad, dp(20), pad, dp(32))
+        }
+        scroll.addView(list)
+        setContentView(scroll)
+
+        list.addView(text("МурAOD", M.style.TextAppearance_Material3_HeadlineMedium))
+        status = text("", M.style.TextAppearance_Material3_BodyMedium).apply { alpha = 0.8f }
+        list.addView(status, lp(top = 6))
+
+        // --- главное
+        val main = card()
+        enableSwitch = MaterialSwitch(this).apply {
+            text = "Включить AOD"
+            isChecked = p.enabled
+            setOnCheckedChangeListener { _, on ->
+                if (on == p.enabled) return@setOnCheckedChangeListener
+                p.enabled = on
+                if (on) AodService.start(this@MainActivity) else AodService.stop(this@MainActivity)
+                refresh()
+            }
+        }
+        main.addView(enableSwitch, lp())
+        main.addView(MaterialButton(this).apply {
+            text = "Предпросмотр"
+            setOnClickListener { AodService.launchScreen(this@MainActivity, true) }
+        }, lp(top = 8))
+        main.addView(hint("В предпросмотре одно касание закрывает экран."))
+
+        // --- разрешения
+        section("Разрешения")
+        val permsCard = card()
+        permsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        permsCard.addView(permsBox)
+
+        // --- экран
+        section("Экран")
+        val screen = card()
+        chips(screen, "Часы", listOf("thin" to "Тонкие", "bold" to "Крупные"), p.clockStyle) { p.clockStyle = it }
+        chips(
+            screen, "Цвет",
+            Prefs.COLORS.mapIndexed { i, c -> i.toString() to c.first },
+            p.colorIndex.toString()
+        ) { p.colorIndex = it.toInt() }
+        slider(screen, "Яркость", 1f, 40f, 1f, p.brightness.toFloat(), { "${it.toInt()}%" }) {
+            p.brightness = it.toInt()
+        }
+        chips(
+            screen, "Гасить экран AOD через",
+            listOf("0" to "Никогда", "1" to "1 мин", "5" to "5 мин", "15" to "15 мин", "30" to "30 мин", "60" to "1 час"),
+            p.timeoutMin.toString()
+        ) { p.timeoutMin = it.toInt() }
+        switch(screen, "Показывать заряд батареи", p.showBattery) { p.showBattery = it }
+        switch(screen, "Двойное касание — разблокировать", p.doubleTap) { p.doubleTap = it }
+        switch(screen, "Гасить в кармане (датчик приближения)", p.pocket) { p.pocket = it }
+
+        // --- уведомления
+        section("Уведомления")
+        val notif = card()
+        switch(notif, "Значки приложений с новыми уведомлениями", p.showNotifIcons) { p.showNotifIcons = it }
+        switch(notif, "Показывать текст уведомлений", p.showNotifText) { p.showNotifText = it }
+        notif.addView(hint("Текст увидит любой, кто посмотрит на телефон, поэтому по умолчанию выключен."))
+
+        // --- фото
+        section("Фото")
+        val photo = card()
+        chips(
+            photo, "Как показывать",
+            listOf("off" to "Не показывать", "frame" to "В рамке", "bg" to "Фоном"),
+            p.photoStyle
+        ) { p.photoStyle = it }
+        photosLabel = text("", M.style.TextAppearance_Material3_BodyMedium)
+        photo.addView(photosLabel, lp(top = 8))
+        val photoButtons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        photoButtons.addView(MaterialButton(this).apply {
+            text = "Выбрать фото"
+            setOnClickListener { pickPhotos.launch(arrayOf("image/*")) }
+        })
+        photoButtons.addView(outlined("Очистить") {
+            p.photos.forEach {
+                try {
+                    contentResolver.releasePersistableUriPermission(Uri.parse(it), Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                } catch (e: Exception) {
+                }
+            }
+            p.photos = emptyList()
+            updatePhotosLabel()
+        }, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { marginStart = dp(8) })
+        photo.addView(photoButtons, lp(top = 4))
+        photo.addView(hint("Фоном — красивее, но тратит больше батареи."))
+
+        // --- мысль дня
+        section("Мысль дня")
+        val q = card()
+        chips(
+            q, "Откуда",
+            listOf("off" to "Не показывать", "mysli" to "Мудрые мысли", "slovo" to "Слово старца", "both" to "Обе подборки"),
+            p.quoteSource
+        ) { p.quoteSource = it }
+        chips(
+            q, "Как часто менять",
+            listOf("day" to "Одна на день", "each" to "При каждом показе"),
+            p.quoteMode
+        ) { p.quoteMode = it }
+
+        // --- когда показывать
+        section("Когда показывать")
+        val w = card()
+        slider(w, "Не показывать при заряде ниже", 0f, 50f, 5f, p.minBattery.toFloat(), { "${it.toInt()}%" }) {
+            p.minBattery = it.toInt()
+        }
+        switch(w, "Только на зарядке", p.onlyCharging) { p.onlyCharging = it }
+        switch(w, "Не показывать ночью", p.nightOff) { p.nightOff = it }
+        val times = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        lateinit var fromBtn: MaterialButton
+        lateinit var toBtn: MaterialButton
+        fromBtn = outlined("с ${Prefs.hm(p.nightFrom)}") {
+            TimePickerDialog(this, { _, h, m ->
+                p.nightFrom = h * 60 + m
+                fromBtn.text = "с ${Prefs.hm(p.nightFrom)}"
+            }, p.nightFrom / 60, p.nightFrom % 60, true).show()
+        }
+        toBtn = outlined("до ${Prefs.hm(p.nightTo)}") {
+            TimePickerDialog(this, { _, h, m ->
+                p.nightTo = h * 60 + m
+                toBtn.text = "до ${Prefs.hm(p.nightTo)}"
+            }, p.nightTo / 60, p.nightTo % 60, true).show()
+        }
+        times.addView(fromBtn)
+        times.addView(toBtn, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { marginStart = dp(8) })
+        w.addView(times, lp(top = 4))
+        w.addView(hint("Во время звонка AOD не появляется."))
+
+        // --- советы
+        section("Как пользоваться")
+        val tips = card()
+        tips.addView(text(
+            "• Выключи встроенный Always On Display Samsung (Настройки → Экран блокировки → Always On Display), " +
+                "чтобы два AOD не спорили.\n" +
+                "• Двойное касание по AOD — разблокировать (отпечаток или PIN).\n" +
+                "• Кнопка питания, когда виден AOD, — экран гаснет полностью до следующего включения.\n" +
+                "• Содержимое каждую минуту немного сдвигается — так экран не выгорает.",
+            M.style.TextAppearance_Material3_BodyMedium
+        ))
+    }
+
+    // ---------------------------------------------------------------- строительные блоки
+
+    private fun section(title: String) {
+        list.addView(
+            text(title, M.style.TextAppearance_Material3_TitleMedium),
+            lp(top = 24)
+        )
+    }
+
+    private fun card(): LinearLayout {
+        val c = MaterialCardView(this).apply {
+            radius = dp(20).toFloat()
+            cardElevation = 0f
+            strokeWidth = dp(1)
+        }
+        val inner = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val pad = dp(16)
+            setPadding(pad, pad, pad, pad)
+        }
+        c.addView(inner)
+        list.addView(c, lp(top = 10))
+        return inner
+    }
+
+    private fun permRow(
+        title: String,
+        desc: String,
+        ok: Boolean,
+        extra: Pair<String, () -> Unit>? = null,
+        open: () -> Unit,
+    ) {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        box.addView(text((if (ok) "✓ " else "✗ ") + title, M.style.TextAppearance_Material3_TitleSmall).apply {
+            setTextColor(if (ok) 0xFF2E9E5B.toInt() else 0xFFD9534F.toInt())
+        })
+        box.addView(hint(desc))
+        if (!ok) {
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            row.addView(MaterialButton(this).apply {
+                text = "Разрешить"
+                setOnClickListener { open() }
+            })
+            if (extra != null) {
+                row.addView(outlined(extra.first) { extra.second() }, LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { marginStart = dp(8) })
+            }
+            box.addView(row, lp(top = 2))
+        }
+        permsBox.addView(box, lp(top = if (permsBox.childCount == 0) 0 else 14))
+    }
+
+    private fun switch(parent: LinearLayout, title: String, value: Boolean, onChange: (Boolean) -> Unit) {
+        parent.addView(MaterialSwitch(this).apply {
+            text = title
+            isChecked = value
+            setOnCheckedChangeListener { _, on -> onChange(on) }
+        }, lp(top = 4))
+    }
+
+    private fun chips(
+        parent: LinearLayout,
+        title: String,
+        options: List<Pair<String, String>>,
+        current: String,
+        onSelect: (String) -> Unit,
+    ) {
+        parent.addView(text(title, M.style.TextAppearance_Material3_LabelLarge), lp(top = 10))
+        val group = ChipGroup(this).apply {
+            isSingleSelection = true
+            isSelectionRequired = true
+        }
+        val ids = HashMap<Int, String>()
+        options.forEach { (value, label) ->
+            val chip = Chip(this).apply {
+                setChipDrawable(
+                    ChipDrawable.createFromAttributes(
+                        this@MainActivity, null, 0, M.style.Widget_Material3_Chip_Filter
+                    )
+                )
+                id = View.generateViewId()
+                text = label
+                isCheckable = true
+            }
+            ids[chip.id] = value
+            group.addView(chip)
+            if (value == current) chip.isChecked = true
+        }
+        group.setOnCheckedStateChangeListener { _, checked ->
+            checked.firstOrNull()?.let { id -> ids[id]?.let(onSelect) }
+        }
+        parent.addView(group, lp())
+    }
+
+    private fun slider(
+        parent: LinearLayout,
+        title: String,
+        from: Float,
+        to: Float,
+        step: Float,
+        value: Float,
+        format: (Float) -> String,
+        onChange: (Float) -> Unit,
+    ) {
+        val label = text("$title: ${format(value)}", M.style.TextAppearance_Material3_LabelLarge)
+        parent.addView(label, lp(top = 10))
+        parent.addView(Slider(this).apply {
+            valueFrom = from
+            valueTo = to
+            stepSize = step
+            this.value = value.coerceIn(from, to)
+            setLabelFormatter { format(it) }
+            addOnChangeListener { _, v, fromUser ->
+                label.text = "$title: ${format(v)}"
+                if (fromUser) onChange(v)
+            }
+        }, lp())
+    }
+
+    private fun outlined(label: String, onClick: () -> Unit) =
+        MaterialButton(this, null, M.attr.materialButtonOutlinedStyle).apply {
+            text = label
+            setOnClickListener { onClick() }
+        }
+
+    private fun text(s: String, appearance: Int) = TextView(this).apply {
+        text = s
+        TextViewCompat.setTextAppearance(this, appearance)
+    }
+
+    private fun hint(s: String) = text(s, M.style.TextAppearance_Material3_BodySmall).apply {
+        alpha = 0.7f
+        setPadding(0, dp(4), 0, 0)
+        gravity = Gravity.START
+    }
+
+    private fun lp(top: Int = 0) = LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+    ).apply { topMargin = dp(top) }
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+}

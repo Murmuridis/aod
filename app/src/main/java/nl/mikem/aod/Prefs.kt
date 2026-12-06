@@ -1,0 +1,116 @@
+package nl.mikem.aod
+
+import android.content.Context
+import android.content.SharedPreferences
+
+/** Все настройки приложения в одном месте. */
+class Prefs(ctx: Context) {
+    private val sp: SharedPreferences =
+        ctx.applicationContext.getSharedPreferences("aod", Context.MODE_PRIVATE)
+
+    var enabled: Boolean
+        get() = sp.getBoolean("enabled", false)
+        set(v) = sp.edit().putBoolean("enabled", v).apply()
+
+    /** Яркость экрана AOD, проценты 1..40. */
+    var brightness: Int
+        get() = sp.getInt("brightness", 6)
+        set(v) = sp.edit().putInt("brightness", v).apply()
+
+    /** "thin" или "bold". */
+    var clockStyle: String
+        get() = sp.getString("clockStyle", "thin") ?: "thin"
+        set(v) = sp.edit().putString("clockStyle", v).apply()
+
+    var colorIndex: Int
+        get() = sp.getInt("color", 0)
+        set(v) = sp.edit().putInt("color", v).apply()
+
+    /** Через сколько минут гасить экран AOD. 0 — не гасить. */
+    var timeoutMin: Int
+        get() = sp.getInt("timeout", 0)
+        set(v) = sp.edit().putInt("timeout", v).apply()
+
+    var showBattery: Boolean
+        get() = sp.getBoolean("battery", true)
+        set(v) = sp.edit().putBoolean("battery", v).apply()
+
+    var doubleTap: Boolean
+        get() = sp.getBoolean("doubleTap", true)
+        set(v) = sp.edit().putBoolean("doubleTap", v).apply()
+
+    var showNotifIcons: Boolean
+        get() = sp.getBoolean("notifIcons", true)
+        set(v) = sp.edit().putBoolean("notifIcons", v).apply()
+
+    var showNotifText: Boolean
+        get() = sp.getBoolean("notifText", false)
+        set(v) = sp.edit().putBoolean("notifText", v).apply()
+
+    /** "off", "bg" (фоном на весь экран) или "frame" (в рамке). */
+    var photoStyle: String
+        get() = sp.getString("photoStyle", "frame") ?: "frame"
+        set(v) = sp.edit().putString("photoStyle", v).apply()
+
+    var photos: List<String>
+        get() = (sp.getString("photos", "") ?: "").split('\n').filter { it.isNotBlank() }
+        set(v) = sp.edit().putString("photos", v.joinToString("\n")).apply()
+
+    var photoIndex: Int
+        get() = sp.getInt("photoIndex", 0)
+        set(v) = sp.edit().putInt("photoIndex", v).apply()
+
+    /** "off", "mysli", "slovo" или "both". */
+    var quoteSource: String
+        get() = sp.getString("quoteSource", "both") ?: "both"
+        set(v) = sp.edit().putString("quoteSource", v).apply()
+
+    /** "day" — одна мысль на весь день, "each" — новая при каждом показе. */
+    var quoteMode: String
+        get() = sp.getString("quoteMode", "day") ?: "day"
+        set(v) = sp.edit().putString("quoteMode", v).apply()
+
+    var minBattery: Int
+        get() = sp.getInt("minBattery", 10)
+        set(v) = sp.edit().putInt("minBattery", v).apply()
+
+    var onlyCharging: Boolean
+        get() = sp.getBoolean("onlyCharging", false)
+        set(v) = sp.edit().putBoolean("onlyCharging", v).apply()
+
+    var nightOff: Boolean
+        get() = sp.getBoolean("nightOff", true)
+        set(v) = sp.edit().putBoolean("nightOff", v).apply()
+
+    /** Минуты от полуночи. */
+    var nightFrom: Int
+        get() = sp.getInt("nightFrom", 23 * 60)
+        set(v) = sp.edit().putInt("nightFrom", v).apply()
+
+    var nightTo: Int
+        get() = sp.getInt("nightTo", 7 * 60)
+        set(v) = sp.edit().putInt("nightTo", v).apply()
+
+    var pocket: Boolean
+        get() = sp.getBoolean("pocket", true)
+        set(v) = sp.edit().putBoolean("pocket", v).apply()
+
+    var lastQuote: Int
+        get() = sp.getInt("lastQuote", -1)
+        set(v) = sp.edit().putInt("lastQuote", v).apply()
+
+    companion object {
+        val COLORS = listOf(
+            "Белый" to 0xFFFFFFFF.toInt(),
+            "Тёплый" to 0xFFFFD9A8.toInt(),
+            "Голубой" to 0xFF8AB4F8.toInt(),
+            "Мятный" to 0xFF8CE0C0.toInt(),
+            "Розовый" to 0xFFF6A5C0.toInt(),
+            "Лавандовый" to 0xFFC3A6FF.toInt(),
+        )
+
+        fun hm(min: Int): String = "%02d:%02d".format(min / 60, min % 60)
+    }
+
+    fun color(): Int = COLORS[colorIndex.coerceIn(0, COLORS.size - 1)].second
+}

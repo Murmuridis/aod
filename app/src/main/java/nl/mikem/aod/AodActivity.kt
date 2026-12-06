@@ -1,0 +1,617 @@
+package nl.mikem.aod
+
+import android.app.KeyguardManager
+import android.app.NotificationManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.graphics.ImageDecoder
+import android.graphics.Outline
+import android.graphics.Typeface
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.net.Uri
+import android.os.BatteryManager
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import android.os.SystemClock
+import android.text.TextUtils
+import android.text.format.DateFormat
+import android.util.TypedValue
+import android.view.GestureDetector
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.ViewOutlineProvider
+import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.random.Random
+
+/** Сам экран AOD: чёрный фон, часы, дата, заряд, уведомления, фото и мысль дня. */
+class AodActivity : AppCompatActivity(), SensorEventListener {
+
+    companion object {
+        const val EXTRA_PREVIEW = "preview"
+        private const val SHIFT_MS = 60_000L
+    }
+
+    var isPreview = false
+        private set
+
+    private lateinit var p: Prefs
+    private val handler = Handler(Looper.getMainLooper())
+    private var accent = Color.WHITE
+
+    private lateinit var root: FrameLayout
+    private lateinit var bg: ImageView
+    private lateinit var content: LinearLayout
+    private lateinit var frame: ImageView
+    private lateinit var clock: TextView
+    private lateinit var date: TextView
+    private lateinit var battery: TextView
+    private lateinit var icons: LinearLayout
+    private lateinit var notifText: LinearLayout
+    private lateinit var quote: TextView
+    private lateinit var author: TextView
+
+    private var sensors: SensorManager? = null
+    private var inPocket = false
+    private var timedOut = false
+    private var wasShownAwake = false
+    private var bgAlpha = 0.45f
+
+    private val ru = Locale("ru")
+
+    private val systemReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                Intent.ACTION_BATTERY_CHANGED -> updateBattery(intent)
+                else -> updateClock()
+            }
+        }
+    }
+
+    private val shiftRunnable = object : Runnable {
+        override fun run() {
+            shiftAgainstBurnIn()
+            handler.postDelayed(this, SHIFT_MS)
+        }
+    }
+
+    private val timeoutRunnable = Runnable {
+        // Время вышло: даём экрану погаснуть по обычному тайм-ауту телефона.
+        timedOut = true
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        content.animate().alpha(0f).setDuration(1500).start()
+        bg.animate().alpha(0f).setDuration(1500).start()
+    }
+
+    private val pocketRunnable = Runnable {
+        inPocket = true
+        content.alpha = 0f
+        bg.alpha = 0f
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    // ---------------------------------------------------------------- жизнь экрана
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        isPreview = intent.getBooleanExtra(EXTRA_PREVIEW, false)
+        p = Prefs(this)
+        accent = p.color()
+
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        } else {
+            @Suppress("DEPRECATION")
+            window.addFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+            )
+        }
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        window.attributes = window.attributes.apply {
+            screenBrightness = p.brightness.coerceIn(1, 100) / 100f
+        }
+
+        buildUi()
+        setContentView(root)
+        hideSystemBars()
+
+        getSystemService(NotificationManager::class.java)?.cancel(AodService.ID_SCREEN)
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (isPreview) finish()
+            }
+        })
+
+        markActive()
+        fill()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        isPreview = intent.getBooleanExtra(EXTRA_PREVIEW, false)
+        timedOut = false
+        wasShownAwake = false
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        content.alpha = 1f
+        markActive()
+        fill()
+    }
+
+    private fun markActive() {
+        AodState.activity = java.lang.ref.WeakReference(this)
+        AodState.active = !isPreview
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val f = IntentFilter().apply {
+            addAction(Intent.ACTION_TIME_TICK)
+            addAction(Intent.ACTION_TIME_CHANGED)
+            addAction(Intent.ACTION_TIMEZONE_CHANGED)
+            addAction(Intent.ACTION_BATTERY_CHANGED)
+        }
+        ContextCompat.registerReceiver(this, systemReceiver, f, ContextCompat.RECEIVER_EXPORTED)
+        updateClock()
+
+        NotifListener.onChange = { runOnUiThread { renderNotifs() } }
+        renderNotifs()
+
+        if (p.pocket && !isPreview) {
+            sensors = getSystemService(SensorManager::class.java)
+            sensors?.getDefaultSensor(Sensor.TYPE_PROXIMITY)?.let {
+                sensors?.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
+            }
+        }
+        handler.removeCallbacks(shiftRunnable)
+        handler.postDelayed(shiftRunnable, SHIFT_MS)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        hideSystemBars()
+        if (getSystemService(PowerManager::class.java).isInteractive) wasShownAwake = true
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            hideSystemBars()
+            if (getSystemService(PowerManager::class.java).isInteractive) wasShownAwake = true
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // Экран погас, когда AOD уже был виден, — закрываемся, чтобы экран остался тёмным.
+        if (wasShownAwake && !getSystemService(PowerManager::class.java).isInteractive) {
+            if (isPreview) finish() else closeQuietly()
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        try {
+            unregisterReceiver(systemReceiver)
+        } catch (e: Exception) {
+        }
+        sensors?.unregisterListener(this)
+        sensors = null
+        handler.removeCallbacks(pocketRunnable)
+        handler.removeCallbacks(shiftRunnable)
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        if (AodState.activity?.get() === this) {
+            AodState.activity = null
+            AodState.active = false
+            NotifListener.onChange = null
+        }
+        super.onDestroy()
+    }
+
+    /** Закрыть AOD и не показывать его снова сразу же. */
+    fun closeQuietly() {
+        AodState.active = false
+        AodState.lastClosedAt = SystemClock.elapsedRealtime()
+        if (!isFinishing) finish()
+    }
+
+    private fun unlock() {
+        if (isPreview) {
+            finish()
+            return
+        }
+        AodState.lastClosedAt = SystemClock.elapsedRealtime()
+        val km = getSystemService(KeyguardManager::class.java)
+        if (km.isKeyguardLocked) {
+            km.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
+                override fun onDismissSucceeded() = closeQuietly()
+                override fun onDismissCancelled() = closeQuietly()
+                override fun onDismissError() = closeQuietly()
+            })
+        } else {
+            closeQuietly()
+        }
+    }
+
+    // ---------------------------------------------------------------- датчик кармана
+
+    override fun onSensorChanged(event: SensorEvent) {
+        val range = event.sensor.maximumRange
+        val near = event.values[0] < min(range, 5f)
+        if (near) {
+            if (!inPocket) handler.postDelayed(pocketRunnable, 1500)
+        } else {
+            handler.removeCallbacks(pocketRunnable)
+            if (inPocket) {
+                inPocket = false
+                if (!timedOut) {
+                    content.alpha = 1f
+                    bg.alpha = bgAlpha
+                    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
+            }
+        }
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+
+    // ---------------------------------------------------------------- содержимое
+
+    private fun fill() {
+        accent = p.color()
+        applyClockStyle()
+        updateClock()
+        registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.let { updateBattery(it) }
+        renderNotifs()
+        renderQuote()
+        loadPhoto()
+
+        content.translationX = 0f
+        content.translationY = 0f
+        content.alpha = 1f
+        handler.removeCallbacks(timeoutRunnable)
+        if (!isPreview && p.timeoutMin > 0) {
+            handler.postDelayed(timeoutRunnable, p.timeoutMin * 60_000L)
+        }
+    }
+
+    private fun applyClockStyle() {
+        if (p.clockStyle == "bold") {
+            clock.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            clock.setTextSize(TypedValue.COMPLEX_UNIT_SP, 76f)
+        } else {
+            clock.typeface = Typeface.create("sans-serif-thin", Typeface.NORMAL)
+            clock.setTextSize(TypedValue.COMPLEX_UNIT_SP, 88f)
+        }
+        clock.setTextColor(accent)
+        date.setTextColor(accent)
+        battery.setTextColor(withAlpha(accent, 0.7f))
+        quote.setTextColor(withAlpha(accent, 0.85f))
+        author.setTextColor(withAlpha(accent, 0.55f))
+    }
+
+    private fun updateClock() {
+        val now = Date()
+        val pattern = if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm"
+        clock.text = SimpleDateFormat(pattern, ru).format(now)
+        date.text = SimpleDateFormat("EEEE, d MMMM", ru).format(now)
+            .replaceFirstChar { it.titlecase(ru) }
+    }
+
+    private fun updateBattery(intent: Intent) {
+        if (!p.showBattery) {
+            battery.visibility = View.GONE
+            return
+        }
+        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
+        val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+        if (level < 0) return
+        val pct = level * 100 / max(scale, 1)
+        val charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+            status == BatteryManager.BATTERY_STATUS_FULL
+        battery.text = if (charging) "Заряжается · $pct%" else "Заряд $pct%"
+        battery.visibility = View.VISIBLE
+    }
+
+    private fun renderNotifs() {
+        if (!::icons.isInitialized) return
+        icons.removeAllViews()
+        notifText.removeAllViews()
+        val items = NotifListener.items
+        if (!p.showNotifIcons || items.isEmpty()) {
+            icons.visibility = View.GONE
+            notifText.visibility = View.GONE
+            return
+        }
+        val pkgs = items.distinctBy { it.pkg }
+        val size = dp(20f).toInt()
+        pkgs.take(8).forEach { item ->
+            val iv = ImageView(this)
+            val d = item.icon?.constantState?.newDrawable()?.mutate() ?: item.icon?.mutate()
+            if (d != null) {
+                d.setTint(accent)
+                iv.setImageDrawable(d)
+            }
+            iv.alpha = 0.9f
+            icons.addView(iv, LinearLayout.LayoutParams(size, size).apply {
+                marginStart = dp(6f).toInt()
+                marginEnd = dp(6f).toInt()
+            })
+        }
+        if (pkgs.size > 8) {
+            icons.addView(smallText("+${pkgs.size - 8}", 13f, 0.8f))
+        }
+        icons.visibility = View.VISIBLE
+
+        if (p.showNotifText) {
+            items.take(3).forEach { item ->
+                val line = listOf(item.title, item.text).filter { it.isNotBlank() }.joinToString(" — ")
+                if (line.isNotBlank()) {
+                    val tv = smallText(line, 13f, 0.7f)
+                    tv.maxLines = 1
+                    tv.ellipsize = TextUtils.TruncateAt.END
+                    tv.gravity = Gravity.CENTER
+                    notifText.addView(tv, LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = dp(4f).toInt() })
+                }
+            }
+            notifText.visibility = if (notifText.childCount > 0) View.VISIBLE else View.GONE
+        } else {
+            notifText.visibility = View.GONE
+        }
+    }
+
+    private fun renderQuote() {
+        val q = Quotes.pick(this, p)
+        if (q == null) {
+            quote.visibility = View.GONE
+            author.visibility = View.GONE
+            return
+        }
+        quote.text = "«${q.text}»"
+        quote.visibility = View.VISIBLE
+        if (q.author.isNotBlank()) {
+            author.text = "— ${q.author}"
+            author.visibility = View.VISIBLE
+        } else {
+            author.visibility = View.GONE
+        }
+    }
+
+    private fun loadPhoto() {
+        bg.setImageDrawable(null)
+        frame.setImageDrawable(null)
+        bg.visibility = View.GONE
+        frame.visibility = View.GONE
+        val style = p.photoStyle
+        val list = p.photos
+        if (style == "off" || list.isEmpty()) return
+
+        val idx = p.photoIndex.mod(list.size)
+        if (!isPreview) p.photoIndex = idx + 1
+        val uri = Uri.parse(list[idx])
+        val target = if (style == "bg") 1440 else 600
+        Thread {
+            val bmp = decode(uri, target)
+            runOnUiThread {
+                if (isDestroyed || bmp == null) return@runOnUiThread
+                if (style == "bg") {
+                    bg.setImageBitmap(bmp)
+                    bg.alpha = if (inPocket) 0f else bgAlpha
+                    bg.visibility = View.VISIBLE
+                } else {
+                    frame.setImageBitmap(bmp)
+                    frame.visibility = View.VISIBLE
+                }
+            }
+        }.start()
+    }
+
+    private fun decode(uri: Uri, target: Int): Bitmap? = try {
+        if (Build.VERSION.SDK_INT >= 28) {
+            val src = ImageDecoder.createSource(contentResolver, uri)
+            ImageDecoder.decodeBitmap(src) { dec, info, _ ->
+                val w = info.size.width
+                val h = info.size.height
+                val s = max(1f, max(w, h) / target.toFloat())
+                dec.setTargetSize((w / s).toInt().coerceAtLeast(1), (h / s).toInt().coerceAtLeast(1))
+                dec.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            }
+        } else {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+            var sample = 1
+            while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= target) sample *= 2
+            val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+            contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
+        }
+    } catch (e: Exception) {
+        null
+    } catch (e: OutOfMemoryError) {
+        null
+    }
+
+    /** Каждую минуту чуть сдвигаем всё содержимое, чтобы не выгорали пиксели. */
+    private fun shiftAgainstBurnIn() {
+        val dx = dp(18f)
+        val dy = dp(40f)
+        content.animate()
+            .translationX(Random.nextFloat() * 2 * dx - dx)
+            .translationY(Random.nextFloat() * 2 * dy - dy)
+            .setDuration(2000)
+            .start()
+        if (bg.visibility == View.VISIBLE) {
+            bg.animate()
+                .translationX(Random.nextFloat() * dx - dx / 2)
+                .translationY(Random.nextFloat() * dx - dx / 2)
+                .setDuration(2000)
+                .start()
+        }
+    }
+
+    // ---------------------------------------------------------------- разметка
+
+    private fun buildUi() {
+        root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
+
+        bg = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            alpha = bgAlpha
+            visibility = View.GONE
+            scaleX = 1.06f
+            scaleY = 1.06f
+        }
+        root.addView(bg, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        ))
+
+        content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            val pad = dp(28f).toInt()
+            setPadding(pad, 0, pad, 0)
+        }
+        val screenH = resources.displayMetrics.heightPixels
+        root.addView(content, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        ).apply { topMargin = (screenH * 0.16f).toInt() })
+
+        frame = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            alpha = 0.85f
+            visibility = View.GONE
+            outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) {
+                    outline.setRoundRect(0, 0, view.width, view.height, dp(28f))
+                }
+            }
+            clipToOutline = true
+        }
+        val fs = dp(150f).toInt()
+        content.addView(frame, LinearLayout.LayoutParams(fs, fs).apply { bottomMargin = dp(20f).toInt() })
+
+        clock = TextView(this).apply {
+            includeFontPadding = false
+            letterSpacing = -0.02f
+            gravity = Gravity.CENTER
+            shadow()
+        }
+        content.addView(clock, wrap())
+
+        date = smallText("", 17f, 1f)
+        content.addView(date, wrap().apply { topMargin = dp(6f).toInt() })
+
+        battery = smallText("", 13f, 0.7f)
+        content.addView(battery, wrap().apply { topMargin = dp(4f).toInt() })
+
+        icons = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            visibility = View.GONE
+        }
+        content.addView(icons, wrap().apply { topMargin = dp(18f).toInt() })
+
+        notifText = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+        }
+        content.addView(notifText, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(6f).toInt() })
+
+        quote = TextView(this).apply {
+            typeface = Typeface.create("serif", Typeface.ITALIC)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            gravity = Gravity.CENTER
+            setLineSpacing(0f, 1.15f)
+            visibility = View.GONE
+            shadow()
+        }
+        content.addView(quote, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(32f).toInt() })
+
+        author = smallText("", 12f, 0.55f).apply { visibility = View.GONE }
+        content.addView(author, wrap().apply { topMargin = dp(8f).toInt() })
+
+        val detector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDown(e: MotionEvent): Boolean = true
+            override fun onDoubleTap(e: MotionEvent): Boolean {
+                if (p.doubleTap || isPreview) unlock()
+                return true
+            }
+            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                if (isPreview) finish()
+                return true
+            }
+        })
+        root.setOnTouchListener { v, e ->
+            detector.onTouchEvent(e)
+            if (e.action == MotionEvent.ACTION_UP) v.performClick()
+            true
+        }
+    }
+
+    private fun hideSystemBars() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            hide(WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+    }
+
+    private fun smallText(text: String, sp: Float, alpha: Float) = TextView(this).apply {
+        this.text = text
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, sp)
+        setTextColor(withAlpha(accent, alpha))
+        gravity = Gravity.CENTER
+        shadow()
+    }
+
+    private fun TextView.shadow() = setShadowLayer(dp(6f), 0f, 0f, Color.BLACK)
+
+    private fun wrap() = LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+    )
+
+    private fun dp(v: Float) = v * resources.displayMetrics.density
+
+    private fun withAlpha(c: Int, a: Float) =
+        Color.argb((a * 255).toInt(), Color.red(c), Color.green(c), Color.blue(c))
+}
