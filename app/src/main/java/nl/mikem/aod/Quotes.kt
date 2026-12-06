@@ -26,13 +26,9 @@ object Quotes {
         }
     }
 
-    fun pick(ctx: Context, p: Prefs): Quote? {
-        val list = when (p.quoteSource) {
-            "mysli" -> load(ctx, "mysli")
-            "slovo" -> load(ctx, "slovo")
-            "both" -> load(ctx, "slovo") + load(ctx, "mysli")
-            else -> return null
-        }
+    /** [source] — "slovo" (цитаты старцев) или "mysli" (мудрые мысли). */
+    fun pick(ctx: Context, p: Prefs, source: String): Quote? {
+        val list = load(ctx, source)
         if (list.isEmpty()) return null
         val index = if (p.quoteMode == "each") {
             var i = (list.indices).random()
@@ -42,7 +38,8 @@ object Quotes {
         } else {
             // Одна и та же мысль весь день, на следующий день — другая.
             val day = LocalDate.now().toEpochDay()
-            (((day * 7919L) + 13L) % list.size).toInt()
+            val salt = if (source == "slovo") 13L else 101L
+            (((day * 7919L) + salt) % list.size).toInt()
         }
         return list[index]
     }

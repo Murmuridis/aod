@@ -71,6 +71,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (p.enabled) AodService.start(this)
+        Feeds.refresh(this, p)
         refresh()
     }
 
@@ -105,6 +106,27 @@ class MainActivity : AppCompatActivity() {
         previewBox.addView(f.view, android.widget.FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
+    }
+
+    /** Загрузить всё из интернета и показать, что получилось, — для проверки источников. */
+    private fun showFeedsNow() {
+        val dlg = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("Загружаю…")
+            .setMessage("Праздники, святые дня и новости")
+            .setPositiveButton("OK", null)
+            .show()
+        Feeds.refresh(this, p, force = true) {
+            if (isFinishing) return@refresh
+            val sb = StringBuilder()
+            sb.append("ПРАЗДНИК СЕГОДНЯ\n").append(Feeds.holidays(this).joinToString("\n").ifEmpty { "—" })
+            sb.append("\n\nЦЕРКОВНЫЙ КАЛЕНДАРЬ\n").append(Church.lines().joinToString("\n"))
+            val saints = Feeds.saints(this)
+            sb.append("\nИз интернета: ").append(if (saints.isEmpty()) "не загрузилось" else saints.joinToString("\n"))
+            sb.append("\n\nНОВОСТИ\n").append(Feeds.news(this, p).joinToString("\n").ifEmpty { "не загрузились" })
+            dlg.setTitle("Что будет на экране")
+            dlg.setMessage(sb.toString())
+            updateLog()
+        }
     }
 
     private fun updateLog() {
@@ -305,18 +327,41 @@ class MainActivity : AppCompatActivity() {
         photo.addView(hint("Фоном — красивее, но тратит больше батареи."))
 
         // --- мысль дня
-        section("Мысль дня")
+        section("Под часами")
         val q = card()
+        multiChips(q, "Что показывать (можно несколько)", Prefs.BLOCKS, p.blocks) {
+            p.blocks = it
+            Feeds.refresh(this, p)
+        }
         chips(
-            q, "Откуда",
-            listOf("off" to "Не показывать", "mysli" to "Мудрые мысли", "slovo" to "Слово старца", "both" to "Обе подборки"),
-            p.quoteSource
-        ) { p.quoteSource = it }
+            q, "Как показывать",
+            listOf("all" to "Всё выбранное сразу", "rotate" to "По одному, по очереди"),
+            p.blocksMode
+        ) { p.blocksMode = it }
+        q.addView(hint("«По очереди»: при каждом включении AOD — следующий блок, одно касание — листать дальше."))
         chips(
-            q, "Как часто менять",
-            listOf("day" to "Одна на день", "each" to "При каждом показе"),
+            q, "Новости",
+            Feeds.NEWS.map { it.first to it.second },
+            p.newsSource
+        ) {
+            p.newsSource = it
+            Feeds.refresh(this, p, force = true)
+        }
+        switch(q, "Святые дня из интернета (holytrinityorthodox.com)", p.churchOnline) {
+            p.churchOnline = it
+            Feeds.refresh(this, p)
+        }
+        q.addView(hint(
+            "Церковный календарь считается в телефоне: старый стиль, пост, двунадесятые праздники " +
+                "и дни памяти почитаемых святых. Из интернета добавляются остальные святые дня. " +
+                "Праздники берутся с calend.ru, без сети — из встроенного списка."
+        ))
+        chips(
+            q, "Цитаты меняются",
+            listOf("day" to "Раз в день", "each" to "При каждом показе"),
             p.quoteMode
         ) { p.quoteMode = it }
+        q.addView(outlined("Загрузить сейчас и показать") { showFeedsNow() }, lp(top = 8))
 
         // --- когда показывать
         section("Когда показывать")
@@ -472,6 +517,36 @@ class MainActivity : AppCompatActivity() {
         }
         group.setOnCheckedStateChangeListener { _, checked ->
             checked.firstOrNull()?.let { id -> ids[id]?.let(onSelect) }
+        }
+        parent.addView(group, lp())
+    }
+
+    private fun multiChips(
+        parent: LinearLayout,
+        title: String,
+        options: List<Pair<String, String>>,
+        current: Set<String>,
+        onChange: (Set<String>) -> Unit,
+    ) {
+        parent.addView(text(title, M.style.TextAppearance_Material3_LabelLarge), lp(top = 10))
+        val group = ChipGroup(this)
+        val selected = current.toMutableSet()
+        options.forEach { (value, label) ->
+            group.addView(Chip(this).apply {
+                setChipDrawable(
+                    ChipDrawable.createFromAttributes(
+                        this@MainActivity, null, 0, M.style.Widget_Material3_Chip_Filter
+                    )
+                )
+                id = View.generateViewId()
+                text = label
+                isCheckable = true
+                isChecked = value in current
+                setOnCheckedChangeListener { _, on ->
+                    if (on) selected.add(value) else selected.remove(value)
+                    onChange(selected.toSet())
+                }
+            })
         }
         parent.addView(group, lp())
     }

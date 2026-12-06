@@ -95,11 +95,59 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("pocket2", false)
         set(v) = sp.edit().putBoolean("pocket2", v).apply()
 
+    /** Что показывать под часами (несколько сразу). */
+    var blocks: Set<String>
+        get() {
+            val raw = sp.getString("blocks", null)
+            if (raw != null) return raw.split(',').filter { it.isNotBlank() }.toSet()
+            // перенос старой настройки «Мысль дня»
+            return when (quoteSource) {
+                "off" -> setOf(HOLIDAY, CHURCH)
+                "mysli" -> setOf(HOLIDAY, CHURCH, MYSLI)
+                "slovo" -> setOf(HOLIDAY, CHURCH, SLOVO)
+                else -> setOf(HOLIDAY, CHURCH, SLOVO)
+            }
+        }
+        set(v) = sp.edit().putString("blocks", BLOCKS.map { it.first }.filter { it in v }.joinToString(",")).apply()
+
+    /** "all" — всё выбранное сразу, "rotate" — по одному, по очереди. */
+    var blocksMode: String
+        get() = sp.getString("blocksMode", "all") ?: "all"
+        set(v) = sp.edit().putString("blocksMode", v).apply()
+
+    var blockIndex: Int
+        get() = sp.getInt("blockIndex", 0)
+        set(v) = sp.edit().putInt("blockIndex", v).apply()
+
+    var newsSource: String
+        get() = sp.getString("newsSource", "rbc") ?: "rbc"
+        set(v) = sp.edit().putString("newsSource", v).apply()
+
+    /** Подгружать святых дня из интернета. */
+    var churchOnline: Boolean
+        get() = sp.getBoolean("churchOnline", true)
+        set(v) = sp.edit().putBoolean("churchOnline", v).apply()
+
     var lastQuote: Int
         get() = sp.getInt("lastQuote", -1)
         set(v) = sp.edit().putInt("lastQuote", v).apply()
 
     companion object {
+        const val HOLIDAY = "holiday"
+        const val CHURCH = "church"
+        const val NEWS = "news"
+        const val SLOVO = "slovo"
+        const val MYSLI = "mysli"
+
+        /** Порядок блоков на экране и их подписи. */
+        val BLOCKS = listOf(
+            HOLIDAY to "Праздник сегодня",
+            CHURCH to "Церковный календарь",
+            NEWS to "Новости",
+            SLOVO to "Цитаты старцев",
+            MYSLI to "Мудрые мысли",
+        )
+
         val COLORS = listOf(
             "Белый" to 0xFFFFFFFF.toInt(),
             "Тёплый" to 0xFFFFD9A8.toInt(),

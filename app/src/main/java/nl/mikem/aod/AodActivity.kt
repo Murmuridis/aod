@@ -82,8 +82,8 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var battery: TextView
     private lateinit var icons: LinearLayout
     private lateinit var notifText: LinearLayout
-    private lateinit var quote: TextView
-    private lateinit var author: TextView
+    private lateinit var blocksBox: LinearLayout
+    private var currentBlock = 0
 
     private var sensors: SensorManager? = null
     private var inPocket = false
@@ -356,7 +356,12 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         updateClock()
         registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.let { updateBattery(it) }
         renderNotifs()
-        renderQuote()
+        if (p.blocksMode == "rotate") {
+            currentBlock = p.blockIndex
+            if (!isPreview) p.blockIndex = currentBlock + 1
+        }
+        renderBlocks()
+        Feeds.refresh(this, p) { if (!isDestroyed) renderBlocks() }
         loadPhoto()
 
         content.translationX = 0f
@@ -381,8 +386,6 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         face?.setColor(accent)
         date.setTextColor(accent)
         battery.setTextColor(withAlpha(accent, 0.7f))
-        quote.setTextColor(withAlpha(accent, 0.85f))
-        author.setTextColor(withAlpha(accent, 0.55f))
     }
 
     private fun updateClock(animate: Boolean = false) {
@@ -461,22 +464,89 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         }
     }
 
-    private fun renderQuote() {
-        val q = Quotes.pick(this, p)
-        if (q == null) {
-            quote.visibility = View.GONE
-            author.visibility = View.GONE
-            return
+    /** Блоки под часами: праздник, церковный календарь, новости, цитаты. */
+    private fun renderBlocks() {
+        blocksBox.removeAllViews()
+        val selected = Prefs.BLOCKS.map { it.first }.filter { it in p.blocks }
+        val show = if (p.blocksMode == "rotate" && selected.isNotEmpty()) {
+            listOf(selected[currentBlock.mod(selected.size)])
+        } else selected
+        val single = show.size == 1
+        show.forEach { addBlock(it, single) }
+        blocksBox.visibility = if (blocksBox.childCount > 0) View.VISIBLE else View.GONE
+
+        // чем больше текста, тем выше начинаем, чтобы всё влезло
+        val top = when {
+            show.size >= 4 -> 0.06f
+            show.size == 3 -> 0.09f
+            show.size == 2 -> 0.12f
+            else -> 0.16f
         }
-        quote.text = "«${q.text}»"
-        quote.visibility = View.VISIBLE
-        if (q.author.isNotBlank()) {
-            author.text = "— ${q.author}"
-            author.visibility = View.VISIBLE
-        } else {
-            author.visibility = View.GONE
+        (content.layoutParams as? FrameLayout.LayoutParams)?.let {
+            it.topMargin = (resources.displayMetrics.heightPixels * top).toInt()
+            content.layoutParams = it
         }
     }
+
+    private fun addBlock(key: String, single: Boolean) {
+        val title = Prefs.BLOCKS.firstOrNull { it.first == key }?.second ?: return
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+        }
+        fun label(t: String) = smallText(t.uppercase(ru), 10f, 0.45f).apply { letterSpacing = 0.15f }
+        fun body(t: String, alpha: Float = 0.85f, size: Float = if (single) 15f else 14f) =
+            smallText(t, size, alpha).apply { setLineSpacing(0f, 1.1f) }
+
+        when (key) {
+            Prefs.HOLIDAY -> {
+                val list = Feeds.holidays(this)
+                if (list.isEmpty()) return
+                box.addView(label(title))
+                list.take(if (single) 3 else 2).forEach { box.addView(body(it), lineLp(3)) }
+            }
+            Prefs.CHURCH -> {
+                val offline = Church.lines()
+                val online = if (p.churchOnline) Feeds.saints(this) else emptyList()
+                val feasts = (offline.drop(1) + online).distinctBy { it.lowercase().take(20) }
+                box.addView(label(title))
+                box.addView(body(offline.first(), 0.6f, 13f), lineLp(3))
+                feasts.take(if (single) 5 else 3).forEach { box.addView(body(it), lineLp(3)) }
+            }
+            Prefs.NEWS -> {
+                val src = Feeds.NEWS.firstOrNull { it.first == p.newsSource }?.second ?: ""
+                val list = Feeds.news(this, p)
+                box.addView(label("$title · $src"))
+                if (list.isEmpty()) {
+                    box.addView(body("Загружаются…", 0.5f), lineLp(3))
+                } else {
+                    list.take(if (single) 3 else 2).forEach { box.addView(body(it), lineLp(4)) }
+                }
+            }
+            Prefs.SLOVO, Prefs.MYSLI -> {
+                val q = Quotes.pick(this, p, key) ?: return
+                box.addView(label(title))
+                box.addView(TextView(this).apply {
+                    text = "«${q.text}»"
+                    typeface = Typeface.create("serif", Typeface.ITALIC)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, if (single) 16f else 15f)
+                    gravity = Gravity.CENTER
+                    setLineSpacing(0f, 1.15f)
+                    setTextColor(withAlpha(accent, 0.85f))
+                    shadow()
+                }, lineLp(4))
+                if (q.author.isNotBlank()) box.addView(body("— ${q.author}", 0.55f, 12f), lineLp(4))
+            }
+            else -> return
+        }
+        blocksBox.addView(box, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = if (blocksBox.childCount == 0) 0 else dp(18f).toInt() })
+    }
+
+    private fun lineLp(top: Int) = LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+    ).apply { topMargin = dp(top.toFloat()).toInt() }
 
     private fun loadPhoto() {
         bg.setImageDrawable(null)
@@ -617,20 +687,13 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(6f).toInt() })
 
-        quote = TextView(this).apply {
-            typeface = Typeface.create("serif", Typeface.ITALIC)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            gravity = Gravity.CENTER
-            setLineSpacing(0f, 1.15f)
+        blocksBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
             visibility = View.GONE
-            shadow()
         }
-        content.addView(quote, LinearLayout.LayoutParams(
+        content.addView(blocksBox, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(32f).toInt() })
-
-        author = smallText("", 12f, 0.55f).apply { visibility = View.GONE }
-        content.addView(author, wrap().apply { topMargin = dp(8f).toInt() })
+        ).apply { topMargin = dp(28f).toInt() })
 
         val detector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
             override fun onDown(e: MotionEvent): Boolean = true
@@ -639,7 +702,14 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
                 return true
             }
             override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-                if (isPreview) finish()
+                if (p.blocksMode == "rotate") {
+                    // по очереди: касание — следующий блок
+                    currentBlock++
+                    if (!isPreview) p.blockIndex = currentBlock + 1
+                    renderBlocks()
+                } else if (isPreview) {
+                    finish()
+                }
                 return true
             }
         })
