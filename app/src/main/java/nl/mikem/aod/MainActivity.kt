@@ -39,6 +39,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var photosLabel: TextView
     private lateinit var enableSwitch: MaterialSwitch
     private lateinit var logView: TextView
+    private lateinit var previewBox: android.widget.FrameLayout
 
     private val pickPhotos = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNullOrEmpty()) return@registerForActivityResult
@@ -88,6 +89,22 @@ class MainActivity : AppCompatActivity() {
         renderPermissions()
         updatePhotosLabel()
         updateLog()
+        updatePreview()
+    }
+
+    private fun updatePreview() {
+        if (!::previewBox.isInitialized) return
+        previewBox.removeAllViews()
+        val f = ClockFaces.create(this, p.clockStyle)
+        f.setColor(p.color())
+        val c = java.util.Calendar.getInstance()
+        f.setTime(
+            c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE),
+            android.text.format.DateFormat.is24HourFormat(this), false,
+        )
+        previewBox.addView(f.view, android.widget.FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
     }
 
     private fun updateLog() {
@@ -215,12 +232,28 @@ class MainActivity : AppCompatActivity() {
         // --- экран
         section("Экран")
         val screen = card()
-        chips(screen, "Часы", listOf("thin" to "Тонкие", "bold" to "Крупные"), p.clockStyle) { p.clockStyle = it }
+        previewBox = android.widget.FrameLayout(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(android.graphics.Color.BLACK)
+                cornerRadius = dp(16).toFloat()
+            }
+            val pad = dp(16)
+            setPadding(pad, dp(22), pad, dp(22))
+        }
+        screen.addView(previewBox, lp())
+        chips(screen, "Часы", ClockFaces.STYLES, p.clockStyle) {
+            p.clockStyle = it
+            updatePreview()
+        }
         chips(
             screen, "Цвет",
             Prefs.COLORS.mapIndexed { i, c -> i.toString() to c.first },
             p.colorIndex.toString()
-        ) { p.colorIndex = it.toInt() }
+        ) {
+            p.colorIndex = it.toInt()
+            updatePreview()
+        }
+        updatePreview()
         slider(screen, "Яркость", 1f, 40f, 1f, p.brightness.toFloat(), { "${it.toInt()}%" }) {
             p.brightness = it.toInt()
         }

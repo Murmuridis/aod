@@ -75,7 +75,9 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var bg: ImageView
     private lateinit var content: LinearLayout
     private lateinit var frame: ImageView
-    private lateinit var clock: TextView
+    private lateinit var clockBox: FrameLayout
+    private var face: ClockFace? = null
+    private var faceStyle = ""
     private lateinit var date: TextView
     private lateinit var battery: TextView
     private lateinit var icons: LinearLayout
@@ -96,7 +98,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
                 Intent.ACTION_BATTERY_CHANGED -> updateBattery(intent)
-                else -> updateClock()
+                else -> updateClock(animate = true)
             }
         }
     }
@@ -367,24 +369,29 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     }
 
     private fun applyClockStyle() {
-        if (p.clockStyle == "bold") {
-            clock.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            clock.setTextSize(TypedValue.COMPLEX_UNIT_SP, 76f)
-        } else {
-            clock.typeface = Typeface.create("sans-serif-thin", Typeface.NORMAL)
-            clock.setTextSize(TypedValue.COMPLEX_UNIT_SP, 88f)
+        if (face == null || faceStyle != p.clockStyle) {
+            faceStyle = p.clockStyle
+            clockBox.removeAllViews()
+            val f = ClockFaces.create(this, faceStyle)
+            clockBox.addView(f.view, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+            face = f
         }
-        clock.setTextColor(accent)
+        face?.setColor(accent)
         date.setTextColor(accent)
         battery.setTextColor(withAlpha(accent, 0.7f))
         quote.setTextColor(withAlpha(accent, 0.85f))
         author.setTextColor(withAlpha(accent, 0.55f))
     }
 
-    private fun updateClock() {
+    private fun updateClock(animate: Boolean = false) {
         val now = Date()
-        val pattern = if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm"
-        clock.text = SimpleDateFormat(pattern, ru).format(now)
+        val cal = java.util.Calendar.getInstance()
+        face?.setTime(
+            cal.get(java.util.Calendar.HOUR_OF_DAY), cal.get(java.util.Calendar.MINUTE),
+            DateFormat.is24HourFormat(this), animate,
+        )
         date.text = SimpleDateFormat("EEEE, d MMMM", ru).format(now)
             .replaceFirstChar { it.titlecase(ru) }
     }
@@ -584,16 +591,13 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         val fs = dp(150f).toInt()
         content.addView(frame, LinearLayout.LayoutParams(fs, fs).apply { bottomMargin = dp(20f).toInt() })
 
-        clock = TextView(this).apply {
-            includeFontPadding = false
-            letterSpacing = -0.02f
-            gravity = Gravity.CENTER
-            shadow()
-        }
-        content.addView(clock, wrap())
+        clockBox = FrameLayout(this)
+        content.addView(clockBox, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
 
         date = smallText("", 17f, 1f)
-        content.addView(date, wrap().apply { topMargin = dp(6f).toInt() })
+        content.addView(date, wrap().apply { topMargin = dp(10f).toInt() })
 
         battery = smallText("", 13f, 0.7f)
         content.addView(battery, wrap().apply { topMargin = dp(4f).toInt() })
