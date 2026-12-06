@@ -56,7 +56,12 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
 
     companion object {
         const val EXTRA_PREVIEW = "preview"
+        const val EXTRA_RESTORE = "restore"
         private const val SHIFT_MS = 60_000L
+
+        // Защита от бесконечной борьбы с системой: не больше 3 возвратов за 30 секунд.
+        private var restoreWindowStart = 0L
+        private var restores = 0
     }
 
     var isPreview = false
@@ -83,6 +88,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private var timedOut = false
     private var wasShownAwake = false
     private var bgAlpha = 0.45f
+    private var shownAt = 0L
 
     private val ru = Locale("ru")
 
@@ -111,6 +117,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     }
 
     private val pocketRunnable = Runnable {
+        EventLog.add(this, "датчик приближения: в кармане — гасим")
         inPocket = true
         content.alpha = 0f
         bg.alpha = 0f
@@ -153,12 +160,18 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         })
 
         markActive()
+        EventLog.add(this, if (isPreview) "предпросмотр открыт" else "AOD открыт")
         fill()
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_RESTORE, false)) {
+            EventLog.add(this, "AOD возвращён наверх")
+            hideSystemBars()
+            return
+        }
         isPreview = intent.getBooleanExtra(EXTRA_PREVIEW, false)
         timedOut = false
         wasShownAwake = false
@@ -187,6 +200,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         NotifListener.onChange = { runOnUiThread { renderNotifs() } }
         renderNotifs()
 
+        shownAt = SystemClock.elapsedRealtime()
         if (p.pocket && !isPreview) {
             sensors = getSystemService(SensorManager::class.java)
             sensors?.getDefaultSensor(Sensor.TYPE_PROXIMITY)?.let {
@@ -205,6 +219,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus && !isFinishing && !isPreview) EventLog.add(this, "AOD потерял фокус")
         if (hasFocus) {
             hideSystemBars()
             if (getSystemService(PowerManager::class.java).isInteractive) wasShownAwake = true
@@ -213,14 +228,14 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
 
     override fun onPause() {
         super.onPause()
-        // Экран погас, когда AOD уже был виден, — закрываемся, чтобы экран остался тёмным.
-        if (wasShownAwake && !getSystemService(PowerManager::class.java).isInteractive) {
-            if (isPreview) finish() else closeQuietly()
-        }
+        // В предпросмотре кнопка питания просто закрывает экран.
+        // Настоящий AOD закрывает сервис по сигналу «экран погас».
+        if (isPreview && wasShownAwake && !getSystemService(PowerManager::class.java).isInteractive) finish()
     }
 
     override fun onStop() {
         super.onStop()
+        maybeRestore()
         try {
             unregisterReceiver(systemReceiver)
         } catch (e: Exception) {
@@ -232,6 +247,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     }
 
     override fun onDestroy() {
+        if (!isPreview) EventLog.add(this, "AOD закрыт")
         handler.removeCallbacksAndMessages(null)
         if (AodState.activity?.get() === this) {
             AodState.activity = null
@@ -239,6 +255,41 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             NotifListener.onChange = null
         }
         super.onDestroy()
+    }
+
+    /**
+     * Что-то (экран блокировки Samsung, встроенный AOD) перекрыло наш экран, а экран
+     * телефона всё ещё горит и человек AOD не закрывал, — поднимаем AOD обратно.
+     */
+    private fun maybeRestore() {
+        if (isPreview || isFinishing || !AodState.active || AodState.userUnlocking) return
+        if (AodState.activity?.get() !== this) return
+        if (!getSystemService(PowerManager::class.java).isInteractive) return
+        val now = SystemClock.elapsedRealtime()
+        if (now - restoreWindowStart > 30_000) {
+            restoreWindowStart = now
+            restores = 0
+        }
+        if (restores >= 3) {
+            EventLog.add(this, "AOD перекрывают снова и снова — больше не возвращаем")
+            return
+        }
+        restores++
+        EventLog.add(this, "AOD перекрыт другим окном — возвращаем ($restores)")
+        val app = applicationContext
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (AodState.active && !AodState.userUnlocking && AodState.activity?.get() === this && !isFinishing) {
+                try {
+                    app.startActivity(
+                        Intent(app, AodActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                            .putExtra(EXTRA_RESTORE, true)
+                    )
+                } catch (e: Exception) {
+                    EventLog.add(app, "вернуть AOD не удалось: ${e.javaClass.simpleName}")
+                }
+            }
+        }, 300)
     }
 
     /** Закрыть AOD и не показывать его снова сразу же. */
@@ -254,6 +305,8 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             return
         }
         AodState.lastClosedAt = SystemClock.elapsedRealtime()
+        AodState.userUnlocking = true
+        EventLog.add(this, "двойное касание — разблокировка")
         val km = getSystemService(KeyguardManager::class.java)
         if (km.isKeyguardLocked) {
             km.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
@@ -271,8 +324,13 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     override fun onSensorChanged(event: SensorEvent) {
         val range = event.sensor.maximumRange
         val near = event.values[0] < min(range, 5f)
+        // Первые 3 секунды датчик часто врёт сразу после включения экрана.
+        if (SystemClock.elapsedRealtime() - shownAt < 3000) return
         if (near) {
-            if (!inPocket) handler.postDelayed(pocketRunnable, 1500)
+            if (!inPocket) {
+                handler.removeCallbacks(pocketRunnable)
+                handler.postDelayed(pocketRunnable, 3000)
+            }
         } else {
             handler.removeCallbacks(pocketRunnable)
             if (inPocket) {
@@ -582,6 +640,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             }
         })
         root.setOnTouchListener { v, e ->
+            if (e.action == MotionEvent.ACTION_DOWN) AodState.lastTouchAt = SystemClock.elapsedRealtime()
             detector.onTouchEvent(e)
             if (e.action == MotionEvent.ACTION_UP) v.performClick()
             true

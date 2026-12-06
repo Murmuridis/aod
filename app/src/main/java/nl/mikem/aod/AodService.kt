@@ -26,6 +26,10 @@ import java.util.Calendar
 /** Что сейчас происходит с экраном AOD. */
 object AodState {
     @Volatile var active = false
+    /** Человек сам разблокирует (двойное касание) — не возвращать AOD. */
+    @Volatile var userUnlocking = false
+    /** Когда последний раз касались экрана AOD. */
+    @Volatile var lastTouchAt = 0L
     @Volatile var lastClosedAt = 0L
     var activity: WeakReference<AodActivity>? = null
 }
@@ -109,9 +113,10 @@ class AodService : Service() {
                     ctx.startActivity(i)
                     return
                 } catch (e: Exception) {
-                    // попробуем через полноэкранное уведомление
+                    EventLog.add(ctx, "не удалось открыть напрямую: ${e.javaClass.simpleName}")
                 }
             }
+            EventLog.add(ctx, "открываем через полноэкранное уведомление")
 
             val pi = PendingIntent.getActivity(
                 ctx, 0, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
@@ -140,8 +145,25 @@ class AodService : Service() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> onScreenOff()
-                Intent.ACTION_USER_PRESENT -> AodState.activity?.get()?.closeQuietly()
+                Intent.ACTION_USER_PRESENT -> onUserPresent()
             }
+        }
+    }
+
+    /**
+     * Телефон разблокирован. Закрываем AOD, только если человек сам что-то делал
+     * (двойное касание, отпечаток на экране). Разблокировка по лицу срабатывает сама,
+     * как только AOD включил экран, — её пропускаем, иначе AOD сразу пропадает.
+     */
+    private fun onUserPresent() {
+        val act = AodState.activity?.get() ?: return
+        val now = SystemClock.elapsedRealtime()
+        val touched = now - AodState.lastTouchAt < 6000
+        if (AodState.userUnlocking || touched) {
+            EventLog.add(this, "разблокирован после касания — AOD закрыт")
+            act.closeQuietly()
+        } else {
+            EventLog.add(this, "разблокирован без касания (лицо?) — AOD остаётся")
         }
     }
 
@@ -151,11 +173,21 @@ class AodService : Service() {
         if (AodState.active && act != null && !act.isPreview) {
             // Экран погас, пока был показан AOD (кнопка питания или тайм-аут) —
             // значит, человек хочет полностью тёмный экран. Не возвращаем AOD.
+            EventLog.add(this, "экран погас при открытом AOD — гасим полностью")
             act.closeQuietly()
             return
         }
-        if (now - AodState.lastClosedAt < 1500) return
-        if (blockReason(this) != null) return
+        if (now - AodState.lastClosedAt < 1500) {
+            EventLog.add(this, "экран погас сразу после закрытия AOD — не показываем")
+            return
+        }
+        val reason = blockReason(this)
+        if (reason != null) {
+            EventLog.add(this, "экран погас, AOD не показан: $reason")
+            return
+        }
+        EventLog.add(this, "экран погас — открываем AOD")
+        AodState.userUnlocking = false
         handler.postDelayed({ launchScreen(this, false) }, 250)
     }
 
@@ -166,6 +198,7 @@ class AodService : Service() {
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_USER_PRESENT)
         }
+        EventLog.add(this, "сервис запущен")
         ContextCompat.registerReceiver(this, receiver, f, ContextCompat.RECEIVER_EXPORTED) // системные сообщения об экране
     }
 

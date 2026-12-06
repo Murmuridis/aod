@@ -38,6 +38,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var permsBox: LinearLayout
     private lateinit var photosLabel: TextView
     private lateinit var enableSwitch: MaterialSwitch
+    private lateinit var logView: TextView
 
     private val pickPhotos = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNullOrEmpty()) return@registerForActivityResult
@@ -86,6 +87,13 @@ class MainActivity : AppCompatActivity() {
         }
         renderPermissions()
         updatePhotosLabel()
+        updateLog()
+    }
+
+    private fun updateLog() {
+        if (!::logView.isInitialized) return
+        val log = EventLog.read(this)
+        logView.text = if (log.isBlank()) "Пока пусто. Погаси экран и вернись сюда." else log
     }
 
     private fun fsiAllowed(): Boolean =
@@ -224,6 +232,7 @@ class MainActivity : AppCompatActivity() {
         switch(screen, "Показывать заряд батареи", p.showBattery) { p.showBattery = it }
         switch(screen, "Двойное касание — разблокировать", p.doubleTap) { p.doubleTap = it }
         switch(screen, "Гасить в кармане (датчик приближения)", p.pocket) { p.pocket = it }
+        screen.addView(hint("На многих Samsung датчик приближения ошибается и гасит AOD — поэтому по умолчанию выключено."))
 
         // --- уведомления
         section("Уведомления")
@@ -306,6 +315,25 @@ class MainActivity : AppCompatActivity() {
         w.addView(times, lp(top = 4))
         w.addView(hint("Во время звонка AOD не появляется."))
 
+        // --- журнал
+        section("Журнал")
+        val logCard = card()
+        logCard.addView(hint("Что происходило с AOD, новые события сверху. Если AOD пропадает — пришли снимок этого журнала."))
+        logView = text("", M.style.TextAppearance_Material3_BodySmall).apply {
+            typeface = android.graphics.Typeface.MONOSPACE
+            setTextIsSelectable(true)
+        }
+        logCard.addView(logView, lp(top = 8))
+        val logButtons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        logButtons.addView(outlined("Обновить") { updateLog() })
+        logButtons.addView(outlined("Очистить") {
+            EventLog.clear(this)
+            updateLog()
+        }, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { marginStart = dp(8) })
+        logCard.addView(logButtons, lp(top = 4))
+
         // --- советы
         section("Как пользоваться")
         val tips = card()
@@ -313,6 +341,7 @@ class MainActivity : AppCompatActivity() {
             "• Выключи встроенный Always On Display Samsung (Настройки → Экран блокировки → Always On Display), " +
                 "чтобы два AOD не спорили.\n" +
                 "• Двойное касание по AOD — разблокировать (отпечаток или PIN).\n" +
+                "• Разблокировка по лицу AOD не закрывает — после неё тоже коснись дважды.\n" +
                 "• Кнопка питания, когда виден AOD, — экран гаснет полностью до следующего включения.\n" +
                 "• Содержимое каждую минуту немного сдвигается — так экран не выгорает.",
             M.style.TextAppearance_Material3_BodyMedium

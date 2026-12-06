@@ -92,8 +92,8 @@ class Prefs(ctx: Context) {
         set(v) = sp.edit().putInt("nightTo", v).apply()
 
     var pocket: Boolean
-        get() = sp.getBoolean("pocket", true)
-        set(v) = sp.edit().putBoolean("pocket", v).apply()
+        get() = sp.getBoolean("pocket2", false)
+        set(v) = sp.edit().putBoolean("pocket2", v).apply()
 
     var lastQuote: Int
         get() = sp.getInt("lastQuote", -1)
