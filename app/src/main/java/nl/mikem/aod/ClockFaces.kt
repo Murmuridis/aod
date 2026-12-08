@@ -39,13 +39,14 @@ object ClockFaces {
         "analog" to "Стрелочные",
     )
 
-    fun create(ctx: Context, style: String): ClockFace = when (style) {
-        "flip" -> FlipClockView(ctx)
-        "segment" -> SegmentClockView(ctx, italic = false)
-        "segment_i" -> SegmentClockView(ctx, italic = true)
-        "dots" -> DotMatrixClockView(ctx)
-        "analog" -> AnalogClockView(ctx)
-        else -> TextFace(ctx, style)
+    /** [scale] — размер часов: 1.0 — обычный, 0.5…1.5. */
+    fun create(ctx: Context, style: String, scale: Float = 1f): ClockFace = when (style) {
+        "flip" -> FlipClockView(ctx, scale)
+        "segment" -> SegmentClockView(ctx, italic = false, scale = scale)
+        "segment_i" -> SegmentClockView(ctx, italic = true, scale = scale)
+        "dots" -> DotMatrixClockView(ctx, scale)
+        "analog" -> AnalogClockView(ctx, scale)
+        else -> TextFace(ctx, style, scale)
     }
 
     internal fun hourText(hour: Int, is24: Boolean, pad: Boolean): String {
@@ -61,7 +62,7 @@ private fun View.dp(v: Float) = v * resources.displayMetrics.density
 
 // ---------------------------------------------------------------- обычные цифры
 
-private class TextFace(ctx: Context, private val style: String) : TextView(ctx), ClockFace {
+private class TextFace(ctx: Context, private val style: String, private val scale: Float) : TextView(ctx), ClockFace {
     override val view: View get() = this
 
     init {
@@ -71,22 +72,22 @@ private class TextFace(ctx: Context, private val style: String) : TextView(ctx),
         when (style) {
             "bold" -> {
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 76f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 76f * scale)
                 letterSpacing = -0.02f
             }
             "serif" -> {
                 typeface = Typeface.create("serif", Typeface.NORMAL)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 80f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 80f * scale)
             }
             "stack" -> {
                 typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 96f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 96f * scale)
                 setLineSpacing(0f, 0.82f)
                 letterSpacing = 0.02f
             }
             else -> {
                 typeface = Typeface.create("sans-serif-thin", Typeface.NORMAL)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 88f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 88f * scale)
                 letterSpacing = -0.02f
             }
         }
@@ -107,7 +108,7 @@ private class TextFace(ctx: Context, private val style: String) : TextView(ctx),
  * Старые перекидные часы: две карточки (часы и минуты) с линией сгиба.
  * Когда цифры меняются, верхняя половина опрокидывается вниз.
  */
-private class FlipClockView(ctx: Context) : View(ctx), ClockFace {
+private class FlipClockView(ctx: Context, private val scale: Float) : View(ctx), ClockFace {
     override val view: View get() = this
 
     private var color = Color.WHITE
@@ -127,7 +128,7 @@ private class FlipClockView(ctx: Context) : View(ctx), ClockFace {
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val avail = MeasureSpec.getSize(widthMeasureSpec)
-        val w = min(avail.toFloat(), dp(330f))
+        val w = min(avail.toFloat(), dp(330f) * scale)
         setMeasuredDimension(avail, (w * 0.56f).toInt())
     }
 
@@ -162,7 +163,7 @@ private class FlipClockView(ctx: Context) : View(ctx), ClockFace {
     }
 
     override fun onDraw(canvas: Canvas) {
-        val total = min(width.toFloat(), dp(330f))
+        val total = min(width.toFloat(), dp(330f) * scale)
         val gap = total * 0.05f
         val cw = (total - gap) / 2f
         val ch = height.toFloat()
@@ -229,7 +230,11 @@ private class FlipClockView(ctx: Context) : View(ctx), ClockFace {
  * средний — заострённый, между сегментами узкие щели, погасшие сегменты чуть видны.
  * [italic] — с наклоном, как у «Электроники».
  */
-private class SegmentClockView(ctx: Context, private val italic: Boolean) : View(ctx), ClockFace {
+private class SegmentClockView(
+    ctx: Context,
+    private val italic: Boolean,
+    private val scale: Float,
+) : View(ctx), ClockFace {
     override val view: View get() = this
 
     private var color = Color.WHITE
@@ -253,7 +258,7 @@ private class SegmentClockView(ctx: Context, private val italic: Boolean) : View
         intArrayOf(1, 1, 1, 1, 1, 1, 1), intArrayOf(1, 1, 1, 1, 0, 1, 1),
     )
 
-    private fun maxW() = dp(300f)
+    private fun maxW() = dp(300f) * scale
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val avail = MeasureSpec.getSize(widthMeasureSpec)
@@ -357,7 +362,7 @@ private class SegmentClockView(ctx: Context, private val italic: Boolean) : View
  * Светящиеся точки, как на старых вакуумно-люминесцентных часах:
  * каждая цифра — сетка 4×7, погасшие точки еле видны, горящие — с ореолом.
  */
-private class DotMatrixClockView(ctx: Context) : View(ctx), ClockFace {
+private class DotMatrixClockView(ctx: Context, private val scale: Float) : View(ctx), ClockFace {
     override val view: View get() = this
 
     private var color = Color.WHITE
@@ -386,7 +391,7 @@ private class DotMatrixClockView(ctx: Context) : View(ctx), ClockFace {
         setLayerType(LAYER_TYPE_SOFTWARE, null)
     }
 
-    private fun maxW() = dp(320f)
+    private fun maxW() = dp(320f) * scale
     private val units = 4 * 4f + 2 * 1.5f + 3.2f // ширина в шагах сетки
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -457,7 +462,7 @@ private class DotMatrixClockView(ctx: Context) : View(ctx), ClockFace {
 
 // ---------------------------------------------------------------- стрелочные
 
-private class AnalogClockView(ctx: Context) : View(ctx), ClockFace {
+private class AnalogClockView(ctx: Context, private val scale: Float) : View(ctx), ClockFace {
     override val view: View get() = this
 
     private var color = Color.WHITE
@@ -467,7 +472,7 @@ private class AnalogClockView(ctx: Context) : View(ctx), ClockFace {
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val avail = MeasureSpec.getSize(widthMeasureSpec)
-        setMeasuredDimension(avail, min(avail.toFloat(), dp(220f)).toInt())
+        setMeasuredDimension(avail, min(avail.toFloat(), dp(220f) * scale).toInt())
     }
 
     override fun setTime(hour: Int, minute: Int, is24: Boolean, animate: Boolean) {

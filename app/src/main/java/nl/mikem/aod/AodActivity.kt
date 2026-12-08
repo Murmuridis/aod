@@ -78,6 +78,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var clockBox: FrameLayout
     private var face: ClockFace? = null
     private var faceStyle = ""
+    private var faceScale = 0
     private lateinit var date: TextView
     private lateinit var battery: TextView
     private lateinit var icons: LinearLayout
@@ -383,10 +384,11 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     }
 
     private fun applyClockStyle() {
-        if (face == null || faceStyle != p.clockStyle) {
+        if (face == null || faceStyle != p.clockStyle || faceScale != p.clockScale) {
             faceStyle = p.clockStyle
+            faceScale = p.clockScale
             clockBox.removeAllViews()
-            val f = ClockFaces.create(this, faceStyle)
+            val f = ClockFaces.create(this, faceStyle, faceScale / 100f)
             clockBox.addView(f.view, FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ))
@@ -498,16 +500,38 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         show.forEach { addBlock(it, single) }
         blocksBox.visibility = if (blocksBox.childCount > 0) View.VISIBLE else View.GONE
 
-        // чем больше текста, тем выше начинаем, чтобы всё влезло
-        val top = when {
-            show.size >= 4 -> 0.06f
-            show.size == 3 -> 0.09f
-            show.size == 2 -> 0.12f
-            else -> 0.16f
+        applyPosition(show.size)
+    }
+
+    /**
+     * По центру экрана — или выше, если так выбрано. Если всё вместе выше экрана,
+     * начинаем от верхнего края, чтобы ничего не обрезалось.
+     */
+    private fun applyPosition(blocks: Int) {
+        val lp = content.layoutParams as? FrameLayout.LayoutParams ?: return
+        val screenH = resources.displayMetrics.heightPixels
+        fun top(fraction: Float) {
+            lp.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            lp.topMargin = (screenH * fraction).toInt()
+            content.layoutParams = lp
         }
-        (content.layoutParams as? FrameLayout.LayoutParams)?.let {
-            it.topMargin = (resources.displayMetrics.heightPixels * top).toInt()
-            content.layoutParams = it
+        if (p.position == "top") {
+            // чем больше текста, тем выше начинаем, чтобы всё влезло
+            top(
+                when {
+                    blocks >= 4 -> 0.06f
+                    blocks == 3 -> 0.09f
+                    blocks == 2 -> 0.12f
+                    else -> 0.16f
+                }
+            )
+            return
+        }
+        lp.gravity = Gravity.CENTER
+        lp.topMargin = 0
+        content.layoutParams = lp
+        content.post {
+            if (content.height > root.height * 0.94f) top(0.03f)
         }
     }
 
@@ -626,8 +650,9 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
 
     /** Каждую минуту чуть сдвигаем всё содержимое, чтобы не выгорали пиксели. */
     private fun shiftAgainstBurnIn() {
-        val dx = dp(18f)
-        val dy = dp(40f)
+        // небольшой сдвиг: по горизонтали почти незаметно, чтобы часы оставались по центру
+        val dx = dp(6f)
+        val dy = dp(24f)
         content.animate()
             .translationX(Random.nextFloat() * 2 * dx - dx)
             .translationY(Random.nextFloat() * 2 * dy - dy)
@@ -661,7 +686,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            val pad = dp(28f).toInt()
+            val pad = dp(20f).toInt()
             setPadding(pad, 0, pad, 0)
         }
         val screenH = resources.displayMetrics.heightPixels

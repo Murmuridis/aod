@@ -102,7 +102,7 @@ class MainActivity : AppCompatActivity() {
     private fun updatePreview() {
         if (!::previewBox.isInitialized) return
         previewBox.removeAllViews()
-        val f = ClockFaces.create(this, p.clockStyle)
+        val f = ClockFaces.create(this, p.clockStyle, p.clockScale / 100f)
         f.setColor(p.color())
         val c = java.util.Calendar.getInstance()
         f.setTime(
@@ -375,6 +375,15 @@ class MainActivity : AppCompatActivity() {
             p.clockStyle = it
             updatePreview()
         }
+        slider(screen, "Размер часов", 50f, 150f, 10f, p.clockScale.toFloat(), { "${it.toInt()}%" }) {
+            p.clockScale = it.toInt()
+            updatePreview()
+        }
+        chips(
+            screen, "Положение на экране",
+            listOf("center" to "По центру", "top" to "Выше"),
+            p.position
+        ) { p.position = it }
         chips(
             screen, "Цвет",
             Prefs.COLORS.mapIndexed { i, c -> i.toString() to c.first },

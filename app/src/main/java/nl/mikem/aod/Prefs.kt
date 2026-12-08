@@ -128,6 +128,16 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("churchOnline", true)
         set(v) = sp.edit().putBoolean("churchOnline", v).apply()
 
+    /** Размер часов в процентах, 50…150. */
+    var clockScale: Int
+        get() = sp.getInt("clockScale", 100)
+        set(v) = sp.edit().putInt("clockScale", v).apply()
+
+    /** "center" — по центру экрана, "top" — выше. */
+    var position: String
+        get() = sp.getString("position", "center") ?: "center"
+        set(v) = sp.edit().putString("position", v).apply()
+
     var weatherOn: Boolean
         get() = sp.getBoolean("weatherOn", true)
         set(v) = sp.edit().putBoolean("weatherOn", v).apply()
