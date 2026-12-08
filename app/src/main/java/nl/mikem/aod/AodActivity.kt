@@ -621,7 +621,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
                 val online = if (p.churchOnline) Feeds.saints(this) else emptyList()
                 val feasts = (offline.drop(1) + online).distinctBy { it.lowercase().take(20) }
                 box.addView(label(title))
-                box.addView(body(offline.first(), 0.6f, 13f), lineLp(3))
+                box.addView(body(offline.first()), lineLp(3))
                 feasts.take(if (single) 5 else 3).forEach { box.addView(body(it), lineLp(3)) }
             }
             Prefs.NEWS -> {
