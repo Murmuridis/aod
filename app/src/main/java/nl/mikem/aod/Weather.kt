@@ -166,8 +166,8 @@ object Weather {
     }
 }
 
-/** Значок погоды тонкими линиями, в цвет часов. */
-class WeatherIconView(ctx: Context) : View(ctx) {
+/** Значок погоды тонкими линиями, в цвет часов (рисунок на сетке 24×24). */
+class WeatherDrawable : android.graphics.drawable.Drawable() {
 
     private var code = 0
     private var day = true
@@ -199,17 +199,20 @@ class WeatherIconView(ctx: Context) : View(ctx) {
         private val BOLT = PathParser.createPathFromPathData("M12.5,15.5 L10,19.5 H13 L11,23")
     }
 
-    fun set(code: Int, isDay: Boolean, color: Int) {
+    fun set(code: Int, isDay: Boolean, color: Int): WeatherDrawable {
         this.code = code
         this.day = isDay
         stroke.color = color
-        invalidate()
+        invalidateSelf()
+        return this
     }
 
-    override fun onDraw(canvas: Canvas) {
-        val s = minOf(width, height) / 24f
-        val layer = canvas.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), null)
-        canvas.translate((width - 24 * s) / 2f, (height - 24 * s) / 2f)
+    override fun draw(canvas: Canvas) {
+        val b = bounds
+        val s = minOf(b.width(), b.height()) / 24f
+        if (s <= 0f) return
+        val layer = canvas.saveLayer(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat(), null)
+        canvas.translate(b.left + (b.width() - 24 * s) / 2f, b.top + (b.height() - 24 * s) / 2f)
         canvas.scale(s, s)
         when (code) {
             0, 1 -> if (day) sun(canvas, 12f, 12f, 4f, 6.5f, 9f) else canvas.drawPath(MOON, stroke)
@@ -264,5 +267,111 @@ class WeatherIconView(ctx: Context) : View(ctx) {
                 cx + (cos(a) * r2).toFloat(), cy + (sin(a) * r2).toFloat(), stroke,
             )
         }
+    }
+
+    override fun setAlpha(alpha: Int) {
+        stroke.alpha = alpha
+    }
+
+    override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) {
+        stroke.colorFilter = colorFilter
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+}
+
+/** Значок батареи: контур, заливка по уровню заряда, молния при зарядке. */
+class BatteryDrawable : android.graphics.drawable.Drawable() {
+    private var level = 100
+    private var charging = false
+    private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 1.6f
+        strokeJoin = Paint.Join.ROUND
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val erase = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL_AND_STROKE
+        strokeWidth = 1.6f
+        strokeJoin = Paint.Join.ROUND
+        xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
+    }
+    private val bolt = PathParser.createPathFromPathData("M12.8,7.6 L9.6,12.4 H12.4 L11.2,16.4 L14.4,11.6 H11.6 Z")
+
+    fun set(level: Int, charging: Boolean, color: Int): BatteryDrawable {
+        this.level = level.coerceIn(0, 100)
+        this.charging = charging
+        stroke.color = color
+        fill.color = color
+        invalidateSelf()
+        return this
+    }
+
+    override fun draw(canvas: Canvas) {
+        val b = bounds
+        val s = minOf(b.width(), b.height()) / 24f
+        if (s <= 0f) return
+        val layer = canvas.saveLayer(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat(), null)
+        canvas.translate(b.left + (b.width() - 24 * s) / 2f, b.top + (b.height() - 24 * s) / 2f)
+        canvas.scale(s, s)
+        // лёжа: корпус 3..19.5 × 7..17, носик справа
+        canvas.drawRoundRect(3f, 7f, 19.5f, 17f, 2f, 2f, stroke)
+        canvas.drawRoundRect(20.3f, 10f, 21.8f, 14f, 0.6f, 0.6f, fill)
+        val w = 13.3f * level / 100f
+        if (w > 0.3f) canvas.drawRoundRect(4.6f, 8.6f, 4.6f + w, 15.4f, 0.8f, 0.8f, fill)
+        if (charging) {
+            canvas.drawPath(bolt, erase)
+            canvas.drawPath(bolt, fill)
+        }
+        canvas.restoreToCount(layer)
+    }
+
+    override fun setAlpha(alpha: Int) {
+        stroke.alpha = alpha; fill.alpha = alpha
+    }
+
+    override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) {
+        stroke.colorFilter = colorFilter; fill.colorFilter = colorFilter
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+}
+
+/** Рисует значок внутри строки текста, размером со шрифт (подстраивается под автоуменьшение). */
+class IconSpan(private val d: android.graphics.drawable.Drawable, private val k: Float = 1.25f) :
+    android.text.style.ReplacementSpan() {
+
+    override fun getSize(
+        paint: Paint, text: CharSequence?, start: Int, end: Int, fm: Paint.FontMetricsInt?,
+    ): Int = (paint.textSize * k).toInt()
+
+    override fun draw(
+        canvas: Canvas, text: CharSequence?, start: Int, end: Int,
+        x: Float, top: Int, y: Int, bottom: Int, paint: Paint,
+    ) {
+        val size = (paint.textSize * k).toInt()
+        val fm = paint.fontMetrics
+        val centerY = y + (fm.ascent + fm.descent) / 2f
+        val t = (centerY - size / 2f).toInt()
+        d.setBounds(x.toInt(), t, x.toInt() + size, t + size)
+        d.draw(canvas)
+    }
+}
+
+/** Отдельный значок погоды (для строки погоды в обычном виде). */
+class WeatherIconView(ctx: Context) : View(ctx) {
+    private val d = WeatherDrawable()
+
+    fun set(code: Int, isDay: Boolean, color: Int) {
+        d.set(code, isDay, color)
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        d.setBounds(0, 0, width, height)
+        d.draw(canvas)
     }
 }

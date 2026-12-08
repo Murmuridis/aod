@@ -401,6 +401,7 @@ class MainActivity : AppCompatActivity() {
             listOf("0" to "Никогда", "1" to "1 мин", "5" to "5 мин", "15" to "15 мин", "30" to "30 мин", "60" to "1 час"),
             p.timeoutMin.toString()
         ) { p.timeoutMin = it.toInt() }
+        switch(screen, "День, дата, погода и заряд — одной строкой над часами", p.compactTop) { p.compactTop = it }
         switch(screen, "Показывать заряд батареи", p.showBattery) { p.showBattery = it }
         switch(screen, "Двойное касание — разблокировать", p.doubleTap) { p.doubleTap = it }
         switch(screen, "Гасить в кармане (датчик приближения)", p.pocket) { p.pocket = it }

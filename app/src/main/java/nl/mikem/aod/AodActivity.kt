@@ -85,6 +85,11 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var notifText: LinearLayout
     private lateinit var blocksBox: LinearLayout
     private lateinit var weatherRow: LinearLayout
+    private lateinit var infoLine: TextView
+    private val weatherDrawable = WeatherDrawable()
+    private val batteryDrawable = BatteryDrawable()
+    private var batLevel = -1
+    private var batCharging = false
     private lateinit var weatherIcon: WeatherIconView
     private lateinit var weatherText: TextView
     private var currentBlock = 0
@@ -408,22 +413,76 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         )
         date.text = SimpleDateFormat("EEEE, d MMMM", ru).format(now)
             .replaceFirstChar { it.titlecase(ru) }
+        renderInfoLine()
     }
 
     private fun updateBattery(intent: Intent) {
-        if (!p.showBattery) {
-            battery.visibility = View.GONE
-            return
-        }
         val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
         val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
         val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
-        if (level < 0) return
-        val pct = level * 100 / max(scale, 1)
-        val charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
-            status == BatteryManager.BATTERY_STATUS_FULL
-        battery.text = if (charging) "Заряжается · $pct%" else "Заряд $pct%"
-        battery.visibility = View.VISIBLE
+        if (level >= 0) {
+            batLevel = level * 100 / max(scale, 1)
+            batCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+                status == BatteryManager.BATTERY_STATUS_FULL
+        }
+        if (!p.showBattery || p.compactTop || batLevel < 0) {
+            battery.visibility = View.GONE
+        } else {
+            battery.text = if (batCharging) "Заряжается · $batLevel%" else "Заряд $batLevel%"
+            battery.visibility = View.VISIBLE
+        }
+        renderInfoLine()
+    }
+
+    /** Одна строка над часами: день, дата, погода, заряд. */
+    private fun renderInfoLine() {
+        if (!::infoLine.isInitialized) return
+        if (!p.compactTop) {
+            infoLine.visibility = View.GONE
+            date.visibility = View.VISIBLE
+            return
+        }
+        date.visibility = View.GONE
+        battery.visibility = View.GONE
+        weatherRow.visibility = View.GONE
+
+        val sep = "   ·   "
+        val sb = android.text.SpannableStringBuilder()
+        sb.append(SimpleDateFormat("EE, d MMM", ru).format(Date()).replaceFirstChar { it.titlecase(ru) })
+
+        val n = Weather.cached(this)
+        if (p.weatherOn && n != null && System.currentTimeMillis() - n.at < 3 * 3600_000L) {
+            sb.append(sep)
+            icon(sb, weatherDrawable.set(n.code, n.isDay, accent))
+            sb.append(" ").append(Weather.temp(n)).append(sep).append("${n.pressureMm} мм рт. ст.")
+        }
+        if (p.showBattery && batLevel >= 0) {
+            sb.append(sep)
+            icon(sb, batteryDrawable.set(batLevel, batCharging, accent))
+            sb.append(" $batLevel%")
+        }
+        infoLine.setTextColor(withAlpha(accent, 0.9f))
+        infoLine.text = sb
+        infoLine.visibility = View.VISIBLE
+        infoLine.post { fitInfoLine() }
+    }
+
+    private fun icon(sb: android.text.SpannableStringBuilder, d: android.graphics.drawable.Drawable) {
+        val start = sb.length
+        sb.append("\uFFFC")
+        sb.setSpan(IconSpan(d), start, sb.length, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+
+    /** Если строка не влезает в ширину экрана — уменьшаем шрифт. */
+    private fun fitInfoLine() {
+        val avail = infoLine.width - infoLine.paddingLeft - infoLine.paddingRight
+        if (avail <= 0) return
+        var sp = 17f
+        infoLine.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp)
+        while (sp > 10f && android.text.Layout.getDesiredWidth(infoLine.text, infoLine.paint) > avail) {
+            sp -= 0.5f
+            infoLine.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp)
+        }
     }
 
     private fun renderNotifs() {
@@ -477,6 +536,11 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
 
     /** Одна строка над часами: значок, температура, давление. */
     private fun renderWeather() {
+        if (p.compactTop) {
+            weatherRow.visibility = View.GONE
+            renderInfoLine()
+            return
+        }
         val n = Weather.cached(this)
         val fresh = n != null && System.currentTimeMillis() - n.at < 3 * 3600_000L
         if (!p.weatherOn || n == null || !fresh) {
@@ -720,6 +784,14 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         }
         val fs = dp(150f).toInt()
         content.addView(frame, LinearLayout.LayoutParams(fs, fs).apply { bottomMargin = dp(20f).toInt() })
+
+        infoLine = smallText("", 17f, 0.9f).apply {
+            maxLines = 1
+            visibility = View.GONE
+        }
+        content.addView(infoLine, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(14f).toInt() })
 
         clockBox = FrameLayout(this)
         content.addView(clockBox, LinearLayout.LayoutParams(
