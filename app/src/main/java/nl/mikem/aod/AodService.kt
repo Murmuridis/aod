@@ -42,6 +42,7 @@ class AodService : Service() {
     companion object {
         const val CH_SERVICE = "aod_service"
         const val CH_SCREEN = "aod_screen"
+        const val CH_UPDATE = "aod_update"
         const val ID_SERVICE = 1
         const val ID_SCREEN = 2
 
@@ -72,6 +73,11 @@ class AodService : Service() {
                     setSound(null, null)
                     enableVibration(false)
                     setShowBadge(false)
+                }
+            )
+            nm.createNotificationChannel(
+                NotificationChannel(CH_UPDATE, "Обновления", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = "Когда вышла новая версия МурAOD"
                 }
             )
         }
@@ -187,6 +193,7 @@ class AodService : Service() {
             return
         }
         EventLog.add(this, "экран погас — открываем AOD")
+        Updater.checkInBackground(this)
         AodState.userUnlocking = false
         handler.postDelayed({ launchScreen(this, false) }, 250)
     }

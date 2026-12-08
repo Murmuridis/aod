@@ -58,8 +58,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VER=$(grep 'versionName' app/build.gradle.kts | grep -oE '[0-9.]+')
+          CODE=$(grep 'versionCode' app/build.gradle.kts | grep -oE '[0-9]+')
           gh release delete latest --yes --cleanup-tag 2>/dev/null || true
           gh release create latest muraod.apk \
             --title "МурAOD $VER" \
-            --notes "Сборка ${GITHUB_SHA::7}. Скачать: https://github.com/${{ github.repository }}/releases/latest/download/muraod.apk" \
+            --notes "versionCode=$CODE. Сборка ${GITHUB_SHA::7}. Скачать: https://github.com/${{ github.repository }}/releases/latest/download/muraod.apk" \
             --latest

@@ -32,6 +32,15 @@ import com.google.android.material.R as M
 /** Настройки AOD и проверка разрешений. */
 class MainActivity : AppCompatActivity() {
 
+    companion object {
+        const val EXTRA_UPDATE = "update"
+    }
+
+    private lateinit var updateStatus: TextView
+    private lateinit var updateButton: MaterialButton
+    private var latest: Updater.Release? = null
+    private var installAfterPermission = false
+
     private lateinit var p: Prefs
     private lateinit var list: LinearLayout
     private lateinit var status: TextView
@@ -72,12 +81,23 @@ class MainActivity : AppCompatActivity() {
         p = Prefs(this)
         AodService.createChannels(this)
         build()
+        if (intent?.getBooleanExtra(EXTRA_UPDATE, false) == true) checkUpdate(installIfNewer = true)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_UPDATE, false)) checkUpdate(installIfNewer = true)
     }
 
     override fun onResume() {
         super.onResume()
+        if (installAfterPermission && Updater.canInstall(this)) {
+            installAfterPermission = false
+            startInstall()
+        }
         if (p.enabled) AodService.start(this)
         Feeds.refresh(this, p)
+        Updater.checkInBackground(this)
         refresh()
     }
 
@@ -112,6 +132,65 @@ class MainActivity : AppCompatActivity() {
         previewBox.addView(f.view, android.widget.FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
+    }
+
+    // ---------------------------------------------------------------- обновления
+
+    private fun onUpdateButton() {
+        val r = latest
+        if (r != null && Updater.isNewer(this, r)) startInstall() else checkUpdate(installIfNewer = false)
+    }
+
+    private fun checkUpdate(installIfNewer: Boolean) {
+        updateStatus.text = "Проверяю…"
+        updateButton.isEnabled = false
+        Thread {
+            val r = try {
+                Updater.fetchLatest()
+            } catch (e: Exception) {
+                null
+            }
+            runOnUiThread {
+                updateButton.isEnabled = true
+                latest = r
+                val cur = Updater.currentName(this)
+                when {
+                    r == null -> {
+                        updateStatus.text = "Версия $cur. Не удалось проверить — нет интернета?"
+                        updateButton.text = "Проверить обновления"
+                    }
+                    Updater.isNewer(this, r) -> {
+                        updateStatus.text = "Версия $cur. Доступна ${r.versionName}"
+                        updateButton.text = "Обновить до ${r.versionName}"
+                        if (installIfNewer) startInstall()
+                    }
+                    else -> {
+                        updateStatus.text = "Версия $cur — самая новая"
+                        updateButton.text = "Проверить обновления"
+                    }
+                }
+            }
+        }.start()
+    }
+
+    private fun startInstall() {
+        if (!Updater.canInstall(this)) {
+            installAfterPermission = true
+            updateStatus.text = "Разреши установку из МурAOD и вернись назад — обновление продолжится"
+            startSafe(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+            return
+        }
+        updateButton.isEnabled = false
+        updateStatus.text = "Скачиваю…"
+        Updater.downloadAndInstall(
+            this,
+            progress = { pct -> updateStatus.text = if (pct >= 0) "Скачиваю… $pct%" else "Скачиваю…" },
+            done = { err ->
+                updateButton.isEnabled = true
+                updateStatus.text = if (err == null) "Устанавливаю… Подтверди установку, если Android спросит"
+                else "Не получилось: $err"
+            },
+        )
     }
 
     private fun updatePlaceLabel() {
@@ -352,6 +431,21 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener { AodService.launchScreen(this@MainActivity, true) }
         }, lp(top = 8))
         main.addView(hint("В предпросмотре одно касание закрывает экран."))
+
+        // --- обновления
+        section("Обновления")
+        val upd = card()
+        updateStatus = text("Версия ${Updater.currentName(this)}", M.style.TextAppearance_Material3_BodyMedium)
+        upd.addView(updateStatus)
+        updateButton = MaterialButton(this).apply {
+            text = "Проверить обновления"
+            setOnClickListener { onUpdateButton() }
+        }
+        upd.addView(updateButton, lp(top = 6))
+        upd.addView(hint(
+            "Новая версия скачивается прямо с GitHub. Первый раз Android попросит разрешить " +
+                "установку из МурAOD и подтвердить, дальше обычно обновляется без вопросов."
+        ))
 
         // --- разрешения
         section("Разрешения")
