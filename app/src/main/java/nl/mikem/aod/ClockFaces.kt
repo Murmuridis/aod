@@ -69,6 +69,8 @@ private class TextFace(ctx: Context, private val style: String, private val scal
         includeFontPadding = false
         gravity = Gravity.CENTER
         setShadowLayer(dp(6f), 0f, 0f, Color.BLACK)
+        // пропорциональные цифры: узкая «1» без пустого места, часы ровно по центру
+        fontFeatureSettings = "pnum"
         when (style) {
             "bold" -> {
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -287,11 +289,19 @@ private class SegmentClockView(
         val dh = dw * 1.75f
         val t = dw * 0.17f
         on.color = color
-        off.color = ClockFaces.withAlpha(color, 0.09f)
+        off.color = ClockFaces.withAlpha(color, 0.11f)
         cut.strokeWidth = t * 0.28f
 
+        // Оптическое выравнивание: у «1» горят только правые сегменты, а пустая
+        // первая цифра (12-часовой формат) не горит совсем, — иначе часы кажутся
+        // сдвинутыми вправо. Центрируем по тому, что светится.
+        val optical = when (if (leadingBlank) -1 else digits[0]) {
+            -1 -> (dw + gapD) / 2f
+            1 -> (dw - t) / 2f
+            else -> 0f
+        }
         val layer = canvas.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), null)
-        canvas.translate((width - total) / 2f, (height - dh) / 2f)
+        canvas.translate((width - total) / 2f - optical, (height - dh) / 2f)
         if (italic) {
             canvas.skew(-0.1f, 0f)
             canvas.translate(dh * 0.05f, 0f)
@@ -425,7 +435,13 @@ private class DotMatrixClockView(ctx: Context, private val scale: Float) : View(
         core.color = blend(color, Color.WHITE, 0.35f)
         ghost.color = ClockFaces.withAlpha(color, 0.08f)
 
-        val left = (width - total) / 2f
+        // оптическое выравнивание, как у сегментных часов
+        val optical = when {
+            leadingBlank -> p * 5.5f / 2f
+            digits[0] == 1 -> p * 3f / 2f
+            else -> 0f
+        }
+        val left = (width - total) / 2f - optical
         val top = (height - p * 7f) / 2f
         var x = left
         for (i in 0..3) {
