@@ -83,6 +83,9 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var icons: LinearLayout
     private lateinit var notifText: LinearLayout
     private lateinit var blocksBox: LinearLayout
+    private lateinit var weatherRow: LinearLayout
+    private lateinit var weatherIcon: WeatherIconView
+    private lateinit var weatherText: TextView
     private var currentBlock = 0
 
     private var sensors: SensorManager? = null
@@ -361,7 +364,13 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             if (!isPreview) p.blockIndex = currentBlock + 1
         }
         renderBlocks()
-        Feeds.refresh(this, p) { if (!isDestroyed) renderBlocks() }
+        renderWeather()
+        Feeds.refresh(this, p) {
+            if (!isDestroyed) {
+                renderBlocks()
+                renderWeather()
+            }
+        }
         loadPhoto()
 
         content.translationX = 0f
@@ -462,6 +471,20 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         } else {
             notifText.visibility = View.GONE
         }
+    }
+
+    /** Одна строка над часами: значок, температура, давление. */
+    private fun renderWeather() {
+        val n = Weather.cached(this)
+        val fresh = n != null && System.currentTimeMillis() - n.at < 3 * 3600_000L
+        if (!p.weatherOn || n == null || !fresh) {
+            weatherRow.visibility = View.GONE
+            return
+        }
+        weatherIcon.set(n.code, n.isDay, accent)
+        weatherText.text = Weather.line(n)
+        weatherText.setTextColor(withAlpha(accent, 0.85f))
+        weatherRow.visibility = View.VISIBLE
     }
 
     /** Блоки под часами: праздник, церковный календарь, новости, цитаты. */
@@ -646,6 +669,18 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
             Gravity.TOP or Gravity.CENTER_HORIZONTAL
         ).apply { topMargin = (screenH * 0.16f).toInt() })
+
+        weatherRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            visibility = View.GONE
+        }
+        weatherIcon = WeatherIconView(this)
+        val ws = dp(24f).toInt()
+        weatherRow.addView(weatherIcon, LinearLayout.LayoutParams(ws, ws).apply { marginEnd = dp(8f).toInt() })
+        weatherText = smallText("", 16f, 0.85f)
+        weatherRow.addView(weatherText, wrap())
+        content.addView(weatherRow, wrap().apply { bottomMargin = dp(12f).toInt() })
 
         frame = ImageView(this).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP

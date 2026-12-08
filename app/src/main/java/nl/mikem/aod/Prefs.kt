@@ -128,6 +128,29 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("churchOnline", true)
         set(v) = sp.edit().putBoolean("churchOnline", v).apply()
 
+    var weatherOn: Boolean
+        get() = sp.getBoolean("weatherOn", true)
+        set(v) = sp.edit().putBoolean("weatherOn", v).apply()
+
+    /** "auto" — место по телефону, "city" — выбранный город, "" — не задано. */
+    var placeMode: String
+        get() = sp.getString("placeMode", "") ?: ""
+        set(v) = sp.edit().putString("placeMode", v).apply()
+
+    var lat: Double
+        get() = sp.getString("lat", "")?.toDoubleOrNull() ?: Double.NaN
+        set(v) = sp.edit().putString("lat", v.toString()).apply()
+
+    var lon: Double
+        get() = sp.getString("lon", "")?.toDoubleOrNull() ?: Double.NaN
+        set(v) = sp.edit().putString("lon", v.toString()).apply()
+
+    var placeName: String
+        get() = sp.getString("placeName", "") ?: ""
+        set(v) = sp.edit().putString("placeName", v).apply()
+
+    val hasPlace: Boolean get() = !lat.isNaN() && !lon.isNaN()
+
     var lastQuote: Int
         get() = sp.getInt("lastQuote", -1)
         set(v) = sp.edit().putInt("lastQuote", v).apply()
@@ -155,6 +178,8 @@ class Prefs(ctx: Context) {
             "Мятный" to 0xFF8CE0C0.toInt(),
             "Розовый" to 0xFFF6A5C0.toInt(),
             "Лавандовый" to 0xFFC3A6FF.toInt(),
+            "Бирюзовый" to 0xFF3FE6C4.toInt(),
+            "Янтарный" to 0xFFFFB347.toInt(),
         )
 
         fun hm(min: Int): String = "%02d:%02d".format(min / 60, min % 60)

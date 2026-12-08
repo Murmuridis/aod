@@ -57,6 +57,12 @@ class MainActivity : AppCompatActivity() {
         updatePhotosLabel()
     }
 
+    private lateinit var placeLabel: TextView
+
+    private val askLocation = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) usePhoneLocation() else placeLabel.text = "Нет доступа к местоположению — выбери город вручную"
+    }
+
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         refresh()
     }
@@ -108,6 +114,104 @@ class MainActivity : AppCompatActivity() {
         ))
     }
 
+    private fun updatePlaceLabel() {
+        if (!::placeLabel.isInitialized) return
+        val n = Weather.cached(this)
+        val where = when {
+            !p.hasPlace -> "Место не выбрано"
+            p.placeMode == "auto" -> "Место: ${p.placeName} (по телефону)"
+            else -> "Место: ${p.placeName}"
+        }
+        placeLabel.text = if (n != null && p.hasPlace) {
+            "$where\nСейчас: ${Weather.describe(n.code)}, ${Weather.line(n)}"
+        } else where
+    }
+
+    private fun usePhoneLocation() {
+        placeLabel.text = "Определяю место…"
+        val done = { loc: android.location.Location? ->
+            if (loc == null) {
+                placeLabel.text = "Телефон пока не знает, где он. Включи геолокацию или выбери город вручную."
+            } else {
+                Thread {
+                    Weather.setFromLocation(this, p, loc)
+                    p.placeMode = "auto"
+                    runOnUiThread {
+                        updatePlaceLabel()
+                        Feeds.refresh(this, p, force = true) { updatePlaceLabel() }
+                    }
+                }.start()
+            }
+        }
+        val last = Weather.lastKnown(this)
+        if (last != null || Build.VERSION.SDK_INT < 30) {
+            done(last)
+            return
+        }
+        try {
+            val lm = getSystemService(android.location.LocationManager::class.java)
+            @Suppress("MissingPermission")
+            lm.getCurrentLocation(
+                android.location.LocationManager.NETWORK_PROVIDER, null, mainExecutor
+            ) { done(it) }
+        } catch (e: Exception) {
+            done(null)
+        }
+    }
+
+    private fun askCity() {
+        val input = android.widget.EditText(this).apply {
+            hint = "Например: Вегел или Veghel"
+            setSingleLine()
+        }
+        val box = android.widget.FrameLayout(this).apply {
+            setPadding(dp(24), dp(8), dp(24), 0)
+            addView(input)
+        }
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("Город для погоды")
+            .setView(box)
+            .setPositiveButton("Найти") { _, _ ->
+                val q = input.text.toString()
+                if (q.isBlank()) return@setPositiveButton
+                placeLabel.text = "Ищу…"
+                Thread {
+                    val found = try {
+                        Weather.search(q)
+                    } catch (e: Exception) {
+                        null
+                    }
+                    runOnUiThread { chooseCity(found) }
+                }.start()
+            }
+            .setNegativeButton("Отмена", null)
+            .show()
+    }
+
+    private fun chooseCity(found: List<Weather.Place>?) {
+        if (found == null) {
+            placeLabel.text = "Не удалось найти — нет интернета?"
+            return
+        }
+        if (found.isEmpty()) {
+            placeLabel.text = "Такой город не нашёлся"
+            return
+        }
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("Выбери")
+            .setItems(found.map { it.name }.toTypedArray()) { _, i ->
+                val pl = found[i]
+                p.lat = pl.lat
+                p.lon = pl.lon
+                p.placeName = pl.name.substringBefore(",")
+                p.placeMode = "city"
+                updatePlaceLabel()
+                Feeds.refresh(this, p, force = true) { updatePlaceLabel() }
+            }
+            .setOnCancelListener { updatePlaceLabel() }
+            .show()
+    }
+
     /** Загрузить всё из интернета и показать, что получилось, — для проверки источников. */
     private fun showFeedsNow() {
         val dlg = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
@@ -118,6 +222,10 @@ class MainActivity : AppCompatActivity() {
         Feeds.refresh(this, p, force = true) {
             if (isFinishing) return@refresh
             val sb = StringBuilder()
+            val w = Weather.cached(this)
+            sb.append("ПОГОДА\n").append(
+                if (w == null) "не загрузилась" else "${p.placeName}: ${Weather.describe(w.code)}, ${Weather.line(w)}"
+            ).append("\n\n")
             sb.append("ПРАЗДНИК СЕГОДНЯ\n").append(Feeds.holidays(this).joinToString("\n").ifEmpty { "—" })
             sb.append("\n\nЦЕРКОВНЫЙ КАЛЕНДАРЬ\n").append(Church.lines().joinToString("\n"))
             val saints = Feeds.saints(this)
@@ -327,6 +435,29 @@ class MainActivity : AppCompatActivity() {
         photo.addView(hint("Фоном — красивее, но тратит больше батареи."))
 
         // --- мысль дня
+        section("Погода над часами")
+        val wcard = card()
+        switch(wcard, "Показывать погоду: значок, температура, давление", p.weatherOn) {
+            p.weatherOn = it
+            Feeds.refresh(this, p, force = true)
+        }
+        placeLabel = text("", M.style.TextAppearance_Material3_BodyMedium)
+        wcard.addView(placeLabel, lp(top = 8))
+        updatePlaceLabel()
+        val placeButtons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        placeButtons.addView(MaterialButton(this).apply {
+            text = "По телефону"
+            setOnClickListener {
+                if (Weather.hasLocationPermission(this@MainActivity)) usePhoneLocation()
+                else askLocation.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+            }
+        })
+        placeButtons.addView(outlined("Найти город") { askCity() }, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { marginStart = dp(8) })
+        wcard.addView(placeButtons, lp(top = 4))
+        wcard.addView(hint("Погода — Open-Meteo, обновляется раз в полчаса. Давление — у земли, в мм ртутного столба."))
+
         section("Под часами")
         val q = card()
         multiChips(q, "Что показывать (можно несколько)", Prefs.BLOCKS, p.blocks) {

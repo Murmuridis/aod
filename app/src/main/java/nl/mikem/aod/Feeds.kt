@@ -102,7 +102,9 @@ object Feeds {
             "news",
             sp(app).getString("news.src", "") == p.newsSource && now - cachedAt(app, "news") < NEWS_TTL
         )
-        if (!wantHolidays && !wantSaints && !wantNews) {
+        val wantWeather = p.weatherOn && (p.hasPlace || p.placeMode == "auto") &&
+            (force || (Weather.isStale(app, p) && now - triedAt(app, "weather") > 5 * 60_000L))
+        if (!wantHolidays && !wantSaints && !wantNews && !wantWeather) {
             if (onDone != null) main.post(onDone)
             return
         }
@@ -110,6 +112,14 @@ object Feeds {
         running = true
         Thread {
             try {
+                if (wantWeather) {
+                    markTried(app, "weather")
+                    try {
+                        Weather.load(app, p)
+                    } catch (e: Exception) {
+                        EventLog.add(app, "погода: не загрузилась (${e.message ?: e.javaClass.simpleName})")
+                    }
+                }
                 if (wantHolidays) load(app, "holidays", "праздники") { fetchHolidays() }
                 if (wantSaints) load(app, "saints", "святые дня") { fetchSaints() }
                 if (wantNews) {

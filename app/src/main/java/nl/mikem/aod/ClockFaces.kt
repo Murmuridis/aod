@@ -33,13 +33,17 @@ object ClockFaces {
         "serif" to "Классика",
         "stack" to "Столбиком",
         "flip" to "Перекидные",
-        "segment" to "Электронные",
+        "segment" to "Сегменты (ЖК)",
+        "segment_i" to "Электроника",
+        "dots" to "Точечные (VFD)",
         "analog" to "Стрелочные",
     )
 
     fun create(ctx: Context, style: String): ClockFace = when (style) {
         "flip" -> FlipClockView(ctx)
-        "segment" -> SegmentClockView(ctx)
+        "segment" -> SegmentClockView(ctx, italic = false)
+        "segment_i" -> SegmentClockView(ctx, italic = true)
+        "dots" -> DotMatrixClockView(ctx)
         "analog" -> AnalogClockView(ctx)
         else -> TextFace(ctx, style)
     }
@@ -218,13 +222,14 @@ private class FlipClockView(ctx: Context) : View(ctx), ClockFace {
     }
 }
 
-// ---------------------------------------------------------------- электронные
+// ---------------------------------------------------------------- электронные (сегменты)
 
 /**
- * Семисегментные цифры, как у старых электронных часов «Электроника»:
- * погасшие сегменты чуть видны, цифры слегка наклонены.
+ * Семисегментные цифры, как на ЖК-часах: у внешних сегментов скошенные углы,
+ * средний — заострённый, между сегментами узкие щели, погасшие сегменты чуть видны.
+ * [italic] — с наклоном, как у «Электроники».
  */
-private class SegmentClockView(ctx: Context) : View(ctx), ClockFace {
+private class SegmentClockView(ctx: Context, private val italic: Boolean) : View(ctx), ClockFace {
     override val view: View get() = this
 
     private var color = Color.WHITE
@@ -232,9 +237,14 @@ private class SegmentClockView(ctx: Context) : View(ctx), ClockFace {
     private var leadingBlank = false
     private val on = Paint(Paint.ANTI_ALIAS_FLAG)
     private val off = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val cut = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR)
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.SQUARE
+    }
     private val path = Path()
 
-    // a b c d e f g
+    // сегменты a b c d e f g
     private val map = arrayOf(
         intArrayOf(1, 1, 1, 1, 1, 1, 0), intArrayOf(0, 1, 1, 0, 0, 0, 0),
         intArrayOf(1, 1, 0, 1, 1, 0, 1), intArrayOf(1, 1, 1, 1, 0, 0, 1),
@@ -243,10 +253,12 @@ private class SegmentClockView(ctx: Context) : View(ctx), ClockFace {
         intArrayOf(1, 1, 1, 1, 1, 1, 1), intArrayOf(1, 1, 1, 1, 0, 1, 1),
     )
 
+    private fun maxW() = dp(300f)
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val avail = MeasureSpec.getSize(widthMeasureSpec)
-        val w = min(avail.toFloat(), dp(310f))
-        setMeasuredDimension(avail, (w * 0.42f).toInt())
+        val total = min(avail.toFloat(), maxW())
+        setMeasuredDimension(avail, (total * 0.44f).toInt())
     }
 
     override fun setTime(hour: Int, minute: Int, is24: Boolean, animate: Boolean) {
@@ -262,68 +274,185 @@ private class SegmentClockView(ctx: Context) : View(ctx), ClockFace {
     }
 
     override fun onDraw(canvas: Canvas) {
-        val total = min(width.toFloat(), dp(310f))
-        val h = height.toFloat() * 0.92f
-        val colonW = total * 0.09f
-        val gapD = total * 0.035f
-        val dw = (total - colonW - gapD * 2) / 4f
+        val total = min(width.toFloat(), maxW())
+        // ширина: 4 цифры + 2 промежутка + двоеточие
+        val dw = total / (4f + 2 * 0.28f + 0.55f)
+        val gapD = dw * 0.28f
+        val colonW = dw * 0.55f
+        val dh = dw * 1.75f
         val t = dw * 0.17f
         on.color = color
-        off.color = ClockFaces.withAlpha(color, 0.07f)
+        off.color = ClockFaces.withAlpha(color, 0.09f)
+        cut.strokeWidth = t * 0.28f
 
-        canvas.save()
-        canvas.translate((width - total) / 2f, (height - h) / 2f)
-        canvas.skew(-0.08f, 0f)
-        canvas.translate(h * 0.04f, 0f)
-
+        val layer = canvas.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), null)
+        canvas.translate((width - total) / 2f, (height - dh) / 2f)
+        if (italic) {
+            canvas.skew(-0.1f, 0f)
+            canvas.translate(dh * 0.05f, 0f)
+        }
         var x = 0f
         for (i in 0..3) {
             if (i == 2) {
-                // двоеточие
-                val cx = x + colonW / 2f - gapD / 2f
-                canvas.drawRoundRect(cx - t / 2, h * 0.30f - t / 2, cx + t / 2, h * 0.30f + t / 2, t * 0.2f, t * 0.2f, on)
-                canvas.drawRoundRect(cx - t / 2, h * 0.70f - t / 2, cx + t / 2, h * 0.70f + t / 2, t * 0.2f, t * 0.2f, on)
+                val cx = x + colonW / 2f
+                val s = t * 0.9f
+                canvas.drawRect(cx - s / 2, dh * 0.32f - s / 2, cx + s / 2, dh * 0.32f + s / 2, on)
+                canvas.drawRect(cx - s / 2, dh * 0.68f - s / 2, cx + s / 2, dh * 0.68f + s / 2, on)
                 x += colonW
             }
             val blank = i == 0 && leadingBlank
-            drawDigit(canvas, x, 0f, dw, h, t, if (blank) -1 else digits[i])
-            x += dw + gapD
+            drawDigit(canvas, x, 0f, dw, dh, t, if (blank) -1 else digits[i])
+            x += dw + if (i == 1) 0f else gapD
         }
-        canvas.restore()
+        canvas.restoreToCount(layer)
     }
 
     private fun drawDigit(c: Canvas, l: Float, top: Float, w: Float, h: Float, t: Float, d: Int) {
         val segs = if (d in 0..9) map[d] else IntArray(7)
-        val x0 = l + t / 2; val x1 = l + w - t / 2
-        val y0 = top + t / 2; val ym = top + h / 2; val y1 = top + h - t / 2
-        val g = t * 0.18f
-        seg(c, x0, y0, x1, y0, t, g, segs[0] == 1) // a
-        seg(c, x1, y0, x1, ym, t, g, segs[1] == 1) // b
-        seg(c, x1, ym, x1, y1, t, g, segs[2] == 1) // c
-        seg(c, x0, y1, x1, y1, t, g, segs[3] == 1) // d
-        seg(c, x0, ym, x0, y1, t, g, segs[4] == 1) // e
-        seg(c, x0, y0, x0, ym, t, g, segs[5] == 1) // f
-        seg(c, x0, ym, x1, ym, t, g, segs[6] == 1) // g
+        val r = l + w
+        val b = top + h
+        val m = top + h / 2
+        val ht = t / 2
+        fun poly(lit: Boolean, vararg p: Float) {
+            path.reset()
+            path.moveTo(p[0], p[1])
+            var i = 2
+            while (i < p.size) {
+                path.lineTo(p[i], p[i + 1]); i += 2
+            }
+            path.close()
+            c.drawPath(path, if (lit) on else off)
+        }
+        // a — верхний
+        poly(segs[0] == 1, l, top, r, top, r - t, top + t, l + t, top + t)
+        // b — правый верхний
+        poly(segs[1] == 1, r, top, r, m - ht, r - ht, m, r - t, m - ht, r - t, top + t)
+        // c — правый нижний
+        poly(segs[2] == 1, r - ht, m, r, m + ht, r, b, r - t, b - t, r - t, m + ht)
+        // d — нижний
+        poly(segs[3] == 1, l + t, b - t, r - t, b - t, r, b, l, b)
+        // e — левый нижний
+        poly(segs[4] == 1, l, m + ht, l + ht, m, l + t, m + ht, l + t, b - t, l, b)
+        // f — левый верхний
+        poly(segs[5] == 1, l, top, l + t, top + t, l + t, m - ht, l + ht, m, l, m - ht)
+        // g — средний
+        poly(segs[6] == 1, l + ht, m, l + t, m - ht, r - t, m - ht, r - ht, m, r - t, m + ht, l + t, m + ht)
+
+        // щели между сегментами
+        val e = t * 0.25f
+        c.drawLine(l - e, top - e, l + t + e, top + t + e, cut)
+        c.drawLine(r + e, top - e, r - t - e, top + t + e, cut)
+        c.drawLine(l - e, b + e, l + t + e, b - t - e, cut)
+        c.drawLine(r + e, b + e, r - t - e, b - t - e, cut)
+        c.drawLine(l + ht, m, l + t + e, m - ht - e, cut)
+        c.drawLine(l + ht, m, l + t + e, m + ht + e, cut)
+        c.drawLine(r - ht, m, r - t - e, m - ht - e, cut)
+        c.drawLine(r - ht, m, r - t - e, m + ht + e, cut)
+    }
+}
+
+// ---------------------------------------------------------------- точечные (VFD)
+
+/**
+ * Светящиеся точки, как на старых вакуумно-люминесцентных часах:
+ * каждая цифра — сетка 4×7, погасшие точки еле видны, горящие — с ореолом.
+ */
+private class DotMatrixClockView(ctx: Context) : View(ctx), ClockFace {
+    override val view: View get() = this
+
+    private var color = Color.WHITE
+    private var digits = intArrayOf(0, 0, 0, 0)
+    private var leadingBlank = false
+    private val core = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val ghost = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var glowFor = -1f
+
+    private val font = arrayOf(
+        arrayOf("####", "#..#", "#..#", "#..#", "#..#", "#..#", "####"),
+        arrayOf("...#", "...#", "...#", "...#", "...#", "...#", "...#"),
+        arrayOf("####", "...#", "...#", "####", "#...", "#...", "####"),
+        arrayOf("####", "...#", "...#", ".###", "...#", "...#", "####"),
+        arrayOf("#..#", "#..#", "#..#", "####", "...#", "...#", "...#"),
+        arrayOf("####", "#...", "#...", "####", "...#", "...#", "####"),
+        arrayOf("####", "#...", "#...", "####", "#..#", "#..#", "####"),
+        arrayOf("####", "...#", "...#", "...#", "...#", "...#", "...#"),
+        arrayOf("####", "#..#", "#..#", "####", "#..#", "#..#", "####"),
+        arrayOf("####", "#..#", "#..#", "####", "...#", "...#", "####"),
+    )
+
+    init {
+        // размытый ореол рисуется только программно
+        setLayerType(LAYER_TYPE_SOFTWARE, null)
     }
 
-    /** Шестиугольный сегмент от (ax, ay) до (bx, by). */
-    private fun seg(c: Canvas, ax: Float, ay: Float, bx: Float, by: Float, t: Float, g: Float, lit: Boolean) {
-        val h = t / 2
-        path.reset()
-        if (ay == by) {
-            path.moveTo(ax + g, ay)
-            path.lineTo(ax + g + h, ay - h); path.lineTo(bx - g - h, ay - h)
-            path.lineTo(bx - g, ay)
-            path.lineTo(bx - g - h, ay + h); path.lineTo(ax + g + h, ay + h)
-        } else {
-            path.moveTo(ax, ay + g)
-            path.lineTo(ax + h, ay + g + h); path.lineTo(ax + h, by - g - h)
-            path.lineTo(ax, by - g)
-            path.lineTo(ax - h, by - g - h); path.lineTo(ax - h, ay + g + h)
-        }
-        path.close()
-        c.drawPath(path, if (lit) on else off)
+    private fun maxW() = dp(320f)
+    private val units = 4 * 4f + 2 * 1.5f + 3.2f // ширина в шагах сетки
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val avail = MeasureSpec.getSize(widthMeasureSpec)
+        val pitch = min(avail.toFloat(), maxW()) / units
+        setMeasuredDimension(avail, (pitch * 7.6f).toInt())
     }
+
+    override fun setTime(hour: Int, minute: Int, is24: Boolean, animate: Boolean) {
+        val h = if (is24) hour else (hour % 12).let { if (it == 0) 12 else it }
+        digits = intArrayOf(h / 10, h % 10, minute / 10, minute % 10)
+        leadingBlank = !is24 && h < 10
+        invalidate()
+    }
+
+    override fun setColor(color: Int) {
+        this.color = color
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val total = min(width.toFloat(), maxW())
+        val p = total / units
+        val r = p * 0.38f
+        if (glowFor != p) {
+            glow.maskFilter = android.graphics.BlurMaskFilter(p * 0.45f, android.graphics.BlurMaskFilter.Blur.NORMAL)
+            glowFor = p
+        }
+        glow.color = ClockFaces.withAlpha(color, 0.75f)
+        // середина точки светлее — как у настоящих ламп
+        core.color = blend(color, Color.WHITE, 0.35f)
+        ghost.color = ClockFaces.withAlpha(color, 0.08f)
+
+        val left = (width - total) / 2f
+        val top = (height - p * 7f) / 2f
+        var x = left
+        for (i in 0..3) {
+            if (i == 2) {
+                val cx = x - p * 1.5f + p * 1.6f
+                dot(canvas, cx, top + p * 2.5f, r, true)
+                dot(canvas, cx, top + p * 4.5f, r, true)
+                x += p * 3.2f - p * 1.5f
+            }
+            val glyph = if (i == 0 && leadingBlank) null else font[digits[i]]
+            for (row in 0 until 7) for (col in 0 until 4) {
+                val lit = glyph != null && glyph[row][col] == '#'
+                dot(canvas, x + p * (col + 0.5f), top + p * (row + 0.5f), r, lit)
+            }
+            x += p * 4f + p * 1.5f
+        }
+    }
+
+    private fun dot(c: Canvas, cx: Float, cy: Float, r: Float, lit: Boolean) {
+        if (lit) {
+            c.drawCircle(cx, cy, r * 1.35f, glow)
+            c.drawCircle(cx, cy, r, core)
+        } else {
+            c.drawCircle(cx, cy, r, ghost)
+        }
+    }
+
+    private fun blend(a: Int, b: Int, k: Float) = Color.rgb(
+        (Color.red(a) * (1 - k) + Color.red(b) * k).toInt(),
+        (Color.green(a) * (1 - k) + Color.green(b) * k).toInt(),
+        (Color.blue(a) * (1 - k) + Color.blue(b) * k).toInt(),
+    )
 }
 
 // ---------------------------------------------------------------- стрелочные
