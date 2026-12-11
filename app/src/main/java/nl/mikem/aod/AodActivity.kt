@@ -296,6 +296,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
      */
     private fun maybeRestore() {
         if (isPreview || isFinishing || !AodState.active || AodState.userUnlocking) return
+        if (AlarmService.running) return // звонит будильник — не перекрываем его кнопки
         if (AodState.activity?.get() !== this) return
         if (!getSystemService(PowerManager::class.java).isInteractive) return
         val now = SystemClock.elapsedRealtime()

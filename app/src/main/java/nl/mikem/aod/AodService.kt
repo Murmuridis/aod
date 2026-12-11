@@ -86,6 +86,7 @@ class AodService : Service() {
         fun blockReason(ctx: Context): String? {
             val p = Prefs(ctx)
             if (!p.enabled) return "AOD выключен"
+            if (AlarmService.running) return "звонит будильник"
 
             val bm = ctx.getSystemService(BatteryManager::class.java)
             val level = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
