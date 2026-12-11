@@ -79,6 +79,10 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private var face: ClockFace? = null
     private var faceStyle = ""
     private var faceScale = 0
+    private var faceLandscape = false
+
+    private val landscape: Boolean
+        get() = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
     private lateinit var date: TextView
     private lateinit var battery: TextView
     private lateinit var icons: LinearLayout
@@ -172,6 +176,12 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
 
         markActive()
         EventLog.add(this, if (isPreview) "предпросмотр открыт" else "AOD открыт")
+        fill()
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        hideSystemBars()
         fill()
     }
 
@@ -389,11 +399,12 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     }
 
     private fun applyClockStyle() {
-        if (face == null || faceStyle != p.clockStyle || faceScale != p.clockScale) {
+        if (face == null || faceStyle != p.clockStyle || faceScale != p.clockScale || faceLandscape != landscape) {
             faceStyle = p.clockStyle
             faceScale = p.clockScale
+            faceLandscape = landscape
             clockBox.removeAllViews()
-            val f = ClockFaces.create(this, faceStyle, faceScale / 100f)
+            val f = ClockFaces.create(this, faceStyle, faceScale / 100f * (if (faceLandscape) 1.5f else 1f))
             clockBox.addView(f.view, FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ))
@@ -425,7 +436,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             batCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
                 status == BatteryManager.BATTERY_STATUS_FULL
         }
-        if (!p.showBattery || p.compactTop || batLevel < 0) {
+        if (!p.showBattery || p.compactTop || landscape || batLevel < 0) {
             battery.visibility = View.GONE
         } else {
             battery.text = if (batCharging) "Заряжается · $batLevel%" else "Заряд $batLevel%"
@@ -437,7 +448,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     /** Одна строка над часами: день, дата, погода, заряд. */
     private fun renderInfoLine() {
         if (!::infoLine.isInitialized) return
-        if (!p.compactTop) {
+        if (!p.compactTop && !landscape) {
             infoLine.visibility = View.GONE
             date.visibility = View.VISIBLE
             return
@@ -490,7 +501,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         icons.removeAllViews()
         notifText.removeAllViews()
         val items = NotifListener.items
-        if (!p.showNotifIcons || items.isEmpty()) {
+        if (landscape || !p.showNotifIcons || items.isEmpty()) {
             icons.visibility = View.GONE
             notifText.visibility = View.GONE
             return
@@ -536,7 +547,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
 
     /** Одна строка над часами: значок, температура, давление. */
     private fun renderWeather() {
-        if (p.compactTop) {
+        if (p.compactTop || landscape) {
             weatherRow.visibility = View.GONE
             renderInfoLine()
             return
@@ -556,6 +567,11 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     /** Блоки под часами: праздник, церковный календарь, новости, цитаты. */
     private fun renderBlocks() {
         blocksBox.removeAllViews()
+        if (landscape) {
+            blocksBox.visibility = View.GONE
+            applyPosition(0)
+            return
+        }
         val selected = Prefs.BLOCKS.map { it.first }.filter { it in p.blocks }
         val show = if (p.blocksMode == "rotate" && selected.isNotEmpty()) {
             listOf(selected[currentBlock.mod(selected.size)])
@@ -579,7 +595,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             lp.topMargin = (screenH * fraction).toInt()
             content.layoutParams = lp
         }
-        if (p.position == "top") {
+        if (p.position == "top" && !landscape) {
             // чем больше текста, тем выше начинаем, чтобы всё влезло
             top(
                 when {
@@ -594,8 +610,14 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         lp.gravity = Gravity.CENTER
         lp.topMargin = 0
         content.layoutParams = lp
+        content.scaleX = 1f
+        content.scaleY = 1f
         content.post {
-            if (content.height > root.height * 0.94f) top(0.03f)
+            if (landscape) {
+                // в альбомной ориентации всё по центру; если не влезает по высоте — слегка уменьшаем
+                val k = root.height * 0.88f / max(content.height, 1)
+                if (k < 1f) { content.scaleX = k; content.scaleY = k }
+            } else if (content.height > root.height * 0.94f) top(0.03f)
         }
     }
 
@@ -666,7 +688,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         frame.visibility = View.GONE
         val style = p.photoStyle
         val list = p.photos
-        if (style == "off" || list.isEmpty()) return
+        if (landscape || style == "off" || list.isEmpty()) return
 
         val idx = p.photoIndex.mod(list.size)
         if (!isPreview) p.photoIndex = idx + 1
