@@ -101,6 +101,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
 
     private var sensors: SensorManager? = null
     private lateinit var alarmRow: LinearLayout
+    private var lastAlarmKey = ""
     private lateinit var alarmBell: BellView
     private lateinit var alarmText: TextView
     private var inPocket = false
@@ -462,7 +463,17 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         val next = try {
             getSystemService(android.app.AlarmManager::class.java)?.nextAlarmClock
         } catch (e: Exception) { null }
-        if (next == null || next.triggerTime < System.currentTimeMillis()) {
+        val pkg = try { next?.showIntent?.creatorPackage } catch (e: Exception) { null }
+        // колокольчик — только для будильников МурAOD и приложений «Часы»; служебные сигналы других программ не считаем
+        val mine = pkg != null && (pkg == packageName || pkg.contains("clock", true) || pkg.contains("alarm", true))
+        val key = "${pkg}|${next?.triggerTime}|$mine"
+        if (next != null && key != lastAlarmKey) {
+            lastAlarmKey = key
+            EventLog.add(this, "Системный будильник: ${pkg ?: "?"}, " +
+                SimpleDateFormat("d MMM HH:mm", ru).format(Date(next.triggerTime)) +
+                if (mine) " — колокольчик показан" else " — пропущен")
+        }
+        if (next == null || !mine || next.triggerTime < System.currentTimeMillis()) {
             alarmRow.visibility = View.GONE
             return
         }
