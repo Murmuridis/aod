@@ -9,7 +9,11 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
+import android.provider.OpenableColumns
 import android.provider.Settings
+import android.widget.EditText
+import android.widget.Toast
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -67,6 +71,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     private lateinit var placeLabel: TextView
+    private lateinit var alarmsBox: LinearLayout
+    private var onAudioPicked: ((Uri) -> Unit)? = null
+
+    private val pickAudio = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        try {
+            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        } catch (e: Exception) {
+        }
+        onAudioPicked?.invoke(uri)
+    }
 
     private val askLocation = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         if (ok) usePhoneLocation() else placeLabel.text = "Нет доступа к местоположению — выбери город вручную"
@@ -114,6 +129,7 @@ class MainActivity : AppCompatActivity() {
             else -> "Работает. Погаси экран кнопкой питания или дождись тайм-аута — появятся часы."
         }
         renderPermissions()
+        if (::alarmsBox.isInitialized) renderAlarms()
         updatePhotosLabel()
         updateLog()
         updatePreview()
@@ -453,6 +469,18 @@ class MainActivity : AppCompatActivity() {
         permsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         permsCard.addView(permsBox)
 
+        // --- будильник
+        section("Будильник")
+        val alarmCard = card()
+        alarmsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        alarmCard.addView(alarmsBox)
+        alarmCard.addView(MaterialButton(this).apply {
+            text = "Добавить будильник"
+            setOnClickListener { editAlarm(null) }
+        }, lp(top = 8))
+        alarmCard.addView(hint("Будильник звонит и при погашенном экране. Пока он включён, на AOD рядом с часами горит колокольчик. На звонок можно поставить файл с телефона или ссылку на радио / плейлист (.m3u, .pls)."))
+        renderAlarms()
+
         // --- экран
         section("Экран")
         val screen = card()
@@ -664,6 +692,176 @@ class MainActivity : AppCompatActivity() {
     }
 
     // ---------------------------------------------------------------- строительные блоки
+
+    private fun renderAlarms() {
+        alarmsBox.removeAllViews()
+        val items = Alarms.load(this)
+        if (items.isEmpty()) {
+            alarmsBox.addView(hint("Будильников пока нет."))
+            return
+        }
+        items.forEach { a ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setOnClickListener { editAlarm(a) }
+            }
+            val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            left.addView(text(a.timeText(), M.style.TextAppearance_Material3_HeadlineMedium).apply {
+                alpha = if (a.enabled) 1f else 0.45f
+            })
+            val sub = listOfNotNull(
+                a.daysText(),
+                a.label.takeIf { it.isNotBlank() },
+                (if (a.sound.isBlank()) null else a.soundName.ifBlank { "своя мелодия" }),
+            ).joinToString(" · ")
+            left.addView(hint(sub))
+            row.addView(left, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(MaterialSwitch(this).apply {
+                isChecked = a.enabled
+                setOnCheckedChangeListener { _, on ->
+                    Alarms.save(this@MainActivity, a.copy(enabled = on))
+                    if (on) toastIn(Alarms.nextTrigger(a, System.currentTimeMillis()))
+                    renderAlarms()
+                }
+            })
+            alarmsBox.addView(row, lp(top = 6))
+        }
+    }
+
+    private fun toastIn(at: Long) {
+        val min = ((at - System.currentTimeMillis()) / 60_000L).coerceAtLeast(0)
+        val h = min / 60
+        val m = min % 60
+        val t = when {
+            h > 0 && m > 0 -> "$h ч $m мин"
+            h > 0 -> "$h ч"
+            else -> "$m мин"
+        }
+        Toast.makeText(this, "Будильник прозвонит через $t", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun editAlarm(old: AlarmItem?) {
+        var hour = old?.hour ?: 7
+        var minute = old?.minute ?: 0
+        var days = old?.days ?: 0
+        var sound = old?.sound ?: ""
+        var soundName = old?.soundName ?: ""
+
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), 0)
+        }
+        val timeBtn = MaterialButton(this)
+        fun timeLabel() = "%02d:%02d".format(hour, minute)
+        timeBtn.text = timeLabel()
+        timeBtn.textSize = 28f
+        timeBtn.setOnClickListener {
+            TimePickerDialog(this, { _, h, m ->
+                hour = h; minute = m
+                timeBtn.text = timeLabel()
+            }, hour, minute, true).show()
+        }
+        box.addView(timeBtn, lp())
+
+        val group = ChipGroup(this)
+        Alarms.DAY_NAMES.forEachIndexed { i, name ->
+            group.addView(Chip(this).apply {
+                text = name
+                isCheckable = true
+                isChecked = days and (1 shl i) != 0
+                setOnCheckedChangeListener { _, on -> days = if (on) days or (1 shl i) else days and (1 shl i).inv() }
+            })
+        }
+        box.addView(group, lp(top = 8))
+        box.addView(hint("Дни не выбраны — будильник прозвонит один раз."))
+
+        val label = EditText(this).apply {
+            hint = "Подпись (необязательно)"
+            setText(old?.label ?: "")
+            setSingleLine()
+        }
+        box.addView(label, lp(top = 10))
+
+        box.addView(text("Мелодия", M.style.TextAppearance_Material3_LabelLarge), lp(top = 14))
+        val soundView = hint("")
+        fun soundText() = when {
+            sound.isBlank() -> "Стандартная мелодия будильника"
+            sound.startsWith("http") -> "Ссылка: $sound"
+            else -> "Файл: ${soundName.ifBlank { "выбран" }}"
+        }
+        soundView.text = soundText()
+        box.addView(soundView)
+
+        val link = EditText(this).apply {
+            hint = "Ссылка на радио или плейлист (http…)"
+            inputType = android.text.InputType.TYPE_TEXT_VARIATION_URI or android.text.InputType.TYPE_CLASS_TEXT
+            setSingleLine()
+            if (sound.startsWith("http")) setText(sound)
+        }
+        link.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {
+                val t = s?.toString()?.trim().orEmpty()
+                if (t.startsWith("http://") || t.startsWith("https://")) {
+                    sound = t; soundName = "ссылка"
+                } else if (sound.startsWith("http")) {
+                    sound = ""; soundName = ""
+                }
+                soundView.text = soundText()
+            }
+        })
+
+        val btns = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        btns.addView(outlined("Файл…") {
+            onAudioPicked = { uri ->
+                sound = uri.toString()
+                soundName = try {
+                    contentResolver.query(uri, null, null, null, null)?.use { c ->
+                        val idx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                        if (c.moveToFirst() && idx >= 0) c.getString(idx) else null
+                    }
+                } catch (e: Exception) { null } ?: "файл"
+                link.setText("")
+                soundView.text = soundText()
+            }
+            pickAudio.launch(arrayOf("audio/*"))
+        })
+        btns.addView(outlined("Стандартная") {
+            sound = ""; soundName = ""
+            link.setText("")
+            soundView.text = soundText()
+        }, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { marginStart = dp(8) })
+        box.addView(btns, lp(top = 6))
+        box.addView(link, lp(top = 6))
+        box.addView(outlined("Проверить звук") {
+            AlarmService.ring(this, AlarmItem(-1, hour, minute, 0, true, label.text.toString().trim(), sound, soundName))
+        }, lp(top = 6))
+
+        val b = MaterialAlertDialogBuilder(this)
+            .setTitle(if (old == null) "Новый будильник" else "Будильник")
+            .setView(ScrollView(this).apply { addView(box) })
+            .setNegativeButton("Отмена", null)
+            .setPositiveButton("Сохранить") { _, _ ->
+                val item = AlarmItem(
+                    id = old?.id ?: Alarms.nextId(this), hour = hour, minute = minute, days = days,
+                    enabled = true, label = label.text.toString().trim(), sound = sound, soundName = soundName,
+                )
+                Alarms.save(this, item)
+                toastIn(Alarms.nextTrigger(item, System.currentTimeMillis()))
+                renderAlarms()
+            }
+        if (old != null) {
+            b.setNeutralButton("Удалить") { _, _ ->
+                Alarms.delete(this, old.id)
+                renderAlarms()
+            }
+        }
+        b.show()
+    }
 
     private fun section(title: String) {
         list.addView(
