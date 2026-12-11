@@ -139,6 +139,14 @@ class Prefs(ctx: Context) {
         set(v) = sp.edit().putString("position", v).apply()
 
     /** День, дата, погода и заряд — одной строкой над часами. */
+    var autoBrightness: Boolean
+        get() = sp.getBoolean("autoBrightness", true)
+        set(v) = sp.edit().putBoolean("autoBrightness", v).apply()
+
+    var landscapeClockOnly: Boolean
+        get() = sp.getBoolean("landscapeClockOnly", false)
+        set(v) = sp.edit().putBoolean("landscapeClockOnly", v).apply()
+
     var compactTop: Boolean
         get() = sp.getBoolean("compactTop", true)
         set(v) = sp.edit().putBoolean("compactTop", v).apply()

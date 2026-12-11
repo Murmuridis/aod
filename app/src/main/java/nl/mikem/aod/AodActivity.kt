@@ -80,6 +80,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private var faceStyle = ""
     private var faceScale = 0
     private var faceLandscape = false
+    private var faceBig = false
 
     private val landscape: Boolean
         get() = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
@@ -99,6 +100,9 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private var currentBlock = 0
 
     private var sensors: SensorManager? = null
+    private lateinit var alarmRow: LinearLayout
+    private lateinit var alarmBell: BellView
+    private lateinit var alarmText: TextView
     private var inPocket = false
     private var timedOut = false
     private var wasShownAwake = false
@@ -111,6 +115,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
                 Intent.ACTION_BATTERY_CHANGED -> updateBattery(intent)
+                android.app.AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED -> renderAlarm()
                 else -> updateClock(animate = true)
             }
         }
@@ -214,6 +219,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             addAction(Intent.ACTION_TIME_CHANGED)
             addAction(Intent.ACTION_TIMEZONE_CHANGED)
             addAction(Intent.ACTION_BATTERY_CHANGED)
+            addAction(android.app.AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED)
         }
         ContextCompat.registerReceiver(this, systemReceiver, f, ContextCompat.RECEIVER_EXPORTED)
         updateClock()
@@ -222,9 +228,14 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         renderNotifs()
 
         shownAt = SystemClock.elapsedRealtime()
+        sensors = getSystemService(SensorManager::class.java)
         if (p.pocket && !isPreview) {
-            sensors = getSystemService(SensorManager::class.java)
             sensors?.getDefaultSensor(Sensor.TYPE_PROXIMITY)?.let {
+                sensors?.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
+            }
+        }
+        if (p.autoBrightness) {
+            sensors?.getDefaultSensor(Sensor.TYPE_LIGHT)?.let {
                 sensors?.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
             }
         }
@@ -342,7 +353,23 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
 
     // ---------------------------------------------------------------- датчик кармана
 
+    private var lastBright = -1f
+
+    /** Адаптивная яркость: в темноте тусклее, на свету ярче относительно выбранной. */
+    private fun onLight(lux: Float) {
+        val t = (Math.log10(lux.coerceAtLeast(0f) + 1.0) / 3.5).coerceIn(0.0, 1.0)
+        val factor = 0.2 + 1.8 * Math.pow(t, 1.5)
+        val b = (p.brightness.coerceIn(1, 100) / 100f * factor.toFloat()).coerceIn(0.01f, 1f)
+        if (lastBright >= 0 && Math.abs(b - lastBright) < 0.01f) return
+        lastBright = b
+        window.attributes = window.attributes.apply { screenBrightness = b }
+    }
+
     override fun onSensorChanged(event: SensorEvent) {
+        if (event.sensor.type == Sensor.TYPE_LIGHT) {
+            onLight(event.values[0])
+            return
+        }
         val range = event.sensor.maximumRange
         val near = event.values[0] < min(range, 5f)
         // Первые 3 секунды датчик часто врёт сразу после включения экрана.
@@ -399,12 +426,13 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     }
 
     private fun applyClockStyle() {
-        if (face == null || faceStyle != p.clockStyle || faceScale != p.clockScale || faceLandscape != landscape) {
+        if (face == null || faceStyle != p.clockStyle || faceScale != p.clockScale || faceLandscape != landscape || faceBig != (landscape && p.landscapeClockOnly)) {
             faceStyle = p.clockStyle
             faceScale = p.clockScale
             faceLandscape = landscape
+            faceBig = landscape && p.landscapeClockOnly
             clockBox.removeAllViews()
-            val f = ClockFaces.create(this, faceStyle, faceScale / 100f * (if (faceLandscape) 1.5f else 1f))
+            val f = ClockFaces.create(this, faceStyle, faceScale / 100f * (if (faceLandscape) (if (p.landscapeClockOnly) 3f else 1.5f) else 1f))
             clockBox.addView(f.view, FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ))
@@ -425,6 +453,24 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         date.text = SimpleDateFormat("EEEE, d MMMM", ru).format(now)
             .replaceFirstChar { it.titlecase(ru) }
         renderInfoLine()
+        renderAlarm()
+    }
+
+    /** Маленький колокольчик и время ближайшего будильника под часами. */
+    private fun renderAlarm() {
+        if (!::alarmRow.isInitialized) return
+        val next = try {
+            getSystemService(android.app.AlarmManager::class.java)?.nextAlarmClock
+        } catch (e: Exception) { null }
+        if (next == null || next.triggerTime < System.currentTimeMillis()) {
+            alarmRow.visibility = View.GONE
+            return
+        }
+        val fmt = if (DateFormat.is24HourFormat(this)) "H:mm" else "h:mm a"
+        alarmText.text = SimpleDateFormat(fmt, ru).format(Date(next.triggerTime))
+        alarmText.setTextColor(withAlpha(accent, 0.85f))
+        alarmBell.color = withAlpha(accent, 0.9f)
+        alarmRow.visibility = View.VISIBLE
     }
 
     private fun updateBattery(intent: Intent) {
@@ -448,6 +494,11 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     /** Одна строка над часами: день, дата, погода, заряд. */
     private fun renderInfoLine() {
         if (!::infoLine.isInitialized) return
+        if (landscape && p.landscapeClockOnly) {
+            infoLine.visibility = View.GONE
+            date.visibility = View.GONE
+            return
+        }
         if (!p.compactTop && !landscape) {
             infoLine.visibility = View.GONE
             date.visibility = View.VISIBLE
@@ -820,6 +871,18 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
 
+        alarmRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            visibility = View.GONE
+        }
+        alarmBell = BellView(this)
+        val bs = dp(16f).toInt()
+        alarmRow.addView(alarmBell, LinearLayout.LayoutParams(bs, bs).apply { marginEnd = dp(5f).toInt() })
+        alarmText = smallText("", 14f, 0.85f)
+        alarmRow.addView(alarmText, wrap())
+        content.addView(alarmRow, wrap().apply { topMargin = dp(6f).toInt() })
+
         date = smallText("", 17f, 1f)
         content.addView(date, wrap().apply { topMargin = dp(10f).toInt() })
 
@@ -901,4 +964,31 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
 
     private fun withAlpha(c: Int, a: Float) =
         Color.argb((a * 255).toInt(), Color.red(c), Color.green(c), Color.blue(c))
+}
+
+
+/** Маленький колокольчик будильника. */
+class BellView(ctx: Context) : View(ctx) {
+    var color: Int = Color.WHITE
+        set(v) { field = v; invalidate() }
+    private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val path = android.graphics.Path()
+
+    override fun onDraw(canvas: android.graphics.Canvas) {
+        val w = width.toFloat()
+        val h = height.toFloat()
+        paint.color = color
+        paint.style = android.graphics.Paint.Style.FILL
+        path.reset()
+        // купол и расширяющийся низ
+        path.moveTo(w * 0.18f, h * 0.76f)
+        path.cubicTo(w * 0.26f, h * 0.66f, w * 0.26f, h * 0.55f, w * 0.26f, h * 0.45f)
+        path.cubicTo(w * 0.26f, h * 0.27f, w * 0.38f, h * 0.18f, w * 0.5f, h * 0.18f)
+        path.cubicTo(w * 0.62f, h * 0.18f, w * 0.74f, h * 0.27f, w * 0.74f, h * 0.45f)
+        path.cubicTo(w * 0.74f, h * 0.55f, w * 0.74f, h * 0.66f, w * 0.82f, h * 0.76f)
+        path.close()
+        canvas.drawPath(path, paint)
+        canvas.drawCircle(w * 0.5f, h * 0.11f, h * 0.06f, paint)
+        canvas.drawCircle(w * 0.5f, h * 0.87f, h * 0.085f, paint)
+    }
 }
