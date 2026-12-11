@@ -77,13 +77,29 @@ class AlarmRingActivity : AppCompatActivity() {
                 (resources.displayMetrics.density * 260).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = (resources.displayMetrics.density * top).toInt() }
         }
-        root.addView(snooze, lp(48))
-        root.addView(stop, lp(12))
+        stop.textSize = 22f
+        stop.minimumHeight = (resources.displayMetrics.density * 72).toInt()
+        root.addView(stop, lp(48))
+        root.addView(snooze, lp(12))
+        root.addView(tv("Кнопка громкости тоже выключает", 13f, 0.5f), lp(20))
         setContentView(root)
 
         ContextCompat.registerReceiver(
             this, closed, IntentFilter(AlarmService.ACTION_CLOSED), ContextCompat.RECEIVER_NOT_EXPORTED
         )
+    }
+
+    /** Любая кнопка громкости выключает будильник. */
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean {
+        if (keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP ||
+            keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN ||
+            keyCode == android.view.KeyEvent.KEYCODE_VOLUME_MUTE
+        ) {
+            AlarmService.action(this, AlarmService.ACTION_STOP)
+            finish()
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
     }
 
     override fun onDestroy() {
