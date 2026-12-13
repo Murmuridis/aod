@@ -72,6 +72,10 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var placeLabel: TextView
     private lateinit var alarmsBox: LinearLayout
+
+    private val askCalendar = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (!ok) Toast.makeText(this, "Без доступа к календарю события не покажутся", Toast.LENGTH_LONG).show()
+    }
     private var onAudioPicked: ((Uri) -> Unit)? = null
 
     private val pickAudio = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -501,6 +505,9 @@ class MainActivity : AppCompatActivity() {
             p.clockScale = it.toInt()
             updatePreview()
         }
+        slider(screen, "Размер часов в альбомном режиме", 50f, 150f, 10f, p.clockScaleLand.toFloat(), { "${it.toInt()}%" }) {
+            p.clockScaleLand = it.toInt()
+        }
         chips(
             screen, "Положение на экране",
             listOf("center" to "По центру", "top" to "Выше"),
@@ -596,8 +603,10 @@ class MainActivity : AppCompatActivity() {
         val q = card()
         multiChips(q, "Что показывать (можно несколько)", Prefs.BLOCKS, p.blocks) {
             p.blocks = it
+            if (Prefs.CALENDAR in it && !CalendarEvents.allowed(this)) askCalendar.launch(Manifest.permission.READ_CALENDAR)
             Feeds.refresh(this, p)
         }
+        q.addView(hint("«События на день» читает календарь телефона. Чтобы там были события Google Календаря, добавь аккаунт Google в приложении «Календарь» и включи синхронизацию."))
         chips(
             q, "Как показывать",
             listOf("all" to "Всё выбранное сразу", "rotate" to "По одному, по очереди"),

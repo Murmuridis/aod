@@ -129,6 +129,11 @@ class Prefs(ctx: Context) {
         set(v) = sp.edit().putBoolean("churchOnline", v).apply()
 
     /** Размер часов в процентах, 50…150. */
+    /** Размер часов в альбомном режиме (поверх обычного увеличения). */
+    var clockScaleLand: Int
+        get() = sp.getInt("clockScaleLand", 100)
+        set(v) = sp.edit().putInt("clockScaleLand", v).apply()
+
     var clockScale: Int
         get() = sp.getInt("clockScale", 100)
         set(v) = sp.edit().putInt("clockScale", v).apply()
@@ -179,6 +184,7 @@ class Prefs(ctx: Context) {
         set(v) = sp.edit().putInt("lastQuote", v).apply()
 
     companion object {
+        const val CALENDAR = "calendar"
         const val HOLIDAY = "holiday"
         const val CHURCH = "church"
         const val NEWS = "news"
@@ -187,6 +193,7 @@ class Prefs(ctx: Context) {
 
         /** Порядок блоков на экране и их подписи. */
         val BLOCKS = listOf(
+            CALENDAR to "События на день (календарь)",
             HOLIDAY to "Праздник сегодня",
             CHURCH to "Церковный календарь",
             NEWS to "Новости",

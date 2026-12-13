@@ -37,6 +37,15 @@ object ClockFaces {
         "segment_i" to "Электроника",
         "dots" to "Точечные (VFD)",
         "analog" to "Стрелочные",
+        "neon" to "Неон",
+        "duo" to "Двухцветные",
+        "cond" to "Узкие (современные)",
+        "mono" to "Терминал",
+        "nixie" to "Лампы Nixie",
+        "ring" to "Кольца",
+        "binary" to "Двоичные",
+        "analog_roman" to "Стрелочные (римские)",
+        "analog_mini" to "Стрелочные (минимализм)",
     )
 
     /** [scale] — размер часов: 1.0 — обычный, 0.5…1.5. */
@@ -46,6 +55,11 @@ object ClockFaces {
         "segment_i" -> SegmentClockView(ctx, italic = true, scale = scale)
         "dots" -> DotMatrixClockView(ctx, scale)
         "analog" -> AnalogClockView(ctx, scale)
+        "analog_roman" -> AnalogClockView(ctx, scale, "roman")
+        "analog_mini" -> AnalogClockView(ctx, scale, "mini")
+        "nixie" -> NixieClockView(ctx, scale)
+        "ring" -> RingClockView(ctx, scale)
+        "binary" -> BinaryClockView(ctx, scale)
         else -> TextFace(ctx, style, scale)
     }
 
@@ -81,6 +95,22 @@ private class TextFace(ctx: Context, private val style: String, private val scal
                 typeface = Typeface.create("serif", Typeface.NORMAL)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 80f * scale)
             }
+            "neon" -> {
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 80f * scale)
+                letterSpacing = 0.03f
+            }
+            "duo" -> setTextSize(TypedValue.COMPLEX_UNIT_SP, 84f * scale)
+            "cond" -> {
+                typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 108f * scale)
+            }
+            "mono" -> {
+                typeface = Typeface.create("monospace", Typeface.BOLD)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 66f * scale)
+                letterSpacing = 0.04f
+                fontFeatureSettings = null
+            }
             "stack" -> {
                 typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 96f * scale)
@@ -95,13 +125,37 @@ private class TextFace(ctx: Context, private val style: String, private val scal
         }
     }
 
+    private var colorNow = Color.WHITE
+    private var h = ""
+    private var m = ""
+
     override fun setTime(hour: Int, minute: Int, is24: Boolean, animate: Boolean) {
-        val h = ClockFaces.hourText(hour, is24, pad = style == "stack")
-        val m = "%02d".format(minute)
-        text = if (style == "stack") "$h\n$m" else "$h:$m"
+        h = ClockFaces.hourText(hour, is24, pad = style == "stack")
+        m = "%02d".format(minute)
+        render()
     }
 
-    override fun setColor(color: Int) = setTextColor(color)
+    private fun render() {
+        if (style == "duo") {
+            val sb = android.text.SpannableStringBuilder("$h:$m")
+            sb.setSpan(android.text.style.TypefaceSpan("sans-serif-black"), 0, h.length, 0)
+            sb.setSpan(android.text.style.TypefaceSpan("sans-serif-thin"), h.length, sb.length, 0)
+            sb.setSpan(
+                android.text.style.ForegroundColorSpan(ClockFaces.withAlpha(colorNow, 0.7f)),
+                h.length, sb.length, 0
+            )
+            text = sb
+        } else {
+            text = if (style == "stack") "$h\n$m" else "$h:$m"
+        }
+    }
+
+    override fun setColor(color: Int) {
+        colorNow = color
+        setTextColor(color)
+        if (style == "neon") setShadowLayer(dp(16f), 0f, 0f, color)
+        if (style == "duo") render()
+    }
 }
 
 // ---------------------------------------------------------------- перекидные
@@ -478,7 +532,7 @@ private class DotMatrixClockView(ctx: Context, private val scale: Float) : View(
 
 // ---------------------------------------------------------------- стрелочные
 
-private class AnalogClockView(ctx: Context, private val scale: Float) : View(ctx), ClockFace {
+private class AnalogClockView(ctx: Context, private val scale: Float, private val variant: String = "classic") : View(ctx), ClockFace {
     override val view: View get() = this
 
     private var color = Color.WHITE
@@ -502,11 +556,85 @@ private class AnalogClockView(ctx: Context, private val scale: Float) : View(ctx
         invalidate()
     }
 
+    private val numPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        typeface = Typeface.create("serif", Typeface.BOLD)
+    }
+    private val roman = listOf("XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI")
+
+    private fun hands(canvas: Canvas, cx: Float, cy: Float, r: Float, hw: Float, mw: Float, tail: Float) {
+        paint.style = Paint.Style.STROKE
+        paint.color = color
+        val ha = Math.toRadians(((hour % 12) + minute / 60.0) * 30.0 - 90)
+        paint.strokeWidth = hw
+        canvas.drawLine(
+            cx - (cos(ha) * tail).toFloat(), cy - (sin(ha) * tail).toFloat(),
+            cx + (cos(ha) * r * 0.5).toFloat(), cy + (sin(ha) * r * 0.5).toFloat(), paint
+        )
+        val ma = Math.toRadians(minute * 6.0 - 90)
+        paint.strokeWidth = mw
+        canvas.drawLine(
+            cx - (cos(ma) * tail).toFloat(), cy - (sin(ma) * tail).toFloat(),
+            cx + (cos(ma) * r * 0.82).toFloat(), cy + (sin(ma) * r * 0.82).toFloat(), paint
+        )
+        paint.style = Paint.Style.FILL
+        canvas.drawCircle(cx, cy, hw * 0.9f, paint)
+    }
+
+    private fun drawVariant(canvas: Canvas, cx: Float, cy: Float, r: Float) {
+        if (variant == "roman") {
+            paint.style = Paint.Style.STROKE
+            paint.color = ClockFaces.withAlpha(color, 0.5f)
+            paint.strokeWidth = dp(1.5f)
+            canvas.drawCircle(cx, cy, r, paint)
+            canvas.drawCircle(cx, cy, r - dp(2.5f), paint)
+            for (i in 0 until 60) {
+                if (i % 5 == 0) continue
+                val a = Math.toRadians(i * 6.0 - 90)
+                paint.strokeWidth = dp(1f)
+                canvas.drawLine(
+                    cx + (cos(a) * (r - dp(8f))).toFloat(), cy + (sin(a) * (r - dp(8f))).toFloat(),
+                    cx + (cos(a) * (r - dp(4f))).toFloat(), cy + (sin(a) * (r - dp(4f))).toFloat(), paint
+                )
+            }
+            numPaint.color = color
+            numPaint.textSize = r * 0.17f
+            for (i in 0 until 12) {
+                val a = Math.toRadians(i * 30.0 - 90)
+                val rr = r * 0.78f
+                val x = cx + (cos(a) * rr).toFloat()
+                val y = cy + (sin(a) * rr).toFloat() - (numPaint.ascent() + numPaint.descent()) / 2f
+                canvas.drawText(roman[i], x, y, numPaint)
+            }
+            hands(canvas, cx, cy, r, dp(4.5f), dp(3f), dp(10f))
+        } else {
+            // минимализм: только двенадцать засечек и тонкие стрелки
+            for (i in 0 until 12) {
+                val a = Math.toRadians(i * 30.0 - 90)
+                val main = i % 3 == 0
+                paint.style = Paint.Style.STROKE
+                paint.color = ClockFaces.withAlpha(color, if (main) 0.95f else 0.5f)
+                paint.strokeWidth = if (main) dp(2.5f) else dp(1.5f)
+                val inner = r - if (main) dp(18f) else dp(10f)
+                canvas.drawLine(
+                    cx + (cos(a) * inner).toFloat(), cy + (sin(a) * inner).toFloat(),
+                    cx + (cos(a) * r).toFloat(), cy + (sin(a) * r).toFloat(), paint
+                )
+            }
+            hands(canvas, cx, cy, r, dp(3f), dp(1.8f), dp(14f))
+        }
+    }
+
     override fun onDraw(canvas: Canvas) {
         val size = min(width, height).toFloat()
         val cx = width / 2f
         val cy = height / 2f
         val r = size / 2f - dp(4f)
+
+        if (variant != "classic") {
+            drawVariant(canvas, cx, cy, r)
+            return
+        }
 
         paint.style = Paint.Style.STROKE
         paint.color = ClockFaces.withAlpha(color, 0.35f)
@@ -540,5 +668,200 @@ private class AnalogClockView(ctx: Context, private val scale: Float) : View(ctx
         canvas.drawCircle(cx, cy, dp(5f), paint)
         paint.color = Color.BLACK
         canvas.drawCircle(cx, cy, dp(2f), paint)
+    }
+}
+
+
+// ---------------------------------------------------------------- Nixie
+
+/** Старинные газоразрядные лампы: тёмные колбы и светящиеся цифры. */
+private class NixieClockView(ctx: Context, private val scale: Float) : View(ctx), ClockFace {
+    override val view: View get() = this
+    private var color = Color.WHITE
+    private var digits = intArrayOf(1, 2, 3, 4)
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    }
+    private val rect = RectF()
+
+    private fun total(avail: Int) = min(avail.toFloat(), dp(320f) * scale)
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val avail = MeasureSpec.getSize(widthMeasureSpec)
+        setMeasuredDimension(avail, (total(avail) * 0.46f).toInt())
+    }
+
+    override fun setTime(hour: Int, minute: Int, is24: Boolean, animate: Boolean) {
+        val h = ClockFaces.hourText(hour, is24, pad = true).toInt()
+        digits = intArrayOf(h / 10, h % 10, minute / 10, minute % 10)
+        invalidate()
+    }
+
+    override fun setColor(color: Int) {
+        this.color = color
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val t = total(width)
+        val left = (width - t) / 2f
+        val tw = t * 0.2f
+        val th = t * 0.43f
+        val top = (height - th) / 2f
+        val xs = floatArrayOf(
+            left + t * 0.02f, left + t * 0.02f + tw + t * 0.02f,
+            left + t * 0.02f + 2 * tw + t * 0.02f + t * 0.14f,
+            left + t * 0.02f + 3 * tw + t * 0.04f + t * 0.14f,
+        )
+        for (i in 0 until 4) {
+            rect.set(xs[i], top, xs[i] + tw, top + th)
+            fill.shader = LinearGradient(
+                0f, top, 0f, top + th,
+                intArrayOf(ClockFaces.withAlpha(color, 0.10f), Color.argb(255, 8, 6, 4)),
+                null, Shader.TileMode.CLAMP
+            )
+            canvas.drawRoundRect(rect, tw * 0.45f, tw * 0.45f, fill)
+            fill.shader = null
+            stroke.color = ClockFaces.withAlpha(color, 0.35f)
+            stroke.strokeWidth = dp(1.5f)
+            canvas.drawRoundRect(rect, tw * 0.45f, tw * 0.45f, stroke)
+
+            txt.textSize = th * 0.66f
+            txt.color = color
+            txt.setShadowLayer(dp(10f), 0f, 0f, color)
+            val y = rect.centerY() - (txt.ascent() + txt.descent()) / 2f
+            canvas.drawText(digits[i].toString(), rect.centerX(), y, txt)
+            txt.clearShadowLayer()
+        }
+        // двоеточие — две неоновые точки
+        fill.color = color
+        fill.setShadowLayer(dp(8f), 0f, 0f, color)
+        val cx = (xs[1] + tw + xs[2]) / 2f
+        canvas.drawCircle(cx, top + th * 0.36f, dp(3.5f) * scale.coerceAtLeast(0.7f), fill)
+        canvas.drawCircle(cx, top + th * 0.64f, dp(3.5f) * scale.coerceAtLeast(0.7f), fill)
+        fill.clearShadowLayer()
+    }
+}
+
+// ---------------------------------------------------------------- Кольца
+
+/** Современные часы: время в центре, вокруг — кольца минут (внешнее) и часов (внутреннее). */
+private class RingClockView(ctx: Context, private val scale: Float) : View(ctx), ClockFace {
+    override val view: View get() = this
+    private var color = Color.WHITE
+    private var hour = 10
+    private var minute = 10
+    private var text = "10:10"
+    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+    }
+    private val oval = RectF()
+
+    private fun side(avail: Int) = min(avail.toFloat(), dp(250f) * scale)
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val avail = MeasureSpec.getSize(widthMeasureSpec)
+        setMeasuredDimension(avail, side(avail).toInt())
+    }
+
+    override fun setTime(hour: Int, minute: Int, is24: Boolean, animate: Boolean) {
+        this.hour = hour
+        this.minute = minute
+        text = ClockFaces.hourText(hour, is24, pad = false) + ":" + "%02d".format(minute)
+        invalidate()
+    }
+
+    override fun setColor(color: Int) {
+        this.color = color
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val s = side(width)
+        val cx = width / 2f
+        val cy = height / 2f
+        val w1 = s * 0.045f
+        val r1 = s / 2f - w1
+        ring.strokeWidth = w1
+        ring.color = ClockFaces.withAlpha(color, 0.16f)
+        canvas.drawCircle(cx, cy, r1, ring)
+        ring.color = color
+        oval.set(cx - r1, cy - r1, cx + r1, cy + r1)
+        canvas.drawArc(oval, -90f, (minute / 60f * 360f).coerceAtLeast(2f), false, ring)
+
+        val w2 = w1 * 0.55f
+        val r2 = r1 - w1 * 1.7f
+        ring.strokeWidth = w2
+        ring.color = ClockFaces.withAlpha(color, 0.16f)
+        canvas.drawCircle(cx, cy, r2, ring)
+        ring.color = ClockFaces.withAlpha(color, 0.75f)
+        oval.set(cx - r2, cy - r2, cx + r2, cy + r2)
+        canvas.drawArc(oval, -90f, (((hour % 12) + minute / 60f) / 12f * 360f).coerceAtLeast(2f), false, ring)
+
+        txt.color = color
+        txt.textSize = s * 0.24f
+        canvas.drawText(text, cx, cy - (txt.ascent() + txt.descent()) / 2f, txt)
+    }
+}
+
+// ---------------------------------------------------------------- Двоичные
+
+/** Двоичные часы: каждая колонка — одна цифра времени, светящиеся точки — единицы. */
+private class BinaryClockView(ctx: Context, private val scale: Float) : View(ctx), ClockFace {
+    override val view: View get() = this
+    private var color = Color.WHITE
+    private var digits = intArrayOf(1, 2, 3, 4)
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val bits = intArrayOf(2, 4, 3, 4)
+
+    private fun side(avail: Int) = min(avail.toFloat(), dp(260f) * scale)
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val avail = MeasureSpec.getSize(widthMeasureSpec)
+        setMeasuredDimension(avail, (side(avail) * 0.66f).toInt())
+    }
+
+    override fun setTime(hour: Int, minute: Int, is24: Boolean, animate: Boolean) {
+        val h = ClockFaces.hourText(hour, is24, pad = true).toInt()
+        digits = intArrayOf(h / 10, h % 10, minute / 10, minute % 10)
+        invalidate()
+    }
+
+    override fun setColor(color: Int) {
+        this.color = color
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val s = side(width)
+        val gap = s * 0.2f
+        val r = s * 0.055f
+        val rowGap = s * 0.15f
+        val cx = width / 2f
+        val top = (height - rowGap * 3) / 2f
+        for (c in 0 until 4) {
+            val x = cx + (c - 1.5f) * gap + if (c >= 2) gap * 0.25f else -gap * 0.25f
+            for (b in 0 until bits[c]) {
+                val y = top + (3 - b) * rowGap
+                val on = (digits[c] shr b) and 1 == 1
+                if (on) {
+                    paint.color = color
+                    paint.setShadowLayer(dp(6f), 0f, 0f, color)
+                } else {
+                    paint.color = ClockFaces.withAlpha(color, 0.14f)
+                    paint.clearShadowLayer()
+                }
+                canvas.drawCircle(x, y, r, paint)
+            }
+        }
+        paint.clearShadowLayer()
     }
 }

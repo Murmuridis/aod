@@ -81,6 +81,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private var faceScale = 0
     private var faceLandscape = false
     private var faceBig = false
+    private var faceScaleLand = 0
 
     private val landscape: Boolean
         get() = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
@@ -428,13 +429,14 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     }
 
     private fun applyClockStyle() {
-        if (face == null || faceStyle != p.clockStyle || faceScale != p.clockScale || faceLandscape != landscape || faceBig != (landscape && p.landscapeClockOnly)) {
+        if (face == null || faceStyle != p.clockStyle || faceScale != p.clockScale || faceLandscape != landscape || faceBig != (landscape && p.landscapeClockOnly) || faceScaleLand != p.clockScaleLand) {
             faceStyle = p.clockStyle
             faceScale = p.clockScale
             faceLandscape = landscape
             faceBig = landscape && p.landscapeClockOnly
+            faceScaleLand = p.clockScaleLand
             clockBox.removeAllViews()
-            val f = ClockFaces.create(this, faceStyle, faceScale / 100f * (if (faceLandscape) (if (p.landscapeClockOnly) 3f else 1.5f) else 1f))
+            val f = ClockFaces.create(this, faceStyle, faceScale / 100f * (if (faceLandscape) (if (p.landscapeClockOnly) 3f else 1.5f) * p.clockScaleLand / 100f else 1f))
             clockBox.addView(f.view, FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ))
@@ -456,6 +458,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             .replaceFirstChar { it.titlecase(ru) }
         renderInfoLine()
         renderAlarm()
+        if (Prefs.CALENDAR in p.blocks && cal.get(java.util.Calendar.MINUTE) % 5 == 0 && !landscape) renderBlocks()
     }
 
     /** Маленький колокольчик и время ближайшего будильника под часами. */
@@ -708,6 +711,26 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
                 box.addView(label(title))
                 box.addView(body(offline.first()), lineLp(3))
                 feasts.take(if (single) 5 else 3).forEach { box.addView(body(it), lineLp(3)) }
+            }
+            Prefs.CALENDAR -> {
+                box.addView(label(title))
+                if (!CalendarEvents.allowed(this)) {
+                    box.addView(body("Нет доступа к календарю — разреши в настройках МурAOD", 0.5f), lineLp(3))
+                } else {
+                    val list = CalendarEvents.today(this)
+                    if (list.isEmpty()) {
+                        box.addView(body("Сегодня событий нет", 0.55f), lineLp(3))
+                    } else {
+                        val fmt = SimpleDateFormat(if (DateFormat.is24HourFormat(this)) "H:mm" else "h:mm a", ru)
+                        list.take(if (single) 6 else 4).forEach {
+                            val t = if (it.allDay) "Весь день" else fmt.format(Date(it.begin))
+                            box.addView(body("$t  ·  ${it.title}"), lineLp(3))
+                        }
+                        if (list.size > (if (single) 6 else 4)) {
+                            box.addView(body("и ещё ${list.size - (if (single) 6 else 4)}", 0.55f), lineLp(3))
+                        }
+                    }
+                }
             }
             Prefs.NEWS -> {
                 val src = Feeds.NEWS.firstOrNull { it.first == p.newsSource }?.second ?: ""
