@@ -221,4 +221,14 @@ class Prefs(ctx: Context) {
     }
 
     fun color(): Int = COLORS[colorIndex.coerceIn(0, COLORS.size - 1)].second
+
+    /** Цвет отдельного элемента: info, clock, calendar, blocks. -1 — как общий цвет. */
+    fun colorIdxFor(key: String): Int = sp.getInt("color_$key", -1)
+
+    fun setColorIdxFor(key: String, v: Int) = sp.edit().putInt("color_$key", v).apply()
+
+    fun colorFor(key: String): Int {
+        val i = colorIdxFor(key)
+        return if (i in COLORS.indices) COLORS[i].second else color()
+    }
 }

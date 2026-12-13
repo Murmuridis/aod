@@ -70,6 +70,11 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var p: Prefs
     private val handler = Handler(Looper.getMainLooper())
     private var accent = Color.WHITE
+    private var accentInfo = Color.WHITE
+    private var accentClock = Color.WHITE
+    private var accentCal = Color.WHITE
+    private var accentBlk = Color.WHITE
+    private var tint = 0
 
     private lateinit var root: FrameLayout
     private lateinit var bg: ImageView
@@ -154,6 +159,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         isPreview = intent.getBooleanExtra(EXTRA_PREVIEW, false)
         p = Prefs(this)
         accent = p.color()
+        loadAccents()
 
         if (Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(true)
@@ -400,8 +406,16 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
 
     // ---------------------------------------------------------------- содержимое
 
+    private fun loadAccents() {
+        accentInfo = p.colorFor("info")
+        accentClock = p.colorFor("clock")
+        accentCal = p.colorFor("calendar")
+        accentBlk = p.colorFor("blocks")
+    }
+
     private fun fill() {
         accent = p.color()
+        loadAccents()
         applyClockStyle()
         updateClock()
         registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.let { updateBattery(it) }
@@ -443,9 +457,9 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             ))
             face = f
         }
-        face?.setColor(accent)
-        date.setTextColor(accent)
-        battery.setTextColor(withAlpha(accent, 0.7f))
+        face?.setColor(accentClock)
+        date.setTextColor(accentInfo)
+        battery.setTextColor(withAlpha(accentInfo, 0.7f))
     }
 
     private fun updateClock(animate: Boolean = false) {
@@ -484,8 +498,8 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         }
         val fmt = if (DateFormat.is24HourFormat(this)) "H:mm" else "h:mm a"
         alarmText.text = SimpleDateFormat(fmt, ru).format(Date(next.triggerTime))
-        alarmText.setTextColor(withAlpha(accent, 0.85f))
-        alarmBell.color = withAlpha(accent, 0.9f)
+        alarmText.setTextColor(withAlpha(accentClock, 0.85f))
+        alarmBell.color = withAlpha(accentClock, 0.9f)
         alarmRow.visibility = View.VISIBLE
     }
 
@@ -531,15 +545,15 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         val n = Weather.cached(this)
         if (p.weatherOn && n != null && System.currentTimeMillis() - n.at < 3 * 3600_000L) {
             sb.append(sep)
-            icon(sb, weatherDrawable.set(n.code, n.isDay, accent))
+            icon(sb, weatherDrawable.set(n.code, n.isDay, accentInfo))
             sb.append(" ").append(Weather.temp(n)).append(sep).append("${n.pressureMm} мм рт. ст.")
         }
         if (p.showBattery && batLevel >= 0) {
             sb.append(sep)
-            icon(sb, batteryDrawable.set(batLevel, batCharging, accent))
+            icon(sb, batteryDrawable.set(batLevel, batCharging, accentInfo))
             sb.append(" $batLevel%")
         }
-        infoLine.setTextColor(withAlpha(accent, 0.9f))
+        infoLine.setTextColor(withAlpha(accentInfo, 0.9f))
         infoLine.text = sb
         infoLine.visibility = View.VISIBLE
         infoLine.post { fitInfoLine() }
@@ -625,9 +639,9 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             weatherRow.visibility = View.GONE
             return
         }
-        weatherIcon.set(n.code, n.isDay, accent)
+        weatherIcon.set(n.code, n.isDay, accentInfo)
         weatherText.text = Weather.line(n)
-        weatherText.setTextColor(withAlpha(accent, 0.85f))
+        weatherText.setTextColor(withAlpha(accentInfo, 0.85f))
         weatherRow.visibility = View.VISIBLE
     }
 
@@ -689,7 +703,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         }
     }
 
-    /** События на день — отдельный блок: крупнее остальных, по левому краю, всегда виден. */
+    /** События — просто строки под часами: ближайший день с событиями, до трёх штук, по левому краю. */
     private fun renderCalendar() {
         if (!::calendarBox.isInitialized) return
         calendarBox.removeAllViews()
@@ -697,37 +711,55 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             calendarBox.visibility = View.GONE
             return
         }
-        calendarBox.visibility = View.VISIBLE
-        fun tv(t: String, sp: Float, a: Float) = smallText(t, sp, a).apply { gravity = Gravity.START }
-        calendarBox.addView(tv("СОБЫТИЯ НА ДЕНЬ", 11f, 0.5f).apply { letterSpacing = 0.15f })
-        if (!CalendarEvents.allowed(this)) {
-            calendarBox.addView(tv("Нет доступа к календарю — разреши в настройках МурAOD", 15f, 0.55f), lineLp(6))
-            return
+        tint = accentCal
+        try {
+            fun tv(t: String, sp: Float, a: Float) = smallText(t, sp, a).apply { gravity = Gravity.START }
+            if (!CalendarEvents.allowed(this)) {
+                calendarBox.visibility = View.VISIBLE
+                calendarBox.addView(tv("Нет доступа к календарю — разреши в настройках МурAOD", 15f, 0.55f))
+                return
+            }
+            val res = CalendarEvents.next(this)
+            if (res == null) {
+                calendarBox.visibility = View.GONE
+                return
+            }
+            calendarBox.visibility = View.VISIBLE
+            val (offset, list) = res
+            if (offset > 0) {
+                val day = java.util.Calendar.getInstance().apply { add(java.util.Calendar.DAY_OF_YEAR, offset) }
+                val name = if (offset == 1) "Завтра" else
+                    SimpleDateFormat("EEEE, d MMMM", ru).format(day.time).replaceFirstChar { it.titlecase(ru) }
+                calendarBox.addView(tv(name, 14f, 0.6f))
+            }
+            val fmt = SimpleDateFormat(if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a", ru)
+            list.forEach { e ->
+                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                row.addView(tv(if (e.allDay) "Весь день" else fmt.format(Date(e.begin)), 18f, 1f).apply {
+                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    minWidth = dp(84f).toInt()
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                row.addView(tv(e.title, 18f, 0.92f).apply {
+                    maxLines = 2
+                    ellipsize = TextUtils.TruncateAt.END
+                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                calendarBox.addView(row, lineLp(if (calendarBox.childCount == 0) 0 else 6))
+            }
+        } finally {
+            tint = 0
         }
-        val list = CalendarEvents.today(this)
-        if (list.isEmpty()) {
-            calendarBox.addView(tv("Сегодня событий нет", 17f, 0.6f), lineLp(6))
-            return
-        }
-        val fmt = SimpleDateFormat(if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a", ru)
-        val max = 5
-        list.take(max).forEach { e ->
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            row.addView(tv(if (e.allDay) "Весь день" else fmt.format(Date(e.begin)), 18f, 1f).apply {
-                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-                setTextColor(accent)
-                minWidth = dp(84f).toInt()
-            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            row.addView(tv(e.title, 18f, 0.92f).apply {
-                maxLines = 2
-                ellipsize = TextUtils.TruncateAt.END
-            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            calendarBox.addView(row, lineLp(6))
-        }
-        if (list.size > max) calendarBox.addView(tv("и ещё ${list.size - max}", 14f, 0.55f), lineLp(4))
     }
 
     private fun addBlock(key: String, single: Boolean) {
+        tint = accentBlk
+        try {
+            addBlockInner(key, single)
+        } finally {
+            tint = 0
+        }
+    }
+
+    private fun addBlockInner(key: String, single: Boolean) {
         val title = Prefs.BLOCKS.firstOrNull { it.first == key }?.second ?: return
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -772,7 +804,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, if (single) 16f else 15f)
                     gravity = Gravity.CENTER
                     setLineSpacing(0f, 1.15f)
-                    setTextColor(withAlpha(accent, 0.85f))
+                    setTextColor(withAlpha(accentBlk, 0.85f))
                     shadow()
                 }, lineLp(4))
                 if (q.author.isNotBlank()) box.addView(body("— ${q.author}", 0.55f, 12f), lineLp(4))
@@ -1015,7 +1047,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private fun smallText(text: String, sp: Float, alpha: Float) = TextView(this).apply {
         this.text = text
         setTextSize(TypedValue.COMPLEX_UNIT_SP, sp)
-        setTextColor(withAlpha(accent, alpha))
+        setTextColor(withAlpha(if (tint != 0) tint else accent, alpha))
         gravity = Gravity.CENTER
         shadow()
     }

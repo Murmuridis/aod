@@ -16,42 +16,51 @@ object CalendarEvents {
     fun allowed(ctx: Context) =
         ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
 
-    fun today(ctx: Context): List<Ev> {
-        if (!allowed(ctx)) return emptyList()
+    /** Ближайший день с событиями (сегодня или один из следующих 14 дней) и до трёх событий этого дня. */
+    fun next(ctx: Context): Pair<Int, List<Ev>>? {
+        if (!allowed(ctx)) return null
         val now = System.currentTimeMillis()
-        val c = Calendar.getInstance().apply {
+        val c0 = Calendar.getInstance().apply {
             set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
         }
-        val dayStart = c.timeInMillis
-        // «сегодня» в формате целодневных событий: полночь UTC с той же календарной датой
-        val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-            clear(); set(c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH))
-        }.timeInMillis
-        c.add(Calendar.DAY_OF_YEAR, 1)
-        val dayEnd = c.timeInMillis
-
-        val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().also {
-            ContentUris.appendId(it, dayStart - 86_400_000L)
-            ContentUris.appendId(it, dayEnd + 86_400_000L)
-        }.build()
-        val out = ArrayList<Ev>()
+        val all = ArrayList<Ev>()
         try {
+            val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().also {
+                ContentUris.appendId(it, c0.timeInMillis - 86_400_000L)
+                ContentUris.appendId(it, c0.timeInMillis + 16 * 86_400_000L)
+            }.build()
             val cols = arrayOf("title", "begin", "end", "allDay", "selfAttendeeStatus")
             ctx.contentResolver.query(uri, cols, null, null, "begin ASC")?.use { cur ->
                 while (cur.moveToNext()) {
-                    val title = cur.getString(0)?.trim().orEmpty().ifBlank { "Без названия" }
-                    val begin = cur.getLong(1)
-                    val end = cur.getLong(2)
-                    val allDay = cur.getInt(3) == 1
                     if (cur.getInt(4) == 2) continue // отказался от участия
-                    val today = if (allDay) begin <= utc && end > utc
-                    else begin < dayEnd && end > dayStart && end > now
-                    if (today) out.add(Ev(title, begin, end, allDay))
+                    all.add(
+                        Ev(
+                            cur.getString(0)?.trim().orEmpty().ifBlank { "Без названия" },
+                            cur.getLong(1), cur.getLong(2), cur.getInt(3) == 1
+                        )
+                    )
                 }
             }
         } catch (e: Exception) {
             EventLog.add(ctx, "календарь: ${e.javaClass.simpleName}")
+            return null
         }
-        return out.sortedWith(compareBy({ !it.allDay }, { it.begin })).distinctBy { it.title + it.begin }
+        for (d in 0..14) {
+            val day = Calendar.getInstance().apply { timeInMillis = c0.timeInMillis; add(Calendar.DAY_OF_YEAR, d) }
+            val dayStart = day.timeInMillis
+            day.add(Calendar.DAY_OF_YEAR, 1)
+            val dayEnd = day.timeInMillis
+            val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+                clear()
+                val l = Calendar.getInstance().apply { timeInMillis = dayStart }
+                set(l.get(Calendar.YEAR), l.get(Calendar.MONTH), l.get(Calendar.DAY_OF_MONTH))
+            }.timeInMillis
+            val list = all.filter {
+                if (it.allDay) it.begin <= utc && it.end > utc
+                else it.begin < dayEnd && it.end > dayStart && (d > 0 || it.end > now)
+            }.sortedWith(compareBy({ !it.allDay }, { it.begin })).distinctBy { it.title + it.begin }
+            if (list.isNotEmpty()) return d to list.take(3)
+        }
+        return null
     }
 }

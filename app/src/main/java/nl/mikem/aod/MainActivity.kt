@@ -143,7 +143,7 @@ class MainActivity : AppCompatActivity() {
         if (!::previewBox.isInitialized) return
         previewBox.removeAllViews()
         val f = ClockFaces.create(this, p.clockStyle, p.clockScale / 100f)
-        f.setColor(p.color())
+        f.setColor(p.colorFor("clock"))
         val c = java.util.Calendar.getInstance()
         f.setTime(
             c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE),
@@ -520,6 +520,21 @@ class MainActivity : AppCompatActivity() {
         ) {
             p.colorIndex = it.toInt()
             updatePreview()
+        }
+        listOf(
+            "info" to "Цвет строки над часами",
+            "clock" to "Цвет часов",
+            "calendar" to "Цвет календаря",
+            "blocks" to "Цвет блоков под часами",
+        ).forEach { (key, title) ->
+            chips(
+                screen, title,
+                listOf("-1" to "Как общий") + Prefs.COLORS.mapIndexed { i, c -> i.toString() to c.first },
+                p.colorIdxFor(key).toString()
+            ) {
+                p.setColorIdxFor(key, it.toInt())
+                updatePreview()
+            }
         }
         updatePreview()
         slider(screen, "Яркость", 1f, 40f, 1f, p.brightness.toFloat(), { "${it.toInt()}%" }) {
