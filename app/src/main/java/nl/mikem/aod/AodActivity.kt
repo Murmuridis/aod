@@ -713,7 +713,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         }
         tint = accentCal
         try {
-            fun tv(t: String, sp: Float, a: Float) = smallText(t, sp, a).apply { gravity = Gravity.START }
+            fun tv(t: String, sp: Float, a: Float) = smallText(t, sp, a).apply { gravity = Gravity.CENTER }
             if (!CalendarEvents.allowed(this)) {
                 calendarBox.visibility = View.VISIBLE
                 calendarBox.addView(tv("Нет доступа к календарю — разреши в настройках МурAOD", 15f, 0.55f))
@@ -734,16 +734,14 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             }
             val fmt = SimpleDateFormat(if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a", ru)
             list.forEach { e ->
-                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-                row.addView(tv(if (e.allDay) "Весь день" else fmt.format(Date(e.begin)), 18f, 1f).apply {
-                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-                    minWidth = dp(84f).toInt()
-                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-                row.addView(tv(e.title, 18f, 0.92f).apply {
+                val time = if (e.allDay) "Весь день" else fmt.format(Date(e.begin))
+                val sb = android.text.SpannableString("$time  ·  ${e.title}")
+                sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, time.length, 0)
+                calendarBox.addView(tv("", 18f, 0.95f).apply {
+                    text = sb
                     maxLines = 2
                     ellipsize = TextUtils.TruncateAt.END
-                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                calendarBox.addView(row, lineLp(if (calendarBox.childCount == 0) 0 else 6))
+                }, lineLp(if (calendarBox.childCount == 0) 0 else 4))
             }
         } finally {
             tint = 0
@@ -973,6 +971,15 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         alarmRow.addView(alarmText, wrap())
         content.addView(alarmRow, wrap().apply { topMargin = dp(6f).toInt() })
 
+        calendarBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            visibility = View.GONE
+        }
+        content.addView(calendarBox, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(12f).toInt() })
+
         date = smallText("", 17f, 1f)
         content.addView(date, wrap().apply { topMargin = dp(10f).toInt() })
 
@@ -993,14 +1000,6 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         content.addView(notifText, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(6f).toInt() })
-
-        calendarBox = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            visibility = View.GONE
-        }
-        content.addView(calendarBox, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(26f).toInt() })
 
         blocksBox = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
