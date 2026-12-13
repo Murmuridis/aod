@@ -102,6 +102,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
 
     private var sensors: SensorManager? = null
     private lateinit var alarmRow: LinearLayout
+    private lateinit var calendarBox: LinearLayout
     private var lastAlarmKey = ""
     private lateinit var alarmBell: BellView
     private lateinit var alarmText: TextView
@@ -458,7 +459,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             .replaceFirstChar { it.titlecase(ru) }
         renderInfoLine()
         renderAlarm()
-        if (Prefs.CALENDAR in p.blocks && cal.get(java.util.Calendar.MINUTE) % 5 == 0 && !landscape) renderBlocks()
+        if (Prefs.CALENDAR in p.blocks && cal.get(java.util.Calendar.MINUTE) % 5 == 0 && !landscape) renderCalendar()
     }
 
     /** Маленький колокольчик и время ближайшего будильника под часами. */
@@ -633,12 +634,13 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     /** Блоки под часами: праздник, церковный календарь, новости, цитаты. */
     private fun renderBlocks() {
         blocksBox.removeAllViews()
+        renderCalendar()
         if (landscape) {
             blocksBox.visibility = View.GONE
             applyPosition(0)
             return
         }
-        val selected = Prefs.BLOCKS.map { it.first }.filter { it in p.blocks }
+        val selected = Prefs.BLOCKS.map { it.first }.filter { it in p.blocks && it != Prefs.CALENDAR }
         val show = if (p.blocksMode == "rotate" && selected.isNotEmpty()) {
             listOf(selected[currentBlock.mod(selected.size)])
         } else selected
@@ -687,6 +689,44 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         }
     }
 
+    /** События на день — отдельный блок: крупнее остальных, по левому краю, всегда виден. */
+    private fun renderCalendar() {
+        if (!::calendarBox.isInitialized) return
+        calendarBox.removeAllViews()
+        if (landscape || Prefs.CALENDAR !in p.blocks) {
+            calendarBox.visibility = View.GONE
+            return
+        }
+        calendarBox.visibility = View.VISIBLE
+        fun tv(t: String, sp: Float, a: Float) = smallText(t, sp, a).apply { gravity = Gravity.START }
+        calendarBox.addView(tv("СОБЫТИЯ НА ДЕНЬ", 11f, 0.5f).apply { letterSpacing = 0.15f })
+        if (!CalendarEvents.allowed(this)) {
+            calendarBox.addView(tv("Нет доступа к календарю — разреши в настройках МурAOD", 15f, 0.55f), lineLp(6))
+            return
+        }
+        val list = CalendarEvents.today(this)
+        if (list.isEmpty()) {
+            calendarBox.addView(tv("Сегодня событий нет", 17f, 0.6f), lineLp(6))
+            return
+        }
+        val fmt = SimpleDateFormat(if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a", ru)
+        val max = 5
+        list.take(max).forEach { e ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            row.addView(tv(if (e.allDay) "Весь день" else fmt.format(Date(e.begin)), 18f, 1f).apply {
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                setTextColor(accent)
+                minWidth = dp(84f).toInt()
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            row.addView(tv(e.title, 18f, 0.92f).apply {
+                maxLines = 2
+                ellipsize = TextUtils.TruncateAt.END
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            calendarBox.addView(row, lineLp(6))
+        }
+        if (list.size > max) calendarBox.addView(tv("и ещё ${list.size - max}", 14f, 0.55f), lineLp(4))
+    }
+
     private fun addBlock(key: String, single: Boolean) {
         val title = Prefs.BLOCKS.firstOrNull { it.first == key }?.second ?: return
         val box = LinearLayout(this).apply {
@@ -712,26 +752,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
                 box.addView(body(offline.first()), lineLp(3))
                 feasts.take(if (single) 5 else 3).forEach { box.addView(body(it), lineLp(3)) }
             }
-            Prefs.CALENDAR -> {
-                box.addView(label(title))
-                if (!CalendarEvents.allowed(this)) {
-                    box.addView(body("Нет доступа к календарю — разреши в настройках МурAOD", 0.5f), lineLp(3))
-                } else {
-                    val list = CalendarEvents.today(this)
-                    if (list.isEmpty()) {
-                        box.addView(body("Сегодня событий нет", 0.55f), lineLp(3))
-                    } else {
-                        val fmt = SimpleDateFormat(if (DateFormat.is24HourFormat(this)) "H:mm" else "h:mm a", ru)
-                        list.take(if (single) 6 else 4).forEach {
-                            val t = if (it.allDay) "Весь день" else fmt.format(Date(it.begin))
-                            box.addView(body("$t  ·  ${it.title}"), lineLp(3))
-                        }
-                        if (list.size > (if (single) 6 else 4)) {
-                            box.addView(body("и ещё ${list.size - (if (single) 6 else 4)}", 0.55f), lineLp(3))
-                        }
-                    }
-                }
-            }
+            Prefs.CALENDAR -> return // календарь — отдельный блок, см. renderCalendar
             Prefs.NEWS -> {
                 val src = Feeds.NEWS.firstOrNull { it.first == p.newsSource }?.second ?: ""
                 val list = Feeds.news(this, p)
@@ -938,6 +959,14 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         content.addView(notifText, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(6f).toInt() })
+
+        calendarBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+        }
+        content.addView(calendarBox, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(26f).toInt() })
 
         blocksBox = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
