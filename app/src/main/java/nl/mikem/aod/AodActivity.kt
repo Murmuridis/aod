@@ -844,8 +844,10 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     /** Каждую минуту чуть сдвигаем всё содержимое, чтобы не выгорали пиксели. */
     private fun shiftAgainstBurnIn() {
         // небольшой сдвиг: по горизонтали почти незаметно, чтобы часы оставались по центру
-        val dx = dp(6f)
-        val dy = dp(24f)
+        val mode = p.shiftMode
+        if (mode == "off") return
+        val dx = if (mode == "small") dp(3f) else dp(6f)
+        val dy = if (mode == "small") dp(8f) else dp(24f)
         content.animate()
             .translationX(Random.nextFloat() * 2 * dx - dx)
             .translationY(Random.nextFloat() * 2 * dy - dy)

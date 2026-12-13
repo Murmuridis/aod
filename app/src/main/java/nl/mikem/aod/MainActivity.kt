@@ -530,6 +530,12 @@ class MainActivity : AppCompatActivity() {
             listOf("0" to "Никогда", "1" to "1 мин", "5" to "5 мин", "15" to "15 мин", "30" to "30 мин", "60" to "1 час"),
             p.timeoutMin.toString()
         ) { p.timeoutMin = it.toInt() }
+        chips(
+            screen, "Сдвиг картинки против выгорания",
+            listOf("off" to "Выкл", "small" to "Малый", "normal" to "Обычный"),
+            p.shiftMode
+        ) { p.shiftMode = it }
+        screen.addView(hint("Раз в минуту экран чуть смещается, чтобы не выгорали пиксели. Если картинка «плавает» — поставь «Малый» или «Выкл»."))
         switch(screen, "Адаптивная яркость (по датчику освещённости)", p.autoBrightness) { p.autoBrightness = it }
         switch(screen, "В альбомном режиме — только часы на весь экран", p.landscapeClockOnly) { p.landscapeClockOnly = it }
         switch(screen, "День, дата, погода и заряд — одной строкой над часами", p.compactTop) { p.compactTop = it }

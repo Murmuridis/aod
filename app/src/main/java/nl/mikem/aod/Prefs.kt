@@ -144,6 +144,11 @@ class Prefs(ctx: Context) {
         set(v) = sp.edit().putString("position", v).apply()
 
     /** День, дата, погода и заряд — одной строкой над часами. */
+    /** Сдвиг картинки против выгорания: off / small / normal. */
+    var shiftMode: String
+        get() = sp.getString("shiftMode", "small") ?: "small"
+        set(v) = sp.edit().putString("shiftMode", v).apply()
+
     var autoBrightness: Boolean
         get() = sp.getBoolean("autoBrightness", true)
         set(v) = sp.edit().putBoolean("autoBrightness", v).apply()
