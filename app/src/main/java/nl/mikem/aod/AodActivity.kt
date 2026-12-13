@@ -719,25 +719,29 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
                 calendarBox.addView(tv("Нет доступа к календарю — разреши в настройках МурAOD", 15f, 0.55f))
                 return
             }
-            val res = CalendarEvents.next(this)
-            if (res == null) {
+            val items = CalendarEvents.upcoming(this, p)
+            if (items.isEmpty()) {
                 calendarBox.visibility = View.GONE
                 return
             }
             calendarBox.visibility = View.VISIBLE
-            val (offset, list) = res
-            if (offset > 0) {
-                val day = java.util.Calendar.getInstance().apply { add(java.util.Calendar.DAY_OF_YEAR, offset) }
-                val name = if (offset == 1) "Завтра" else
-                    SimpleDateFormat("EEEE, d MMMM", ru).format(day.time).replaceFirstChar { it.titlecase(ru) }
-                calendarBox.addView(tv(name, 14f, 0.6f))
-            }
             val fmt = SimpleDateFormat(if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a", ru)
-            list.forEach { e ->
-                val time = if (e.allDay) "Весь день" else fmt.format(Date(e.begin))
+            val dayFmt = SimpleDateFormat("EE, d MMM", ru)
+            items.forEach { item ->
+                val offset = item.offset
+                val e = item.ev
+                val day = when (offset) {
+                    0 -> ""
+                    1 -> "Завтра, "
+                    2 -> "Послезавтра, "
+                    else -> dayFmt.format(java.util.Calendar.getInstance().apply {
+                        add(java.util.Calendar.DAY_OF_YEAR, offset)
+                    }.time) + ", "
+                }
+                val time = day + (if (e.allDay) "весь день" else fmt.format(Date(e.begin)))
                 val sb = android.text.SpannableString("$time  ·  ${e.title}")
                 sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, time.length, 0)
-                calendarBox.addView(tv("", 18f, 0.95f).apply {
+                calendarBox.addView(tv("", p.calSize.toFloat(), 0.95f).apply {
                     text = sb
                     maxLines = 2
                     ellipsize = TextUtils.TruncateAt.END

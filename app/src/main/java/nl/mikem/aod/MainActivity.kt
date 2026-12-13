@@ -628,6 +628,19 @@ class MainActivity : AppCompatActivity() {
             Feeds.refresh(this, p)
         }
         q.addView(hint("«События на день» читает календарь телефона. Чтобы там были события Google Календаря, добавь аккаунт Google в приложении «Календарь» и включи синхронизацию."))
+        q.addView(text("Календарь — тонкая настройка", M.style.TextAppearance_Material3_LabelLarge), lp(top = 12))
+        slider(q, "Сколько событий показывать", 1f, 6f, 1f, p.calCount.toFloat(), { it.toInt().toString() }) {
+            p.calCount = it.toInt()
+        }
+        slider(q, "Заглядывать вперёд (дней)", 1f, 30f, 1f, p.calDays.toFloat(), { it.toInt().toString() }) {
+            p.calDays = it.toInt()
+        }
+        slider(q, "Размер текста", 12f, 26f, 1f, p.calSize.toFloat(), { "${it.toInt()} sp" }) {
+            p.calSize = it.toInt()
+        }
+        switch(q, "Целодневные события", p.calAllDay) { p.calAllDay = it }
+        switch(q, "Скрывать сегодняшние, которые уже закончились", p.calHideEnded) { p.calHideEnded = it }
+        q.addView(outlined("Какие календари показывать…") { pickCalendars() }, lp(top = 6))
         chips(
             q, "Как показывать",
             listOf("all" to "Всё выбранное сразу", "rotate" to "По одному, по очереди"),
@@ -757,6 +770,31 @@ class MainActivity : AppCompatActivity() {
             })
             alarmsBox.addView(row, lp(top = 6))
         }
+    }
+
+    private fun pickCalendars() {
+        if (!CalendarEvents.allowed(this)) {
+            askCalendar.launch(Manifest.permission.READ_CALENDAR)
+            return
+        }
+        val cals = CalendarEvents.calendars(this)
+        if (cals.isEmpty()) {
+            Toast.makeText(this, "Календари не найдены. Проверь синхронизацию в приложении «Календарь».", Toast.LENGTH_LONG).show()
+            return
+        }
+        val chosen = p.calIds
+        val checked = BooleanArray(cals.size) { chosen.isEmpty() || cals[it].first in chosen }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Какие календари показывать")
+            .setMultiChoiceItems(
+                cals.map { "${it.second.ifBlank { "Календарь" }} (${it.third})" }.toTypedArray(), checked
+            ) { _, i, on -> checked[i] = on }
+            .setNegativeButton("Отмена", null)
+            .setPositiveButton("Сохранить") { _, _ ->
+                val ids = cals.filterIndexed { i, _ -> checked[i] }.map { it.first }.toSet()
+                p.calIds = if (ids.size == cals.size) emptySet() else ids
+            }
+            .show()
     }
 
     private fun toastIn(at: Long) {
