@@ -149,6 +149,32 @@ class Prefs(ctx: Context) {
         get() = sp.getString("shiftMode", "small") ?: "small"
         set(v) = sp.edit().putString("shiftMode", v).apply()
 
+    // --- календарь: тонкая настройка
+    var calCount: Int
+        get() = sp.getInt("calCount", 3)
+        set(v) = sp.edit().putInt("calCount", v).apply()
+
+    var calDays: Int
+        get() = sp.getInt("calDays", 14)
+        set(v) = sp.edit().putInt("calDays", v).apply()
+
+    var calSize: Int
+        get() = sp.getInt("calSize", 18)
+        set(v) = sp.edit().putInt("calSize", v).apply()
+
+    var calAllDay: Boolean
+        get() = sp.getBoolean("calAllDay", true)
+        set(v) = sp.edit().putBoolean("calAllDay", v).apply()
+
+    var calHideEnded: Boolean
+        get() = sp.getBoolean("calHideEnded", true)
+        set(v) = sp.edit().putBoolean("calHideEnded", v).apply()
+
+    /** Какие календари показывать (id через запятую); пусто — все. */
+    var calIds: Set<String>
+        get() = (sp.getString("calIds", "") ?: "").split(',').filter { it.isNotBlank() }.toSet()
+        set(v) = sp.edit().putString("calIds", v.joinToString(",")).apply()
+
     var autoBrightness: Boolean
         get() = sp.getBoolean("autoBrightness", true)
         set(v) = sp.edit().putBoolean("autoBrightness", v).apply()
