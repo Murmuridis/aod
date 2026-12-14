@@ -497,6 +497,16 @@ class MainActivity : AppCompatActivity() {
             setPadding(pad, dp(22), pad, dp(22))
         }
         screen.addView(previewBox, lp())
+        chips(
+            screen, "Дизайн экрана",
+            listOf(
+                "standard" to "Стандартный",
+                "board_c" to "Табло Schiphol",
+                "board_d" to "Табло: полосы",
+            ),
+            p.design
+        ) { p.design = it }
+        screen.addView(hint("«Табло» показывает ближайшие события календаря как рейсы. Для него нужен доступ к календарю."))
         chips(screen, "Часы", ClockFaces.STYLES, p.clockStyle) {
             p.clockStyle = it
             updatePreview()

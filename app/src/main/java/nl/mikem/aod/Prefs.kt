@@ -175,6 +175,11 @@ class Prefs(ctx: Context) {
         get() = (sp.getString("calIds", "") ?: "").split(',').filter { it.isNotBlank() }.toSet()
         set(v) = sp.edit().putString("calIds", v.joinToString(",")).apply()
 
+    /** Дизайн экрана: standard, board_c (Schiphol), board_d (современные полосы). */
+    var design: String
+        get() = sp.getString("design", "standard") ?: "standard"
+        set(v) = sp.edit().putString("design", v).apply()
+
     var autoBrightness: Boolean
         get() = sp.getBoolean("autoBrightness", true)
         set(v) = sp.edit().putBoolean("autoBrightness", v).apply()
