@@ -555,11 +555,6 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         val side = dp(20f).toInt()
         val bold = Typeface.create("sans-serif-black", Typeface.NORMAL)
 
-        (boardRoot.layoutParams as LinearLayout.LayoutParams).apply {
-            // табло Schiphol — на всю ширину экрана, без полей
-            marginStart = if (c && !land) -side else 0
-            marginEnd = if (c && !land) -side else 0
-        }
         boardRoot.setBackgroundColor(if (c) NAVY else Color.TRANSPARENT)
 
         boardClock.apply {
