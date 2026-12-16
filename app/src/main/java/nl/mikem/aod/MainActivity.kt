@@ -505,10 +505,14 @@ class MainActivity : AppCompatActivity() {
                 "board_d" to "Табло: полосы",
                 "board_f" to "Табло: вокзал",
                 "board_g" to "Посадочный талон",
+                "board_i" to "Журнал",
+                "board_j" to "Мягкие карточки",
+                "board_k" to "Таймлайн дня",
+                "board_l" to "Крупная типографика",
             ),
             p.design
         ) { p.design = it }
-        screen.addView(hint("«Табло» показывает ближайшие события календаря как рейсы. Для него нужен доступ к календарю."))
+        screen.addView(hint("Все дизайны, кроме стандартного, показывают ближайшие события календаря списком. Для них нужен доступ к календарю."))
         chips(screen, "Часы", ClockFaces.STYLES, p.clockStyle) {
             p.clockStyle = it
             updatePreview()
