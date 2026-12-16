@@ -509,6 +509,9 @@ class MainActivity : AppCompatActivity() {
                 "board_j" to "Мягкие карточки",
                 "board_k" to "Таймлайн дня",
                 "board_l" to "Крупная типографика",
+                "board_m" to "Вязаный: шарф",
+                "board_n" to "Вязаный: жаккард",
+                "board_p" to "Вязаный: заплатки",
             ),
             p.design
         ) { p.design = it }
