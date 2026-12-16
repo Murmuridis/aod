@@ -94,7 +94,7 @@ object Feeds {
         fun due(key: String, fresh: Boolean) =
             force || (!fresh && now - triedAt(app, key) > RETRY_TTL)
 
-        val wantHolidays = Prefs.HOLIDAY in p.blocks &&
+        val wantHolidays = Prefs.CHURCH in p.blocks &&
             due("holidays", cachedDay(app, "holidays") == today)
         val wantSaints = Prefs.CHURCH in p.blocks && p.churchOnline &&
             due("saints", cachedDay(app, "saints") == today)

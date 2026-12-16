@@ -99,7 +99,11 @@ class Prefs(ctx: Context) {
     var blocks: Set<String>
         get() {
             val raw = sp.getString("blocks", null)
-            if (raw != null) return raw.split(',').filter { it.isNotBlank() }.toSet()
+            if (raw != null) {
+                // «Праздник сегодня» объединён с церковным календарём
+                return raw.split(',').filter { it.isNotBlank() }
+                    .map { if (it == HOLIDAY) CHURCH else it }.toSet()
+            }
             // перенос старой настройки «Мысль дня»
             return when (quoteSource) {
                 "off" -> setOf(HOLIDAY, CHURCH)
@@ -230,8 +234,7 @@ class Prefs(ctx: Context) {
         /** Порядок блоков на экране и их подписи. */
         val BLOCKS = listOf(
             CALENDAR to "События на день (календарь)",
-            HOLIDAY to "Праздник сегодня",
-            CHURCH to "Церковный календарь",
+            CHURCH to "Праздники и церковный календарь",
             NEWS to "Новости",
             SLOVO to "Цитаты старцев",
             MYSLI to "Мудрые мысли",

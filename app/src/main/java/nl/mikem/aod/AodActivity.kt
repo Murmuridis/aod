@@ -1598,17 +1598,14 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             smallText(t, size, alpha).apply { setLineSpacing(0f, 1.1f) }
 
         when (key) {
-            Prefs.HOLIDAY -> {
-                val list = Feeds.holidays(this)
-                if (list.isEmpty()) return
-                box.addView(label(title))
-                list.take(if (single) 3 else 2).forEach { box.addView(body(it), lineLp(3)) }
-            }
             Prefs.CHURCH -> {
+                val holidays = Feeds.holidays(this)
                 val offline = Church.lines()
                 val online = if (p.churchOnline) Feeds.saints(this) else emptyList()
                 val feasts = (offline.drop(1) + online).distinctBy { it.lowercase().take(20) }
+                    .filter { f -> holidays.none { it.lowercase().take(20) == f.lowercase().take(20) } }
                 box.addView(label(title))
+                holidays.take(if (single) 3 else 2).forEach { box.addView(body(it), lineLp(3)) }
                 box.addView(body(offline.first()), lineLp(3))
                 feasts.take(if (single) 5 else 3).forEach { box.addView(body(it), lineLp(3)) }
             }
