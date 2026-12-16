@@ -496,8 +496,18 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     // ---------------------------------------------------------------- табло аэропорта
 
     private val design: String get() = p.design
-    private val boardOn: Boolean get() = design == "board_c" || design == "board_d"
-    private fun infoColor() = if (design == "board_c") YELLOW else accentInfo
+    private val boardOn: Boolean get() = design.startsWith("board_")
+    private fun infoColor() = when (design) {
+        "board_c" -> YELLOW
+        "board_f" -> Color.rgb(200, 200, 200)
+        "board_g" -> Color.rgb(70, 70, 70)
+        else -> accentInfo
+    }
+    private fun boardAlarmColor() = when (design) {
+        "board_c", "board_f" -> YELLOW
+        "board_g" -> Color.rgb(18, 40, 90)
+        else -> accentClock
+    }
 
     private fun fitText(tv: TextView, startSp: Float) {
         val avail = tv.width - tv.paddingLeft - tv.paddingRight
@@ -561,7 +571,11 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             includeFontPadding = false
             typeface = bold
             fontFeatureSettings = "tnum"
-            setTextColor(if (c && !land) NAVY else if (c) YELLOW else accentClock)
+            setTextColor(when {
+                land && design != "board_d" -> YELLOW
+                c -> NAVY
+                else -> accentClock
+            })
             setShadowLayer(dp(6f), 0f, 0f, Color.TRANSPARENT)
         }
         if (land) {
@@ -573,6 +587,11 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             boardRoot.addView(boardClock, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ))
+            return
+        }
+
+        if (design == "board_f" || design == "board_g") {
+            buildBoardFG(side, scale)
             return
         }
 
@@ -658,6 +677,182 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         renderBoardRows()
     }
 
+    private fun textV(t: String, sp: Float, col: Int, bold: Boolean = false) = TextView(this).apply {
+        text = t
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, sp)
+        setTextColor(col)
+        if (bold) typeface = Typeface.create("sans-serif", Typeface.BOLD)
+    }
+
+    private fun lpMW() = LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+    )
+
+    /** Табло «Вокзал» (F) и «Посадочный талон» (G). */
+    private fun buildBoardFG(side: Int, scale: Float) {
+        val g = design == "board_g"
+        boardInfo.apply {
+            maxLines = 1
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setTextColor(withAlpha(infoColor(), 0.95f))
+            gravity = Gravity.START
+        }
+        boardAlarm.apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            visibility = View.GONE
+        }
+        val bs = dp(16f).toInt()
+        boardAlarm.addView(boardBell, LinearLayout.LayoutParams(bs, bs).apply { marginEnd = dp(5f).toInt() })
+        boardAlarmText.apply {
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setTextColor(boardAlarmColor())
+        }
+        boardAlarm.addView(boardAlarmText, wrap())
+        boardRows.orientation = LinearLayout.VERTICAL
+        boardFooter.orientation = LinearLayout.VERTICAL
+
+        if (!g) {
+            // --- вокзал: синяя шапка, колонки, строки с жёлтым временем
+            val header = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setBackgroundColor(Color.rgb(0, 60, 150))
+                setPadding(side, dp(12f).toInt(), side, dp(12f).toInt())
+            }
+            header.addView(textV("Vertrek · Отправление", 18f, Color.WHITE, true),
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            boardClock.setTextColor(Color.WHITE)
+            boardClock.setTextSize(TypedValue.COMPLEX_UNIT_SP, 46f * scale)
+            header.addView(boardClock, wrap())
+            boardRoot.addView(header, lpMW())
+            boardInfo.setPadding(side, dp(10f).toInt(), side, 0)
+            boardRoot.addView(boardInfo, lpMW())
+            boardAlarm.setPadding(side, dp(6f).toInt(), side, 0)
+            boardRoot.addView(boardAlarm, wrap().apply { gravity = Gravity.START })
+            val cols = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(side, dp(14f).toInt(), side, dp(6f).toInt())
+            }
+            val gray = Color.rgb(120, 120, 120)
+            cols.addView(textV("Время", 13f, gray), LinearLayout.LayoutParams(dp(108f).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT))
+            cols.addView(textV("Куда", 13f, gray), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            cols.addView(textV("Статус", 13f, gray), wrap())
+            boardRoot.addView(cols, lpMW())
+            boardRoot.addView(boardRows, lpMW())
+            boardFooter.setPadding(side, dp(14f).toInt(), side, dp(10f).toInt())
+            boardRoot.addView(boardFooter, lpMW())
+        } else {
+            // --- посадочный талон: светлая карточка с перфорацией и штрихкодом
+            val r = dp(26f)
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = r
+                    setColor(Color.rgb(245, 240, 228))
+                }
+            }
+            val band = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
+                    setColor(Color.rgb(18, 40, 90))
+                }
+                setPadding(side, dp(16f).toInt(), side, dp(16f).toInt())
+            }
+            val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            left.addView(textV("BOARDING PASS", 18f, Color.WHITE, true))
+            left.addView(textV("Посадочный талон", 12f, Color.rgb(190, 205, 240)))
+            band.addView(left, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            boardClock.setTextColor(YELLOW)
+            boardClock.setTextSize(TypedValue.COMPLEX_UNIT_SP, 44f * scale)
+            band.addView(boardClock, wrap())
+            card.addView(band, lpMW())
+            boardInfo.setPadding(side, dp(12f).toInt(), side, 0)
+            card.addView(boardInfo, lpMW())
+            boardAlarm.setPadding(side, dp(6f).toInt(), side, 0)
+            card.addView(boardAlarm, wrap().apply { gravity = Gravity.START })
+            boardRows.setPadding(side, dp(6f).toInt(), side, 0)
+            card.addView(boardRows, lpMW())
+            card.addView(BarcodeView(this), LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(64f).toInt()
+            ).apply { topMargin = dp(8f).toInt() })
+            boardRoot.addView(card, lpMW())
+            boardFooter.setPadding(dp(4f).toInt(), dp(14f).toInt(), dp(4f).toInt(), 0)
+            boardRoot.addView(boardFooter, lpMW())
+        }
+        boardFooter.addView(blocksBox, lpMW())
+        renderInfoLine()
+        renderAlarm()
+        renderBoardRows()
+    }
+
+    private fun renderRowsFG(items: List<CalendarEvents.Item>) {
+        val g = design == "board_g"
+        val side = dp(20f).toInt()
+        val fmt = SimpleDateFormat(if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a", ru)
+        val now = System.currentTimeMillis()
+        fun sep() = View(this).apply {
+            setBackgroundColor(if (g) Color.rgb(205, 200, 185) else Color.rgb(50, 50, 50))
+        }
+        val sepLp = { LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1f).toInt().coerceAtLeast(1)) }
+        if (!g) boardRows.addView(sep(), sepLp())
+        items.forEach { item ->
+            val e = item.ev
+            val time = if (e.allDay) "ВЕСЬ ДЕНЬ" else fmt.format(Date(e.begin))
+            val status = statusText(item.offset, e)
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            val right = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            if (!g) {
+                row.setPadding(side, dp(12f).toInt(), side, dp(12f).toInt())
+                row.addView(TextView(this).apply {
+                    text = time
+                    typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, if (e.allDay) 14f else 30f)
+                    setTextColor(Color.rgb(255, 214, 0))
+                    minWidth = dp(108f).toInt()
+                })
+                right.addView(textV(e.title, 19f, Color.WHITE, true).apply {
+                    maxLines = 2
+                    ellipsize = TextUtils.TruncateAt.END
+                })
+                right.addView(textV(status, 14f, Color.rgb(150, 170, 200)))
+                row.addView(right, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                val soon = !e.allDay && item.offset == 0 && (e.begin <= now || e.begin - now < 3_600_000L)
+                row.addView(View(this).apply {
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        shape = android.graphics.drawable.GradientDrawable.OVAL
+                        setColor(if (soon) Color.rgb(0, 170, 70) else Color.rgb(70, 70, 70))
+                    }
+                }, LinearLayout.LayoutParams(dp(22f).toInt(), dp(22f).toInt()).apply { marginStart = dp(12f).toInt() })
+            } else {
+                row.setPadding(0, dp(10f).toInt(), 0, dp(10f).toInt())
+                val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                left.addView(textV("ВРЕМЯ", 10f, Color.rgb(120, 120, 120)))
+                left.addView(TextView(this).apply {
+                    text = time
+                    typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, if (e.allDay) 14f else 28f)
+                    setTextColor(Color.rgb(18, 40, 90))
+                })
+                row.addView(left, LinearLayout.LayoutParams(dp(112f).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT))
+                right.addView(textV("РЕЙС", 10f, Color.rgb(120, 120, 120)))
+                right.addView(textV(e.title, 18f, Color.rgb(20, 20, 20), true).apply {
+                    maxLines = 2
+                    ellipsize = TextUtils.TruncateAt.END
+                })
+                right.addView(textV(status, 13f, Color.rgb(190, 60, 40)))
+                row.addView(right, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            }
+            boardRows.addView(row, lpMW())
+            boardRows.addView(sep(), sepLp())
+        }
+    }
+
     private fun updateBoardClock(cal: java.util.Calendar) {
         if (!boardOn || !::boardClock.isInitialized) return
         boardClock.text = ClockFaces.hourText(
@@ -696,7 +891,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         fun note(t: String) = TextView(this).apply {
             text = t
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-            setTextColor(withAlpha(if (c) YELLOW else accentCal, 0.6f))
+            setTextColor(withAlpha(when (design) { "board_c", "board_f" -> YELLOW; "board_g" -> Color.rgb(70, 70, 70); else -> accentCal }, 0.7f))
             setPadding(if (c) side else dp(4f).toInt(), dp(8f).toInt(), side, dp(8f).toInt())
         }
         if (!CalendarEvents.allowed(this)) {
@@ -706,6 +901,10 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         val items = CalendarEvents.upcoming(this, p)
         if (items.isEmpty()) {
             boardRows.addView(note("Событий нет"))
+            return
+        }
+        if (design == "board_f" || design == "board_g") {
+            renderRowsFG(items)
             return
         }
         val fmt = SimpleDateFormat(if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a", ru)
@@ -820,7 +1019,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         alarmBell.color = withAlpha(accentClock, 0.9f)
         alarmRow.visibility = View.VISIBLE
         if (::boardAlarm.isInitialized) {
-            val col = if (design == "board_c") YELLOW else accentClock
+            val col = boardAlarmColor()
             boardAlarmText.text = alarmText.text
             boardAlarmText.setTextColor(withAlpha(col, 0.9f))
             boardBell.color = withAlpha(col, 0.95f)
@@ -1439,5 +1638,32 @@ class BellView(ctx: Context) : View(ctx) {
         canvas.drawPath(path, paint)
         canvas.drawCircle(w * 0.5f, h * 0.11f, h * 0.06f, paint)
         canvas.drawCircle(w * 0.5f, h * 0.87f, h * 0.085f, paint)
+    }
+}
+
+
+/** Перфорация и штрихкод внизу посадочного талона (рисунок зависит от даты). */
+class BarcodeView(ctx: Context) : View(ctx) {
+    private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+
+    override fun onDraw(canvas: android.graphics.Canvas) {
+        val w = width.toFloat()
+        val h = height.toFloat()
+        paint.color = Color.BLACK
+        val r = h * 0.045f
+        var x = r * 2
+        while (x < w - r * 2) {
+            canvas.drawCircle(x, r * 1.5f, r, paint)
+            x += r * 4.2f
+        }
+        val rnd = java.util.Random(java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR).toLong())
+        paint.color = Color.rgb(20, 20, 20)
+        var bx = w * 0.07f
+        val top = h * 0.28f
+        while (bx < w * 0.93f) {
+            val bw = floatArrayOf(2f, 3f, 5f)[rnd.nextInt(3)] * resources.displayMetrics.density * 0.6f
+            canvas.drawRect(bx, top, bx + bw, h * 0.92f, paint)
+            bx += bw + (2 + rnd.nextInt(3)) * resources.displayMetrics.density * 0.6f
+        }
     }
 }

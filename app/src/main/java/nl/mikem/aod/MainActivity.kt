@@ -503,6 +503,8 @@ class MainActivity : AppCompatActivity() {
                 "standard" to "Стандартный",
                 "board_c" to "Табло Schiphol",
                 "board_d" to "Табло: полосы",
+                "board_f" to "Табло: вокзал",
+                "board_g" to "Посадочный талон",
             ),
             p.design
         ) { p.design = it }
