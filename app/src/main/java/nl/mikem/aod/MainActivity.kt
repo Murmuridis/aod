@@ -515,6 +515,9 @@ class MainActivity : AppCompatActivity() {
                 "board_q" to "Вязаный: крестиком",
                 "board_s" to "Вязаный: ярлычки на нитке",
                 "board_t" to "Вязаный: схема вязания",
+                "board_u" to "Линия дня (минимализм)",
+                "board_v" to "Терминал (ретро)",
+                "board_z" to "Бенто",
             ),
             p.design
         ) { p.design = it }
