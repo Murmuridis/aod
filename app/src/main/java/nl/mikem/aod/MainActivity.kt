@@ -512,6 +512,9 @@ class MainActivity : AppCompatActivity() {
                 "board_m" to "Вязаный: шарф",
                 "board_n" to "Вязаный: жаккард",
                 "board_p" to "Вязаный: заплатки",
+                "board_q" to "Вязаный: крестиком",
+                "board_s" to "Вязаный: ярлычки на нитке",
+                "board_t" to "Вязаный: схема вязания",
             ),
             p.design
         ) { p.design = it }

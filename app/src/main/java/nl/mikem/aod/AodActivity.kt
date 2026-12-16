@@ -114,6 +114,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var boardClock: TextView
     private lateinit var boardInfo: TextView
     private lateinit var boardAux: TextView
+    private var glyphClock: GlyphClockView? = null
     private lateinit var boardAlarm: LinearLayout
     private lateinit var boardBell: BellView
     private lateinit var boardAlarmText: TextView
@@ -559,6 +560,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
 
     private fun buildBoard() {
         (blocksBox.parent as? ViewGroup)?.removeView(blocksBox)
+        glyphClock = null
         initBoardViews()
         boardRoot.removeAllViews()
         val c = design == "board_c"
@@ -592,7 +594,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             return
         }
 
-        if (design in listOf("board_i", "board_j", "board_k", "board_l", "board_m", "board_n", "board_p")) {
+        if (design in listOf("board_i", "board_j", "board_k", "board_l", "board_m", "board_n", "board_p", "board_q", "board_s", "board_t")) {
             buildBoardNew(scale)
             return
         }
@@ -884,6 +886,58 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
                 boardRoot.addView(boardAlarm, wrap().apply { gravity = Gravity.START })
                 boardRows.setPadding(0, dp(4f).toInt(), 0, 0)
             }
+            "board_q", "board_t" -> {
+                val own = p.colorIdxFor("clock") >= 0
+                val gc = GlyphClockView(this, if (d == "board_q") 0 else 1,
+                    if (own) accentClock else if (d == "board_q") Color.rgb(210, 70, 70) else Color.rgb(235, 120, 110))
+                glyphClock = gc
+                boardRoot.addView(gc, lpMW().apply { topMargin = dp(4f).toInt() })
+                boardAux.apply {
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                    letterSpacing = 0.1f
+                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    setTextColor(Color.rgb(190, 175, 150))
+                    setPadding(pad + dp(4f).toInt(), dp(10f).toInt(), 0, 0)
+                }
+                boardRoot.addView(boardAux, lpMW())
+                boardInfo.setPadding(pad + dp(4f).toInt(), dp(8f).toInt(), 0, 0)
+                boardRoot.addView(boardInfo, lpMW())
+                boardAlarm.setPadding(pad + dp(4f).toInt(), dp(6f).toInt(), 0, 0)
+                boardRoot.addView(boardAlarm, wrap().apply { gravity = Gravity.START })
+                boardRows.setPadding(0, dp(16f).toInt(), 0, 0)
+            }
+            "board_s" -> {
+                val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                boardClock.apply {
+                    gravity = Gravity.START
+                    setTextColor(accentClock)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 84f * scale)
+                }
+                left.addView(boardClock, lpMW())
+                boardClock.post { fitText(boardClock, 84f * scale) }
+                boardAux.apply {
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                    letterSpacing = 0.1f
+                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    setTextColor(Color.rgb(210, 150, 140))
+                    setPadding(pad, dp(2f).toInt(), 0, 0)
+                }
+                left.addView(boardAux, lpMW())
+                top.addView(left, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                top.addView(YarnBallView(this), LinearLayout.LayoutParams(dp(64f).toInt(), dp(64f).toInt()).apply {
+                    marginStart = dp(8f).toInt()
+                    topMargin = dp(10f).toInt()
+                })
+                boardRoot.addView(top, lpMW())
+                boardInfo.setPadding(pad, dp(10f).toInt(), 0, 0)
+                boardRoot.addView(boardInfo, lpMW())
+                boardAlarm.setPadding(pad, dp(6f).toInt(), 0, 0)
+                boardRoot.addView(boardAlarm, wrap().apply { gravity = Gravity.START })
+                boardRoot.addView(ThreadView(this), LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(18f).toInt()))
+                boardRows.setPadding(0, 0, 0, 0)
+            }
             "board_m", "board_n", "board_p" -> {
                 val cream = Color.rgb(240, 228, 205)
                 val kind = if (d == "board_n") 1 else 0
@@ -1067,6 +1121,70 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
                         ).apply { marginStart = dp(8f).toInt() })
                     }
                     boardRows.addView(row, lpMW().apply { topMargin = dp(10f).toInt() })
+                }
+                "board_q", "board_t" -> {
+                    val own = if (d == "board_q") Color.rgb(210, 70, 70) else Color.rgb(235, 120, 110)
+                    val cream = Color.rgb(240, 228, 205)
+                    val row = LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        setPadding(dp(4f).toInt(), dp(9f).toInt(), 0, dp(9f).toInt())
+                    }
+                    if (d == "board_q") {
+                        row.addView(textV("✕", 16f, own, true).apply { setPadding(0, dp(6f).toInt(), dp(10f).toInt(), 0) })
+                    } else {
+                        val sym = listOf("○", "✕", "▲")[i % 3]
+                        row.addView(TextView(this).apply {
+                            text = sym
+                            gravity = Gravity.CENTER
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+                            setTextColor(own)
+                            background = android.graphics.drawable.GradientDrawable().apply {
+                                setStroke(dp(2f).toInt(), Color.rgb(100, 106, 125))
+                                setColor(Color.TRANSPARENT)
+                            }
+                        }, LinearLayout.LayoutParams(dp(38f).toInt(), dp(38f).toInt()).apply { marginEnd = dp(12f).toInt() })
+                    }
+                    row.addView(TextView(this).apply {
+                        text = time
+                        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (e.allDay) 14f else 24f)
+                        setTextColor(cream)
+                        minWidth = dp(76f).toInt()
+                    })
+                    val right = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                    right.addView(textV(e.title, 20f, accentCal).apply {
+                        maxLines = 2
+                        ellipsize = TextUtils.TruncateAt.END
+                    })
+                    right.addView(textV(status, 13f, Color.rgb(170, 155, 130)))
+                    row.addView(right, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    boardRows.addView(row, lpMW())
+                }
+                "board_s" -> {
+                    val brown = Color.rgb(70, 40, 40)
+                    val tag = LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        background = TagDrawable(resources.displayMetrics.density)
+                        setPadding(dp(60f).toInt(), dp(12f).toInt(), dp(14f).toInt(), dp(12f).toInt())
+                    }
+                    val line1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                    line1.addView(TextView(this).apply {
+                        text = time
+                        typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (e.allDay) 16f else 28f)
+                        setTextColor(brown)
+                    }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    if (status.isNotEmpty() && status != "Сегодня") {
+                        line1.addView(textV(status, 13f, Color.rgb(150, 70, 70), true))
+                    }
+                    tag.addView(line1, lpMW())
+                    tag.addView(textV(e.title, 17f, Color.rgb(70, 50, 50), true).apply {
+                        maxLines = 2
+                        ellipsize = TextUtils.TruncateAt.END
+                    }, lpMW())
+                    boardRows.addView(tag, lpMW().apply { marginStart = dp(4f).toInt(); marginEnd = dp(4f).toInt() })
+                    if (i < items.size - 1) boardRows.addView(ThreadView(this), LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, dp(12f).toInt()))
                 }
                 "board_m", "board_n" -> {
                     val cream = Color.rgb(240, 228, 205)
@@ -1254,8 +1372,11 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         }
         when (design) {
             "board_i" -> boardAux.text = SimpleDateFormat("EEEE · d MMMM", ru).format(cal.time).uppercase(ru)
-            "board_m", "board_n", "board_p" -> boardAux.text =
-                SimpleDateFormat("EEEE · d MMMM", ru).format(cal.time).uppercase(ru)
+            "board_m", "board_n", "board_p", "board_q", "board_t" -> {
+                boardAux.text = SimpleDateFormat("EEEE · d MMMM", ru).format(cal.time).uppercase(ru)
+                glyphClock?.setTime(boardClock.text.toString())
+            }
+            "board_s" -> boardAux.text = SimpleDateFormat("EEEE · d MMMM", ru).format(cal.time).uppercase(ru)
             "board_j" -> boardAux.text = SimpleDateFormat("EEEE, d MMMM", ru).format(cal.time)
                 .replaceFirstChar { it.titlecase(ru) }
         }
@@ -1304,7 +1425,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             boardRows.addView(note("Событий нет"))
             return
         }
-        if (design in listOf("board_i", "board_j", "board_k", "board_l", "board_m", "board_n", "board_p")) {
+        if (design in listOf("board_i", "board_j", "board_k", "board_l", "board_m", "board_n", "board_p", "board_q", "board_s", "board_t")) {
             renderRowsNew(items)
             return
         }
@@ -2223,6 +2344,169 @@ class KnitDrawable(
         canvas.drawBitmap(b, bounds.left.toFloat(), bounds.top.toFloat(), null)
     }
 
+    override fun setAlpha(alpha: Int) {}
+    override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
+    @Suppress("OVERRIDE_DEPRECATION")
+    override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+}
+
+
+private val GLYPHS = mapOf(
+    '0' to arrayOf("01110", "10001", "10011", "10101", "11001", "10001", "01110"),
+    '1' to arrayOf("00100", "01100", "00100", "00100", "00100", "00100", "01110"),
+    '2' to arrayOf("01110", "10001", "00001", "00010", "00100", "01000", "11111"),
+    '3' to arrayOf("11110", "00001", "00001", "01110", "00001", "00001", "11110"),
+    '4' to arrayOf("00010", "00110", "01010", "10010", "11111", "00010", "00010"),
+    '5' to arrayOf("11111", "10000", "11110", "00001", "00001", "10001", "01110"),
+    '6' to arrayOf("00110", "01000", "10000", "11110", "10001", "10001", "01110"),
+    '7' to arrayOf("11111", "00001", "00010", "00100", "01000", "01000", "01000"),
+    '8' to arrayOf("01110", "10001", "10001", "01110", "10001", "10001", "01110"),
+    '9' to arrayOf("01110", "10001", "10001", "01111", "00001", "00010", "01100"),
+    ':' to arrayOf("0", "0", "1", "0", "1", "0", "0"),
+    ' ' to arrayOf("0", "0", "0", "0", "0", "0", "0"),
+)
+
+/** Часы крестиком (mode 0) или клетками схемы вязания (mode 1). */
+class GlyphClockView(ctx: Context, private val mode: Int, private val color: Int) : View(ctx) {
+    private var time = ""
+    private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val cols = 31
+    private val rows = 15
+
+    fun setTime(t: String) {
+        if (t != time) { time = t; invalidate() }
+    }
+
+    override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+        val w = MeasureSpec.getSize(widthSpec)
+        setMeasuredDimension(w, (w / cols.toFloat() * rows).toInt())
+    }
+
+    override fun onDraw(c: android.graphics.Canvas) {
+        val d = resources.displayMetrics.density
+        val cell = width / cols.toFloat()
+        val r = 6f * d
+        paint.style = android.graphics.Paint.Style.FILL
+        paint.color = if (mode == 0) Color.rgb(34, 30, 26) else Color.rgb(20, 22, 28)
+        c.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), r, r, paint)
+        paint.style = android.graphics.Paint.Style.STROKE
+        paint.strokeWidth = 1f
+        paint.color = if (mode == 0) Color.rgb(46, 42, 36) else Color.rgb(60, 64, 76)
+        val step = if (mode == 0) cell / 2 else cell
+        var x = 0f
+        while (x <= width) { c.drawLine(x, 0f, x, height.toFloat(), paint); x += step }
+        var y = 0f
+        while (y <= height) { c.drawLine(0f, y, width.toFloat(), y, paint); y += step }
+
+        fun cross(cx: Float, cy: Float, col: Int, thick: Float) {
+            val m = cell * 0.18f
+            paint.color = col
+            paint.strokeWidth = thick
+            paint.strokeCap = android.graphics.Paint.Cap.ROUND
+            c.drawLine(cx + m, cy + m, cx + cell - m, cy + cell - m, paint)
+            c.drawLine(cx + cell - m, cy + m, cx + m, cy + cell - m, paint)
+        }
+        if (mode == 0) {
+            for (i in 1 until cols - 1) {
+                cross(i * cell, 1 * cell, Color.rgb(120, 160, 120), 1.3f * d)
+                cross(i * cell, (rows - 2) * cell, Color.rgb(120, 160, 120), 1.3f * d)
+            }
+        }
+        val text = time.ifEmpty { "00:00" }
+        var total = 0
+        text.forEach { total += (GLYPHS[it] ?: GLYPHS[' ']!!)[0].length }
+        total += text.length - 1
+        var col = (cols - total) / 2
+        val row0 = (rows - 7) / 2
+        for (ch in text) {
+            val g = GLYPHS[ch] ?: GLYPHS[' ']!!
+            val gcol = if (ch == ':' && mode == 0) Color.rgb(240, 228, 205) else color
+            for (rr in 0 until 7) for (cc in g[rr].indices) {
+                if (g[rr][cc] != '1') continue
+                val px = (col + cc) * cell
+                val py = (row0 + rr) * cell
+                if (mode == 0) {
+                    cross(px, py, gcol, 2.2f * d)
+                } else {
+                    paint.style = android.graphics.Paint.Style.FILL
+                    paint.color = gcol
+                    c.drawRoundRect(px + 1.5f * d, py + 1.5f * d, px + cell - 1.5f * d, py + cell - 1.5f * d, 2f * d, 2f * d, paint)
+                    paint.style = android.graphics.Paint.Style.STROKE
+                }
+            }
+            col += g[0].length + 1
+        }
+    }
+}
+
+/** Клубок красных ниток. */
+class YarnBallView(ctx: Context) : View(ctx) {
+    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    override fun onDraw(c: android.graphics.Canvas) {
+        val d = resources.displayMetrics.density
+        val cx = width / 2f
+        val cy = height / 2f
+        val r = minOf(width, height) / 2f - 2f * d
+        p.style = android.graphics.Paint.Style.FILL
+        p.color = Color.rgb(150, 55, 60)
+        c.drawCircle(cx, cy, r, p)
+        val path = android.graphics.Path().apply { addCircle(cx, cy, r, android.graphics.Path.Direction.CW) }
+        c.save()
+        c.clipPath(path)
+        p.style = android.graphics.Paint.Style.STROKE
+        p.strokeWidth = 1.8f * d
+        p.color = Color.rgb(215, 90, 90)
+        for (k in -3..3) {
+            val oy = cy + k * r * 0.3f
+            c.drawArc(cx - r * 1.3f, oy - r * 0.55f, cx + r * 1.3f, oy + r * 0.55f, 200f, 140f, false, p)
+        }
+        p.color = Color.rgb(235, 125, 115)
+        for (a in 0 until 180 step 30) {
+            c.drawArc(cx - r, cy - r, cx + r, cy + r, a.toFloat(), 50f, false, p)
+        }
+        c.restore()
+    }
+}
+
+/** Волнистая красная нитка по вертикали (левый край под отверстием ярлычка). */
+class ThreadView(ctx: Context) : View(ctx) {
+    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    override fun onDraw(c: android.graphics.Canvas) {
+        val d = resources.displayMetrics.density
+        p.style = android.graphics.Paint.Style.STROKE
+        p.strokeWidth = 2.2f * d
+        p.color = Color.rgb(215, 90, 90)
+        val x0 = 34f * d
+        val path = android.graphics.Path().apply {
+            moveTo(x0, 0f)
+            val h = height.toFloat()
+            cubicTo(x0 + 7f * d, h * 0.3f, x0 - 7f * d, h * 0.7f, x0, h)
+        }
+        c.drawPath(path, p)
+    }
+}
+
+/** Бежевый ярлычок с отверстием и ниткой. */
+class TagDrawable(private val d: Float) : android.graphics.drawable.Drawable() {
+    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    override fun draw(c: android.graphics.Canvas) {
+        val b = bounds
+        p.style = android.graphics.Paint.Style.FILL
+        p.color = Color.rgb(235, 222, 196)
+        c.drawRoundRect(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat(), 16f * d, 16f * d, p)
+        val hx = b.left + 30f * d
+        val hy = b.top + 26f * d
+        p.style = android.graphics.Paint.Style.STROKE
+        p.strokeWidth = 2.2f * d
+        p.color = Color.rgb(215, 90, 90)
+        c.drawLine(hx, b.top.toFloat(), hx, hy, p)
+        p.style = android.graphics.Paint.Style.FILL
+        p.color = Color.BLACK
+        c.drawCircle(hx, hy, 8f * d, p)
+        p.style = android.graphics.Paint.Style.STROKE
+        p.color = Color.rgb(215, 90, 90)
+        c.drawCircle(hx, hy, 8f * d, p)
+    }
     override fun setAlpha(alpha: Int) {}
     override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
     @Suppress("OVERRIDE_DEPRECATION")
