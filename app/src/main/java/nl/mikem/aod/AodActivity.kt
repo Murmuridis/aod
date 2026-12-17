@@ -499,10 +499,20 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
 
     private val NEW_BOARDS = setOf(
         "board_i", "board_j", "board_k", "board_l", "board_m", "board_n", "board_p",
-        "board_q", "board_s", "board_t", "board_u", "board_v", "board_z",
+        "board_q", "board_s", "board_t", "board_u", "board_v", "board_z", "board_sq", "board_orb",
     )
     private var dayLine: DayLineView? = null
     private var bentoTemp: TextView? = null
+    private var sqTemp: TextView? = null
+    private var sqWx: TextView? = null
+    private var sqCount: TextView? = null
+    private var sqTitle: TextView? = null
+    private var sqDow: TextView? = null
+    private var sqDay: TextView? = null
+    private var sqMon: TextView? = null
+    private var sqRing: BatteryRingView? = null
+    private var orbitView: OrbitView? = null
+    private var nextEv: CalendarEvents.Ev? = null
     private var bentoWx: TextView? = null
     private var bentoBat: TextView? = null
     private var bentoDow: TextView? = null
@@ -577,6 +587,8 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         glyphClock = null
         dayLine = null
         bentoTemp = null
+        sqTemp = null
+        orbitView = null
         initBoardViews()
         boardRoot.removeAllViews()
         val c = design == "board_c"
@@ -589,7 +601,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
 
         boardClock.apply {
             includeFontPadding = false
-            typeface = if (design == "board_i" || design == "board_u") Typeface.create("sans-serif-thin", Typeface.NORMAL) else bold
+            typeface = if (design == "board_i" || design == "board_u" || design == "board_orb") Typeface.create("sans-serif-thin", Typeface.NORMAL) else bold
             fontFeatureSettings = "tnum"
             setTextColor(when {
                 land && design in listOf("board_c", "board_f", "board_g") -> YELLOW
@@ -902,6 +914,89 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
                 boardRoot.addView(boardAlarm, wrap().apply { gravity = Gravity.START })
                 boardRows.setPadding(0, dp(4f).toInt(), 0, 0)
             }
+            "board_orb" -> {
+                val ov = OrbitView(this)
+                orbitView = ov
+                boardRoot.addView(ov, lpMW().apply { topMargin = dp(4f).toInt() })
+                boardClock.apply {
+                    gravity = Gravity.CENTER
+                    setTextColor(accentClock)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 84f * scale)
+                }
+                boardRoot.addView(boardClock, lpMW())
+                boardClock.post { fitText(boardClock, 84f * scale) }
+                boardInfo.apply {
+                    gravity = Gravity.CENTER
+                    setPadding(0, dp(4f).toInt(), 0, 0)
+                }
+                boardRoot.addView(boardInfo, lpMW())
+                boardAlarm.setPadding(0, dp(6f).toInt(), 0, 0)
+                boardRoot.addView(boardAlarm, wrap().apply { gravity = Gravity.CENTER_HORIZONTAL })
+                boardRows.setPadding(pad + dp(18f).toInt(), dp(16f).toInt(), 0, 0)
+            }
+            "board_sq" -> {
+                fun bg(col: Int) = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = dp(28f)
+                    setColor(col)
+                }
+                fun tile(col: Int, content: View) = SquareFrame(this).apply {
+                    background = bg(col)
+                    addView(content, android.widget.FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                }
+                fun col(pad: Int = 16) = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(pad.toFloat()).toInt(), dp(12f).toInt(), dp(10f).toInt(), dp(14f).toInt())
+                }
+                fun spacer() = View(this)
+                val clockTile = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = bg(Color.rgb(30, 34, 46))
+                    setPadding(dp(16f).toInt(), dp(6f).toInt(), dp(16f).toInt(), dp(10f).toInt())
+                }
+                boardClock.apply {
+                    gravity = Gravity.CENTER
+                    setTextColor(accentClock)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 100f * scale)
+                }
+                clockTile.addView(boardClock, lpMW())
+                boardClock.post { fitText(boardClock, 100f * scale) }
+                boardRoot.addView(clockTile, lpMW().apply { topMargin = dp(4f).toInt() })
+                boardAlarm.setPadding(pad + dp(6f).toInt(), dp(6f).toInt(), 0, 0)
+                boardRoot.addView(boardAlarm, wrap().apply { gravity = Gravity.START })
+
+                val ring = BatteryRingView(this)
+                sqRing = ring
+                val wc = col()
+                val dark = Color.rgb(40, 30, 5)
+                sqTemp = textV("—", 44f, dark, true)
+                sqWx = textV("", 13f, Color.rgb(80, 62, 18))
+                wc.addView(sqTemp, wrap()); wc.addView(spacer(), LinearLayout.LayoutParams(1, 0, 1f)); wc.addView(sqWx, wrap())
+                val navy = Color.rgb(10, 30, 60)
+                val cc = col()
+                cc.addView(textV("ДО СОБЫТИЯ", 11f, navy, true), wrap())
+                sqCount = textV("—", 50f, navy, true)
+                cc.addView(sqCount, wrap())
+                cc.addView(spacer(), LinearLayout.LayoutParams(1, 0, 1f))
+                sqTitle = textV("", 14f, navy, true).apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END }
+                cc.addView(sqTitle, lpMW())
+                val brown = Color.rgb(70, 15, 10)
+                val dc = col()
+                sqDow = textV("", 17f, brown, true)
+                sqDay = textV("", 62f, brown, true)
+                sqMon = textV("", 15f, brown, true)
+                dc.addView(sqDow, wrap()); dc.addView(sqDay, wrap()); dc.addView(spacer(), LinearLayout.LayoutParams(1, 0, 1f)); dc.addView(sqMon, wrap())
+                fun trow(a: View, b: View) = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    addView(a, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(4f).toInt() })
+                    addView(b, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(4f).toInt() })
+                }
+                boardRoot.addView(trow(tile(Color.rgb(30, 34, 46), ring), tile(Color.rgb(255, 205, 90), wc)),
+                    lpMW().apply { topMargin = dp(8f).toInt() })
+                boardRoot.addView(trow(tile(Color.rgb(120, 180, 255), cc), tile(Color.rgb(255, 130, 110), dc)),
+                    lpMW().apply { topMargin = dp(8f).toInt() })
+                boardRows.setPadding(pad + dp(6f).toInt(), dp(12f).toInt(), 0, 0)
+            }
             "board_u" -> {
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 val left = LinearLayout(this).apply {
@@ -1184,6 +1279,32 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         bentoMon?.text = SimpleDateFormat("d MMMM", ru).format(now).substringAfter(' ')
     }
 
+    private fun updateSq() {
+        val t = sqTemp ?: return
+        val n = Weather.cached(this)
+        val ok = p.weatherOn && n != null && System.currentTimeMillis() - n.at < 3 * 3600_000L
+        t.text = if (ok) Weather.temp(n!!) else "—"
+        sqWx?.text = if (ok) "${n!!.pressureMm} мм рт. ст." else "нет данных"
+        sqRing?.set(batLevel, batCharging)
+        val now = Date()
+        sqDow?.text = SimpleDateFormat("EEEE", ru).format(now).replaceFirstChar { it.titlecase(ru) }
+        sqDay?.text = SimpleDateFormat("d", ru).format(now)
+        sqMon?.text = SimpleDateFormat("d MMMM", ru).format(now).substringAfter(' ')
+        val ev = nextEv
+        val ms = System.currentTimeMillis()
+        if (ev == null) {
+            sqCount?.text = "—"
+            sqTitle?.text = "событий нет"
+        } else if (ev.begin <= ms) {
+            sqCount?.text = "идёт"
+            sqTitle?.text = ev.title
+        } else {
+            val mins = (ev.begin - ms) / 60_000L
+            sqCount?.text = if (mins >= 1440) "${mins / 1440} дн" else "${mins / 60}:${"%02d".format(mins % 60)}"
+            sqTitle?.text = ev.title
+        }
+    }
+
     private fun bentoRows(items: List<CalendarEvents.Item>) {
         val fmt = SimpleDateFormat(if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a", ru)
         fun bg(col: Int) = android.graphics.drawable.GradientDrawable().apply {
@@ -1237,6 +1358,37 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private fun renderRowsNew(items: List<CalendarEvents.Item>) {
         val d = design
         if (d == "board_z") { bentoRows(items); return }
+        if (d == "board_sq" || d == "board_orb") {
+            val f = SimpleDateFormat(if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a", ru)
+            val ms = System.currentTimeMillis()
+            if (d == "board_sq") {
+                nextEv = items.map { it.ev }.firstOrNull { !it.allDay && it.end > ms }
+                updateSq()
+            }
+            items.forEach { item ->
+                val e = item.ev
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    setPadding(0, dp(7f).toInt(), 0, dp(7f).toInt())
+                }
+                row.addView(TextView(this).apply {
+                    text = if (e.allDay) "день" else f.format(Date(e.begin))
+                    typeface = Typeface.create(if (d == "board_orb") "sans-serif-light" else "sans-serif-medium", Typeface.NORMAL)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, if (e.allDay) 14f else 24f)
+                    setTextColor(if (d == "board_orb") accentCal else Color.rgb(255, 205, 90))
+                    minWidth = dp(84f).toInt()
+                })
+                val right = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                right.addView(textV(e.title, 20f, accentCal).apply {
+                    maxLines = 2
+                    ellipsize = TextUtils.TruncateAt.END
+                })
+                right.addView(textV(statusText(item.offset, e), 12f, Color.rgb(130, 134, 150)))
+                row.addView(right, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                boardRows.addView(row, lpMW())
+            }
+            return
+        }
         if (d == "board_u") {
             val f = SimpleDateFormat(if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a", ru)
             val cal0 = java.util.Calendar.getInstance()
@@ -1625,6 +1777,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         val hh = ClockFaces.hourText(cal.get(java.util.Calendar.HOUR_OF_DAY), is24, pad = split)
         val mm = "%02d".format(cal.get(java.util.Calendar.MINUTE))
         dayLine?.setNow(cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE))
+        orbitView?.setTime(cal.get(java.util.Calendar.HOUR_OF_DAY), cal.get(java.util.Calendar.MINUTE))
         if (split && !landscape) {
             boardClock.text = hh
             boardAux.text = mm
@@ -1640,6 +1793,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             "board_s" -> boardAux.text = SimpleDateFormat("EEEE · d MMMM", ru).format(cal.time).uppercase(ru)
             "board_v" -> boardAux.text = SimpleDateFormat("EE dd.MM.yyyy", ru).format(cal.time).uppercase(ru)
             "board_z" -> updateBento()
+            "board_sq" -> updateSq()
             "board_j" -> boardAux.text = SimpleDateFormat("EEEE, d MMMM", ru).format(cal.time)
                 .replaceFirstChar { it.titlecase(ru) }
         }
@@ -1671,6 +1825,8 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         if (!boardOn || !::boardRows.isInitialized) return
         boardRows.removeAllViews()
         dayLine?.setEvents(emptyList())
+        nextEv = null
+        if (design == "board_sq") updateSq()
         if (landscape) return
         val c = design == "board_c"
         val side = dp(20f).toInt()
@@ -1876,6 +2032,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             boardInfo.setTextColor(withAlpha(infoColor(), 0.9f))
             boardInfo.post { fitText(boardInfo, 16f) }
             if (design == "board_z") updateBento()
+            if (design == "board_sq") updateSq()
         }
     }
 
@@ -2832,5 +2989,89 @@ class DayLineView(ctx: Context, private val evColor: Int, private val textColor:
             val txt = android.text.TextUtils.ellipsize(label, android.text.TextPaint(p), x - 18f * d, android.text.TextUtils.TruncateAt.END).toString()
             c.drawText(txt, x - 14f * d, ty + 5f * d, p)
         }
+    }
+}
+
+
+/** Квадрат: высота равна ширине. */
+class SquareFrame(ctx: Context) : android.widget.FrameLayout(ctx) {
+    override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+        val w = MeasureSpec.getSize(widthSpec)
+        super.onMeasure(
+            MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY),
+        )
+    }
+}
+
+/** Кольцо заряда батареи с процентом внутри. */
+class BatteryRingView(ctx: Context) : View(ctx) {
+    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private var level = -1
+    private var charging = false
+
+    fun set(l: Int, ch: Boolean) {
+        if (l != level || ch != charging) { level = l; charging = ch; invalidate() }
+    }
+
+    override fun onDraw(c: android.graphics.Canvas) {
+        val d = resources.displayMetrics.density
+        val cx = width / 2f
+        val cy = height / 2f
+        val r = minOf(width, height) * 0.33f
+        val sw = minOf(width, height) * 0.10f
+        p.style = android.graphics.Paint.Style.STROKE
+        p.strokeWidth = sw
+        p.strokeCap = android.graphics.Paint.Cap.ROUND
+        p.color = Color.rgb(50, 56, 72)
+        c.drawCircle(cx, cy, r, p)
+        val frac = if (level < 0) 0f else level / 100f
+        p.color = if (level in 0..19) Color.rgb(255, 120, 100) else Color.rgb(120, 230, 150)
+        c.drawArc(cx - r, cy - r, cx + r, cy + r, -90f, 360f * frac, false, p)
+        p.style = android.graphics.Paint.Style.FILL
+        p.color = Color.WHITE
+        p.textAlign = android.graphics.Paint.Align.CENTER
+        p.typeface = Typeface.create("sans-serif", Typeface.BOLD)
+        p.textSize = minOf(width, height) * 0.19f
+        c.drawText(if (level < 0) "—" else (if (charging) "⚡" else "") + level + "%", cx, cy + p.textSize * 0.35f, p)
+    }
+}
+
+/** Три орбиты: минуты, часы (12 ч), сутки (24 ч). */
+class OrbitView(ctx: Context) : View(ctx) {
+    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private var h = 0
+    private var m = 0
+
+    fun setTime(hour: Int, minute: Int) {
+        if (hour != h || minute != m) { h = hour; m = minute; invalidate() }
+    }
+
+    override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+        val w = MeasureSpec.getSize(widthSpec)
+        setMeasuredDimension(w, (w * 0.86f).toInt())
+    }
+
+    override fun onDraw(c: android.graphics.Canvas) {
+        val d = resources.displayMetrics.density
+        val w = width.toFloat()
+        val cx = w / 2f
+        val cy = height / 2f
+        val radii = floatArrayOf(w * 0.20f, w * 0.31f, w * 0.42f)
+        p.style = android.graphics.Paint.Style.STROKE
+        p.strokeWidth = 1.5f * d
+        p.color = Color.rgb(60, 60, 72)
+        radii.forEach { c.drawCircle(cx, cy, it, p) }
+        p.style = android.graphics.Paint.Style.FILL
+        p.color = Color.rgb(255, 200, 90)
+        c.drawCircle(cx, cy, w * 0.045f, p)
+        fun planet(r: Float, frac: Float, col: Int, rad: Float) {
+            val a = -Math.PI / 2 + 2 * Math.PI * frac
+            p.color = col
+            c.drawCircle(cx + (r * Math.cos(a)).toFloat(), cy + (r * Math.sin(a)).toFloat(), rad, p)
+        }
+        planet(radii[0], m / 60f, Color.rgb(240, 120, 120), w * 0.026f)
+        planet(radii[1], ((h % 12) * 60 + m) / 720f, Color.rgb(120, 190, 255), w * 0.034f)
+        planet(radii[2], (h * 60 + m) / 1440f, Color.rgb(150, 230, 160), w * 0.028f)
     }
 }

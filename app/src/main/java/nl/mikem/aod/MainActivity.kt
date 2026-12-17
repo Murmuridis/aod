@@ -518,6 +518,8 @@ class MainActivity : AppCompatActivity() {
                 "board_u" to "Линия дня (минимализм)",
                 "board_v" to "Терминал (ретро)",
                 "board_z" to "Бенто",
+                "board_sq" to "Квадраты",
+                "board_orb" to "Орбиты",
             ),
             p.design
         ) { p.design = it }
