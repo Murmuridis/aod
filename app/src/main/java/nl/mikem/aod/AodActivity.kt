@@ -567,6 +567,10 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     /** Переключает стандартный экран и табло; при смене дизайна или ориентации пересобирает табло. */
     private fun applyDesign() {
         if (!::std.isInitialized) return
+        (content.layoutParams as? FrameLayout.LayoutParams)?.let {
+            val top = (resources.displayMetrics.heightPixels * (if (boardOn) 0.04f else 0.16f)).toInt()
+            if (it.topMargin != top) { it.topMargin = top; content.requestLayout() }
+        }
         if (!boardOn) {
             boardRoot.visibility = View.GONE
             std.visibility = View.VISIBLE
