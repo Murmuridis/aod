@@ -500,10 +500,17 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private val NEW_BOARDS = setOf(
         "board_i", "board_j", "board_k", "board_l", "board_m", "board_n", "board_p",
         "board_q", "board_s", "board_t", "board_u", "board_v", "board_z", "board_sq", "board_orb",
+        "board_b1", "board_b3", "board_b4",
     )
+    private val SQ_BOARDS = setOf("board_sq", "board_b1", "board_b3", "board_b4")
     private var dayLine: DayLineView? = null
     private var bentoTemp: TextView? = null
     private var sqTemp: TextView? = null
+    private var sqLabel: TextView? = null
+    private var sqBar: BarView? = null
+    private var sqBarLbl: TextView? = null
+    private var sqNextBar: BarView? = null
+    private var weekView: WeekStripView? = null
     private var sqWx: TextView? = null
     private var sqCount: TextView? = null
     private var sqTitle: TextView? = null
@@ -588,6 +595,11 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         dayLine = null
         bentoTemp = null
         sqTemp = null
+        sqLabel = null
+        sqBar = null
+        sqBarLbl = null
+        sqNextBar = null
+        weekView = null
         orbitView = null
         initBoardViews()
         boardRoot.removeAllViews()
@@ -933,6 +945,140 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
                 boardAlarm.setPadding(0, dp(6f).toInt(), 0, 0)
                 boardRoot.addView(boardAlarm, wrap().apply { gravity = Gravity.CENTER_HORIZONTAL })
                 boardRows.setPadding(pad + dp(18f).toInt(), dp(16f).toInt(), 0, 0)
+            }
+            "board_b1", "board_b3", "board_b4" -> {
+                fun bg(col: Int) = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = dp(28f)
+                    setColor(col)
+                }
+                fun tileCol(col: Int, pad: Int = 18) = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = bg(col)
+                    setPadding(dp(pad.toFloat()).toInt(), dp(12f).toInt(), dp(12f).toInt(), dp(14f).toInt())
+                }
+                fun sqTile(col: Int, content: View) = SquareFrame(this).apply {
+                    background = bg(col)
+                    addView(content, android.widget.FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                }
+                fun spacer() = View(this)
+                fun two(a: View, b: View) = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    addView(a, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(4f).toInt() })
+                    addView(b, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT.let { ViewGroup.LayoutParams.WRAP_CONTENT }, 1f).apply { marginStart = dp(4f).toInt() })
+                }
+                val gray = Color.rgb(150, 154, 170)
+                val tileBg = when (d) { "board_b1" -> Color.rgb(24, 26, 32); "board_b3" -> Color.rgb(34, 36, 48); else -> Color.rgb(26, 28, 38) }
+                val clockTile = LinearLayout(this).apply {
+                    orientation = if (d == "board_b4") LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+                    gravity = if (d == "board_b4") Gravity.BOTTOM else Gravity.NO_GRAVITY
+                    background = bg(tileBg)
+                    setPadding(dp(18f).toInt(), dp(4f).toInt(), dp(18f).toInt(), dp(10f).toInt())
+                }
+                boardClock.apply {
+                    gravity = if (d == "board_b3") Gravity.CENTER else Gravity.START
+                    setTextColor(accentClock)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, (if (d == "board_b4") 80f else 96f) * scale)
+                }
+                if (d == "board_b4") {
+                    clockTile.addView(boardClock, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    boardAux.apply {
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                        setTextColor(gray)
+                        setPadding(0, 0, 0, dp(14f).toInt())
+                    }
+                    clockTile.addView(boardAux, wrap())
+                } else {
+                    clockTile.addView(boardClock, lpMW())
+                }
+                boardClock.post { fitText(boardClock, (if (d == "board_b4") 80f else 96f) * scale) }
+                boardRoot.addView(clockTile, lpMW().apply { topMargin = dp(4f).toInt() })
+                boardAlarm.setPadding(pad + dp(6f).toInt(), dp(6f).toInt(), 0, 0)
+                boardRoot.addView(boardAlarm, wrap().apply { gravity = Gravity.START })
+                val top8 = lpMW().apply { topMargin = dp(8f).toInt() }
+                when (d) {
+                    "board_b1" -> {
+                        val amber = Color.rgb(255, 170, 60)
+                        val wc = tileCol(tileBg)
+                        sqTemp = textV("—", 52f, amber, true)
+                        sqWx = textV("", 13f, gray)
+                        wc.addView(sqTemp, wrap()); wc.addView(sqWx, wrap().apply { topMargin = dp(10f).toInt() })
+                        val dc = tileCol(tileBg)
+                        sqDay = textV("", 52f, Color.WHITE, true)
+                        sqMon = textV("", 16f, gray)
+                        dc.addView(sqDay, wrap()); dc.addView(sqMon, wrap().apply { topMargin = dp(10f).toInt() })
+                        boardRoot.addView(two(wc, dc), top8)
+                        val nc = tileCol(amber, 20)
+                        val brown = Color.rgb(60, 35, 0)
+                        sqLabel = textV("СЛЕДУЮЩЕЕ", 12f, brown, true)
+                        sqCount = textV("—", 54f, Color.rgb(30, 16, 0), true)
+                        sqTitle = textV("", 20f, Color.rgb(30, 16, 0), true).apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END }
+                        nc.addView(sqLabel, lpMW())
+                        val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+                        line.addView(sqCount, wrap())
+                        line.addView(sqTitle, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(14f).toInt() })
+                        nc.addView(line, lpMW())
+                        boardRoot.addView(nc, top8)
+                    }
+                    "board_b3" -> {
+                        val wk = WeekStripView(this)
+                        weekView = wk
+                        boardRoot.addView(wk, top8)
+                        val wc = tileCol(Color.rgb(230, 190, 85))
+                        val dark = Color.rgb(40, 30, 5)
+                        sqTemp = textV("—", 52f, dark, true)
+                        sqWx = textV("", 13f, Color.rgb(80, 62, 18))
+                        wc.addView(sqTemp, wrap()); wc.addView(sqWx, wrap().apply { topMargin = dp(14f).toInt() })
+                        wc.minimumHeight = dp(140f).toInt()
+                        val navy = Color.rgb(10, 30, 60)
+                        val cc = tileCol(Color.rgb(125, 180, 235))
+                        cc.addView(textV("до события", 14f, navy, true), wrap())
+                        sqCount = textV("—", 58f, navy, true)
+                        cc.addView(sqCount, wrap())
+                        cc.minimumHeight = dp(140f).toInt()
+                        val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                        r.addView(wc, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(4f).toInt() })
+                        r.addView(cc, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(4f).toInt() })
+                        boardRoot.addView(r, top8)
+                    }
+                    else -> { // board_b4
+                        val ring = BatteryRingView(this)
+                        sqRing = ring
+                        val tc = LinearLayout(this).apply {
+                            orientation = LinearLayout.VERTICAL
+                            setPadding(dp(16f).toInt(), dp(12f).toInt(), dp(14f).toInt(), dp(14f).toInt())
+                        }
+                        sqTemp = textV("—", 46f, Color.rgb(255, 205, 90), true)
+                        sqWx = textV("", 13f, gray)
+                        sqBarLbl = textV("", 12f, gray)
+                        val bar = BarView(this, Color.rgb(255, 205, 90))
+                        sqBar = bar
+                        tc.addView(sqTemp, wrap())
+                        tc.addView(spacer(), LinearLayout.LayoutParams(1, 0, 1f))
+                        tc.addView(sqWx, wrap())
+                        tc.addView(sqBarLbl, wrap().apply { topMargin = dp(8f).toInt() })
+                        tc.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6f).toInt()).apply { topMargin = dp(3f).toInt() })
+                        val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                        r.addView(sqTile(tileBg, ring), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(4f).toInt() })
+                        r.addView(sqTile(tileBg, tc), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(4f).toInt() })
+                        boardRoot.addView(r, top8)
+                        val nc = tileCol(tileBg, 20)
+                        sqLabel = textV("СЛЕДУЮЩЕЕ", 12f, gray, true)
+                        sqCount = textV("—", 44f, Color.rgb(120, 200, 255), true)
+                        sqTitle = textV("", 20f, Color.rgb(235, 238, 248), true).apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END }
+                        val nb = BarView(this, Color.rgb(120, 200, 255))
+                        sqNextBar = nb
+                        nc.addView(sqLabel, lpMW())
+                        val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+                        line.addView(sqCount, wrap())
+                        line.addView(sqTitle, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(14f).toInt() })
+                        nc.addView(line, lpMW())
+                        nc.addView(nb, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6f).toInt()).apply { topMargin = dp(8f).toInt() })
+                        boardRoot.addView(nc, top8)
+                    }
+                }
+                boardRows.setPadding(0, dp(8f).toInt(), 0, 0)
             }
             "board_sq" -> {
                 fun bg(col: Int) = android.graphics.drawable.GradientDrawable().apply {
@@ -1288,20 +1434,36 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         sqRing?.set(batLevel, batCharging)
         val now = Date()
         sqDow?.text = SimpleDateFormat("EEEE", ru).format(now).replaceFirstChar { it.titlecase(ru) }
-        sqDay?.text = SimpleDateFormat("d", ru).format(now)
+        sqDay?.text = if (design == "board_b1")
+            SimpleDateFormat("EE d", ru).format(now).replaceFirstChar { it.titlecase(ru) }
+        else SimpleDateFormat("d", ru).format(now)
         sqMon?.text = SimpleDateFormat("d MMMM", ru).format(now).substringAfter(' ')
+        val cal = java.util.Calendar.getInstance()
+        val dayMin = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE)
+        sqBar?.set(dayMin / 1440f)
+        sqBarLbl?.text = "день ${dayMin * 100 / 1440}%"
         val ev = nextEv
         val ms = System.currentTimeMillis()
+        val tf = SimpleDateFormat(if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a", ru)
+        val detail = design == "board_b1" || design == "board_b4"
         if (ev == null) {
             sqCount?.text = "—"
             sqTitle?.text = "событий нет"
+            sqLabel?.text = "СЛЕДУЮЩЕЕ"
+            sqNextBar?.set(0f)
         } else if (ev.begin <= ms) {
-            sqCount?.text = "идёт"
+            sqCount?.text = if (detail) tf.format(Date(ev.begin)) else "идёт"
             sqTitle?.text = ev.title
+            sqLabel?.text = "ИДЁТ СЕЙЧАС"
+            sqNextBar?.set(1f)
         } else {
             val mins = (ev.begin - ms) / 60_000L
-            sqCount?.text = if (mins >= 1440) "${mins / 1440} дн" else "${mins / 60}:${"%02d".format(mins % 60)}"
+            val left = if (mins >= 1440) "${mins / 1440} дн" else "${mins / 60}:${"%02d".format(mins % 60)}"
+            sqCount?.text = if (detail) tf.format(Date(ev.begin)) else left
             sqTitle?.text = ev.title
+            sqLabel?.text = "СЛЕДУЮЩЕЕ · " + untilText(ev.begin - ms)
+            val start = cal.apply { set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0) }.timeInMillis
+            sqNextBar?.set(((ms - start).toFloat() / (ev.begin - start).coerceAtLeast(1L)).coerceIn(0f, 1f))
         }
     }
 
@@ -1358,6 +1520,44 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private fun renderRowsNew(items: List<CalendarEvents.Item>) {
         val d = design
         if (d == "board_z") { bentoRows(items); return }
+        if (d == "board_b1" || d == "board_b3" || d == "board_b4") {
+            val f = SimpleDateFormat(if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a", ru)
+            val ms = System.currentTimeMillis()
+            nextEv = items.map { it.ev }.firstOrNull { !it.allDay && it.end > ms }
+            weekView?.setEvents(items.map { it.offset }.toSet())
+            updateSq()
+            val tileCol = when (d) { "board_b1" -> Color.rgb(24, 26, 32); "board_b3" -> Color.rgb(34, 36, 48); else -> Color.rgb(26, 28, 38) }
+            val first = nextEv
+            items.forEach { item ->
+                val e = item.ev
+                if (d != "board_b3" && e === first) return@forEach
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        cornerRadius = dp(22f)
+                        setColor(tileCol)
+                    }
+                    setPadding(dp(20f).toInt(), dp(12f).toInt(), dp(14f).toInt(), dp(12f).toInt())
+                }
+                row.addView(TextView(this).apply {
+                    text = if (e.allDay) "день" else f.format(Date(e.begin))
+                    typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, if (e.allDay) 16f else 32f)
+                    setTextColor(Color.WHITE)
+                    minWidth = dp(92f).toInt()
+                })
+                val right = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                right.addView(textV(e.title, 20f, accentCal).apply {
+                    maxLines = 2
+                    ellipsize = TextUtils.TruncateAt.END
+                })
+                if (item.offset != 0) right.addView(textV(statusText(item.offset, e), 12f, Color.rgb(150, 154, 170)))
+                row.addView(right, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                boardRows.addView(row, lpMW().apply { topMargin = dp(8f).toInt() })
+            }
+            return
+        }
         if (d == "board_sq" || d == "board_orb") {
             val f = SimpleDateFormat(if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a", ru)
             val ms = System.currentTimeMillis()
@@ -1793,7 +1993,11 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             "board_s" -> boardAux.text = SimpleDateFormat("EEEE · d MMMM", ru).format(cal.time).uppercase(ru)
             "board_v" -> boardAux.text = SimpleDateFormat("EE dd.MM.yyyy", ru).format(cal.time).uppercase(ru)
             "board_z" -> updateBento()
-            "board_sq" -> updateSq()
+            "board_sq", "board_b1", "board_b3" -> updateSq()
+            "board_b4" -> {
+                boardAux.text = SimpleDateFormat("EE dd.MM", ru).format(cal.time)
+                updateSq()
+            }
             "board_j" -> boardAux.text = SimpleDateFormat("EEEE, d MMMM", ru).format(cal.time)
                 .replaceFirstChar { it.titlecase(ru) }
         }
@@ -1826,7 +2030,8 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         boardRows.removeAllViews()
         dayLine?.setEvents(emptyList())
         nextEv = null
-        if (design == "board_sq") updateSq()
+        weekView?.setEvents(emptySet())
+        if (design in SQ_BOARDS) updateSq()
         if (landscape) return
         val c = design == "board_c"
         val side = dp(20f).toInt()
@@ -2032,7 +2237,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             boardInfo.setTextColor(withAlpha(infoColor(), 0.9f))
             boardInfo.post { fitText(boardInfo, 16f) }
             if (design == "board_z") updateBento()
-            if (design == "board_sq") updateSq()
+            if (design in SQ_BOARDS) updateSq()
         }
     }
 
@@ -3073,5 +3278,70 @@ class OrbitView(ctx: Context) : View(ctx) {
         planet(radii[0], m / 60f, Color.rgb(240, 120, 120), w * 0.026f)
         planet(radii[1], ((h % 12) * 60 + m) / 720f, Color.rgb(120, 190, 255), w * 0.034f)
         planet(radii[2], (h * 60 + m) / 1440f, Color.rgb(150, 230, 160), w * 0.028f)
+    }
+}
+
+
+/** Тонкая полоска прогресса. */
+class BarView(ctx: Context, private val color: Int) : View(ctx) {
+    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private var frac = 0f
+
+    fun set(f: Float) { if (f != frac) { frac = f.coerceIn(0f, 1f); invalidate() } }
+
+    override fun onDraw(c: android.graphics.Canvas) {
+        val r = height / 2f
+        p.color = Color.rgb(48, 52, 66)
+        c.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), r, r, p)
+        if (frac > 0f) {
+            p.color = color
+            c.drawRoundRect(0f, 0f, maxOf(width * frac, height.toFloat()), height.toFloat(), r, r, p)
+        }
+    }
+}
+
+/** Лента недели: сегодняшний день в красном кружке, точки у дней с событиями. */
+class WeekStripView(ctx: Context) : View(ctx) {
+    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private var offsets: Set<Int> = emptySet()
+
+    fun setEvents(s: Set<Int>) { offsets = s; invalidate() }
+
+    override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+        val d = resources.displayMetrics.density
+        setMeasuredDimension(MeasureSpec.getSize(widthSpec), (88f * d).toInt())
+    }
+
+    override fun onDraw(c: android.graphics.Canvas) {
+        val d = resources.displayMetrics.density
+        p.style = android.graphics.Paint.Style.FILL
+        p.color = Color.rgb(228, 224, 213)
+        c.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), 26f * d, 26f * d, p)
+        val names = arrayOf("пн", "вт", "ср", "чт", "пт", "сб", "вс")
+        val today = java.util.Calendar.getInstance()
+        val dow = (today.get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7
+        val cw = (width - 20f * d) / 7f
+        p.textAlign = android.graphics.Paint.Align.CENTER
+        for (i in 0..6) {
+            val cx = 10f * d + cw * i + cw / 2
+            val day = (today.clone() as java.util.Calendar).apply { add(java.util.Calendar.DAY_OF_YEAR, i - dow) }
+            val isToday = i == dow
+            if (isToday) {
+                p.color = Color.rgb(230, 60, 50)
+                c.drawCircle(cx, 52f * d, 18f * d, p)
+            }
+            p.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            p.textSize = 12f * d
+            p.color = Color.rgb(120, 115, 105)
+            c.drawText(names[i], cx, 22f * d, p)
+            p.typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            p.textSize = 20f * d
+            p.color = if (isToday) Color.WHITE else Color.rgb(30, 28, 24)
+            c.drawText(day.get(java.util.Calendar.DAY_OF_MONTH).toString(), cx, 59f * d, p)
+            if ((i - dow) in offsets) {
+                p.color = if (isToday) Color.rgb(230, 60, 50) else Color.rgb(230, 60, 50)
+                c.drawCircle(cx, 78f * d, 2.8f * d, p)
+            }
+        }
     }
 }

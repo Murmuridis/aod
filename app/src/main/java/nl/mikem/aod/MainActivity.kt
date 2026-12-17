@@ -520,6 +520,9 @@ class MainActivity : AppCompatActivity() {
                 "board_z" to "Бенто",
                 "board_sq" to "Квадраты",
                 "board_orb" to "Орбиты",
+                "board_b1" to "Бенто: тёмный с акцентом",
+                "board_b3" to "Бенто: неделя",
+                "board_b4" to "Бенто: данные",
             ),
             p.design
         ) { p.design = it }
