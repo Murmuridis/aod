@@ -2036,7 +2036,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         nextEv = null
         weekView?.setEvents(emptySet())
         if (design in SQ_BOARDS) updateSq()
-        if (landscape) return
+        if (landscape || Prefs.CALENDAR !in p.blocks) return
         val c = design == "board_c"
         val side = dp(20f).toInt()
         fun note(t: String) = TextView(this).apply {
