@@ -486,8 +486,7 @@ class MainActivity : AppCompatActivity() {
         renderAlarms()
 
         // --- экран
-        section("Экран")
-        val screen = card()
+        val prevCard = card()
         previewBox = android.widget.FrameLayout(this).apply {
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(android.graphics.Color.BLACK)
@@ -496,7 +495,9 @@ class MainActivity : AppCompatActivity() {
             val pad = dp(16)
             setPadding(pad, dp(22), pad, dp(22))
         }
-        screen.addView(previewBox, lp())
+        prevCard.addView(previewBox, lp())
+        section("Дизайн и часы")
+        var screen = card()
         chips(
             screen, "Дизайн экрана",
             listOf(
@@ -543,6 +544,8 @@ class MainActivity : AppCompatActivity() {
             listOf("center" to "По центру", "top" to "Выше"),
             p.position
         ) { p.position = it }
+        section("Цвета")
+        screen = card()
         chips(
             screen, "Цвет",
             Prefs.COLORS.mapIndexed { i, c -> i.toString() to c.first },
@@ -567,6 +570,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
         updatePreview()
+        section("Яркость и поведение")
+        screen = card()
         slider(screen, "Яркость", 1f, 40f, 1f, p.brightness.toFloat(), { "${it.toInt()}%" }) {
             p.brightness = it.toInt()
         }
@@ -651,14 +656,15 @@ class MainActivity : AppCompatActivity() {
         wcard.addView(hint("Погода — Open-Meteo, обновляется раз в полчаса. Давление — у земли, в мм ртутного столба."))
 
         section("Под часами")
-        val q = card()
+        var q = card()
         multiChips(q, "Что показывать (можно несколько)", Prefs.BLOCKS, p.blocks) {
             p.blocks = it
             if (Prefs.CALENDAR in it && !CalendarEvents.allowed(this)) askCalendar.launch(Manifest.permission.READ_CALENDAR)
             Feeds.refresh(this, p)
         }
         q.addView(hint("«События на день» читает календарь телефона. Чтобы там были события Google Календаря, добавь аккаунт Google в приложении «Календарь» и включи синхронизацию."))
-        q.addView(text("Календарь — тонкая настройка", M.style.TextAppearance_Material3_LabelLarge), lp(top = 12))
+        section("Календарь")
+        q = card()
         slider(q, "Сколько событий показывать", 1f, 6f, 1f, p.calCount.toFloat(), { it.toInt().toString() }) {
             p.calCount = it.toInt()
         }
@@ -671,6 +677,8 @@ class MainActivity : AppCompatActivity() {
         switch(q, "Целодневные события", p.calAllDay) { p.calAllDay = it }
         switch(q, "Скрывать сегодняшние, которые уже закончились", p.calHideEnded) { p.calHideEnded = it }
         q.addView(outlined("Какие календари показывать…") { pickCalendars() }, lp(top = 6))
+        section("Блоки: режим, новости, цитаты")
+        q = card()
         chips(
             q, "Как показывать",
             listOf("all" to "Всё выбранное сразу", "rotate" to "По одному, по очереди"),
@@ -961,11 +969,12 @@ class MainActivity : AppCompatActivity() {
         b.show()
     }
 
+    private var pendingTitle: String? = null
+    private val openSections = HashSet<String>()
+
+    /** Следующая card() станет сворачиваемой секцией с этим заголовком. */
     private fun section(title: String) {
-        list.addView(
-            text(title, M.style.TextAppearance_Material3_TitleMedium),
-            lp(top = 24)
-        )
+        pendingTitle = title
     }
 
     private fun card(): LinearLayout {
@@ -980,8 +989,31 @@ class MainActivity : AppCompatActivity() {
             setPadding(pad, pad, pad, pad)
         }
         c.addView(inner)
+        val title = pendingTitle
+        pendingTitle = null
+        if (title == null) {
+            list.addView(c, lp(top = 10))
+            return inner
+        }
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(6), 0, 0)
+            visibility = if (title in openSections) View.VISIBLE else View.GONE
+        }
+        val head = text("", M.style.TextAppearance_Material3_TitleMedium).apply {
+            setPadding(0, dp(6), 0, dp(6))
+        }
+        fun mark() { head.text = (if (body.visibility == View.VISIBLE) "▾  " else "▸  ") + title }
+        mark()
+        head.setOnClickListener {
+            if (body.visibility == View.VISIBLE) { body.visibility = View.GONE; openSections.remove(title) }
+            else { body.visibility = View.VISIBLE; openSections.add(title) }
+            mark()
+        }
+        inner.addView(head)
+        inner.addView(body)
         list.addView(c, lp(top = 10))
-        return inner
+        return body
     }
 
     private fun permRow(
@@ -1020,6 +1052,7 @@ class MainActivity : AppCompatActivity() {
         }, lp(top = 4))
     }
 
+    /** Выпадающий список: кнопка с текущим значением, по нажатию — выбор из диалога. */
     private fun chips(
         parent: LinearLayout,
         title: String,
@@ -1027,31 +1060,25 @@ class MainActivity : AppCompatActivity() {
         current: String,
         onSelect: (String) -> Unit,
     ) {
-        parent.addView(text(title, M.style.TextAppearance_Material3_LabelLarge), lp(top = 10))
-        val group = ChipGroup(this).apply {
-            isSingleSelection = true
-            isSelectionRequired = true
+        var cur = options.indexOfFirst { it.first == current }.coerceAtLeast(0)
+        val btn = MaterialButton(this, null, M.attr.materialButtonOutlinedStyle)
+        fun label() { btn.text = "$title: ${options[cur].second}  ▾" }
+        label()
+        btn.gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        btn.isAllCaps = false
+        btn.setOnClickListener {
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(title)
+                .setSingleChoiceItems(options.map { it.second }.toTypedArray(), cur) { d, which ->
+                    cur = which
+                    label()
+                    onSelect(options[which].first)
+                    d.dismiss()
+                }
+                .setNegativeButton("Отмена", null)
+                .show()
         }
-        val ids = HashMap<Int, String>()
-        options.forEach { (value, label) ->
-            val chip = Chip(this).apply {
-                setChipDrawable(
-                    ChipDrawable.createFromAttributes(
-                        this@MainActivity, null, 0, M.style.Widget_Material3_Chip_Filter
-                    )
-                )
-                id = View.generateViewId()
-                text = label
-                isCheckable = true
-            }
-            ids[chip.id] = value
-            group.addView(chip)
-            if (value == current) chip.isChecked = true
-        }
-        group.setOnCheckedStateChangeListener { _, checked ->
-            checked.firstOrNull()?.let { id -> ids[id]?.let(onSelect) }
-        }
-        parent.addView(group, lp())
+        parent.addView(btn, lp(top = 8))
     }
 
     private fun multiChips(

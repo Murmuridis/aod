@@ -11,8 +11,8 @@ android {
         applicationId = "nl.mikem.aod"
         minSdk = 26
         targetSdk = 34
-        versionCode = 35
-        versionName = "1.19.2"
+        versionCode = 36
+        versionName = "1.20.0"
     }
 
     // Один и тот же ключ при каждой сборке — новая версия ставится поверх старой,
