@@ -1023,7 +1023,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
                         line.addView(sqCount, wrap())
                         line.addView(sqTitle, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(14f).toInt() })
                         nc.addView(line, lpMW())
-                        boardRoot.addView(nc, top8)
+                        if (p.bentoNext) boardRoot.addView(nc, top8)
                     }
                     "board_b3" -> {
                         val wk = WeekStripView(this)
@@ -1079,7 +1079,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
                         line.addView(sqTitle, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(14f).toInt() })
                         nc.addView(line, lpMW())
                         nc.addView(nb, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6f).toInt()).apply { topMargin = dp(8f).toInt() })
-                        boardRoot.addView(nc, top8)
+                        if (p.bentoNext) boardRoot.addView(nc, top8)
                     }
                 }
                 boardRows.setPadding(0, dp(8f).toInt(), 0, 0)
@@ -1496,8 +1496,8 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             ellipsize = TextUtils.TruncateAt.END
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(14f).toInt() })
         big.addView(line, lpMW().apply { topMargin = dp(4f).toInt() })
-        boardRows.addView(big, lpMW())
-        items.drop(1).chunked(2).forEach { pair ->
+        if (p.bentoNext) boardRows.addView(big, lpMW())
+        items.drop(if (p.bentoNext) 1 else 0).chunked(2).forEach { pair ->
             val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             pair.forEachIndexed { k, it ->
                 val e = it.ev
@@ -1534,7 +1534,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             val first = nextEv
             items.forEach { item ->
                 val e = item.ev
-                if (d != "board_b3" && e === first) return@forEach
+                if (d != "board_b3" && p.bentoNext && e === first) return@forEach
                 val row = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL

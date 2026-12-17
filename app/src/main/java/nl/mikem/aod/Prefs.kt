@@ -170,6 +170,10 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("calAllDay", true)
         set(v) = sp.edit().putBoolean("calAllDay", v).apply()
 
+    var bentoNext: Boolean
+        get() = sp.getBoolean("bentoNext", true)
+        set(v) = sp.edit().putBoolean("bentoNext", v).apply()
+
     var calHideEnded: Boolean
         get() = sp.getBoolean("calHideEnded", true)
         set(v) = sp.edit().putBoolean("calHideEnded", v).apply()

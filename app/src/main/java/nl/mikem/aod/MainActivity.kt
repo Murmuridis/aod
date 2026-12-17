@@ -676,6 +676,7 @@ class MainActivity : AppCompatActivity() {
         }
         switch(q, "Целодневные события", p.calAllDay) { p.calAllDay = it }
         switch(q, "Скрывать сегодняшние, которые уже закончились", p.calHideEnded) { p.calHideEnded = it }
+        switch(q, "Бенто: плитка «Следующее событие»", p.bentoNext) { p.bentoNext = it }
         q.addView(outlined("Какие календари показывать…") { pickCalendars() }, lp(top = 6))
         section("Блоки: режим, новости, цитаты")
         q = card()
