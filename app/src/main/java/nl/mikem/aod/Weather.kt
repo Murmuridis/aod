@@ -30,6 +30,8 @@ object Weather {
 
     data class Now(val temp: Double, val code: Int, val pressureMm: Int, val isDay: Boolean, val at: Long)
     data class Place(val name: String, val lat: Double, val lon: Double)
+    /** Один час прогноза: [time] — начало часа, мс. [prob] — вероятность осадков, %. */
+    data class Hour(val time: Long, val temp: Double, val code: Int, val isDay: Boolean, val prob: Int)
 
     private const val TTL = 30 * 60_000L
 
@@ -48,7 +50,33 @@ object Weather {
 
     fun isStale(ctx: Context, p: Prefs): Boolean {
         val s = sp(ctx)
-        return System.currentTimeMillis() - s.getLong("at", 0L) > TTL || s.getString("key", "") != placeKey(p)
+        return System.currentTimeMillis() - s.getLong("at", 0L) > TTL || s.getString("key", "") != placeKey(p) ||
+            (p.forecastOn && !s.contains("hours"))
+    }
+
+    /** Ближайшие 3 часа прогноза (пусто, если данных нет или они старше 3 часов). */
+    fun forecast(ctx: Context): List<Hour> {
+        val s = sp(ctx)
+        val now = System.currentTimeMillis()
+        if (now - s.getLong("at", 0L) > 3 * 3600_000L) return emptyList()
+        return try {
+            val arr = org.json.JSONArray(s.getString("hours", "[]"))
+            List(arr.length()) { i ->
+                val o = arr.getJSONObject(i)
+                Hour(o.getLong("t"), o.getDouble("v"), o.optInt("c"), o.optInt("d", 1) == 1, o.optInt("p", 0))
+            }.filter { it.time > now }.take(3)
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    fun temp(t: Double): String {
+        val r = t.roundToInt()
+        return when {
+            r > 0 -> "+$r°"
+            r < 0 -> "−${-r}°"
+            else -> "0°"
+        }
     }
 
     /** Загрузить и сохранить. Вызывать не из главного потока. */
@@ -56,8 +84,26 @@ object Weather {
         if (p.placeMode == "auto") updateFromPhone(ctx, p)
         if (!p.hasPlace) throw IllegalStateException("место не задано")
         val url = "https://api.open-meteo.com/v1/forecast?latitude=${fmt(p.lat)}&longitude=${fmt(p.lon)}" +
-            "&current=temperature_2m,weather_code,surface_pressure,is_day&timezone=auto"
-        val cur = JSONObject(get(url)).getJSONObject("current")
+            "&current=temperature_2m,weather_code,surface_pressure,is_day&timezone=auto" +
+            "&hourly=temperature_2m,weather_code,precipitation_probability,is_day&forecast_hours=8&timeformat=unixtime"
+        val root = JSONObject(get(url))
+        val cur = root.getJSONObject("current")
+        val hours = org.json.JSONArray()
+        root.optJSONObject("hourly")?.let { h ->
+            val t = h.getJSONArray("time")
+            val v = h.getJSONArray("temperature_2m")
+            val c = h.optJSONArray("weather_code")
+            val pr = h.optJSONArray("precipitation_probability")
+            val d = h.optJSONArray("is_day")
+            for (i in 0 until t.length()) {
+                hours.put(JSONObject()
+                    .put("t", t.getLong(i) * 1000L)
+                    .put("v", v.optDouble(i, 0.0))
+                    .put("c", c?.optInt(i, 0) ?: 0)
+                    .put("p", pr?.optInt(i, 0) ?: 0)
+                    .put("d", d?.optInt(i, 1) ?: 1))
+            }
+        }
         val hpa = cur.getDouble("surface_pressure")
         sp(ctx).edit()
             .putFloat("temp", cur.getDouble("temperature_2m").toFloat())
@@ -66,6 +112,7 @@ object Weather {
             .putBoolean("day", cur.optInt("is_day", 1) == 1)
             .putLong("at", System.currentTimeMillis())
             .putString("key", placeKey(p))
+            .putString("hours", hours.toString())
             .apply()
     }
 

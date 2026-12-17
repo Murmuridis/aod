@@ -90,6 +90,11 @@ class XmasView(ctx: Context) : View(ctx) {
     private var quote: Quote? = null
     private var quoteDay = -1L
     private var quoteSource = "mysli"
+    private var hours: List<Weather.Hour> = emptyList()
+
+    fun setForecast(h: List<Weather.Hour>) {
+        hours = h; invalidate()
+    }
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -350,9 +355,10 @@ class XmasView(ctx: Context) : View(ctx) {
         txt(c, "С Новым годом!", 195f, 520f, 40f, red, font(context, "lobster.ttf"))
         txtFit(c, sub, 195f, 547f, 15f, gold, oswaldR, 3f, 340f)
 
-        // мысль дня
+        // прогноз и мысль дня
+        if (hours.isNotEmpty()) ForecastDraw.grid(c, hours, 195f, 570f, Color.parseColor("#E8E4DC"), Color.parseColor("#8A8478"), oswaldR)
         drawQuote(c, oswald, Color.parseColor("#C8C2B6"), Color.parseColor("#6F6A5E"), oswaldR,
-            18f, 310f, 175f, anchorBottom = 752f)
+            18f, 310f, if (hours.isEmpty()) 175f else 100f, anchorBottom = 752f)
 
         // гирлянда «огоньки» внизу
         c.save(); c.translate(0f, 784f)
@@ -437,8 +443,9 @@ class XmasView(ctx: Context) : View(ctx) {
         txtFit(c, "Счастливого Рождества", 195f, 482f, 38f, gold, font(context, "marckscript.ttf"), 0f, 350f)
         txtFit(c, "Vrolijk Kerstfeest · Frohe Weihnachten · Joyeux Noël", 195f, 506f, 15f, dim, cormI, 0f, 340f)
 
+        if (hours.isNotEmpty()) ForecastDraw.grid(c, hours, 195f, 522f, cream, dim, cormM)
         drawQuote(c, cormI, Color.parseColor("#CFC4A8"), Color.parseColor("#6E6450"), cormM,
-            18f, 300f, 165f, top = 530f)
+            18f, 300f, if (hours.isEmpty()) 165f else 92f, top = if (hours.isEmpty()) 530f else 604f)
 
         // домики рынка и кирха
         c.save(); c.translate(0f, 704f)
@@ -530,8 +537,9 @@ class XmasView(ctx: Context) : View(ctx) {
             y += 39f
         }
 
+        if (hours.isNotEmpty()) ForecastDraw.grid(c, hours, 195f, 602f, ink, dim, narrow)
         drawQuote(c, font(context, "ptsansnarrow.ttf"), Color.parseColor("#B8B2A4"), Color.parseColor("#6B665C"), narrow,
-            17f, 310f, 190f, anchorBottom = 800f, skew = true)
+            17f, 310f, if (hours.isEmpty()) 190f else 112f, anchorBottom = 800f, skew = true)
     }
 
     // ================================================================ альбомная развёртка (844×390)
@@ -652,6 +660,8 @@ class XmasView(ctx: Context) : View(ctx) {
         txt(c, "С Новым годом!", 422f, 330f, 30f, red, font(context, "lobster.ttf"))
         txtFit(c, countdownToys(LocalDate.now()), 422f, 350f, 13f, gold, oswaldR, 3f, 600f)
 
+        ForecastDraw.grid(c, hours, 764f, 168f, Color.parseColor("#E8E4DC"), Color.parseColor("#8A8478"), oswaldR)
+
         // гирлянда «огоньки» внизу
         c.save(); c.translate(0f, 358f)
         path.reset(); path.moveTo(-10f, 14f)
@@ -761,6 +771,8 @@ class XmasView(ctx: Context) : View(ctx) {
         txtFit(c, "Счастливого Рождества", 190f, 282f, 28f, gold, font(context, "marckscript.ttf"), 0f, 300f)
         txtFit(c, "Vrolijk Kerstfeest · Frohe Weihnachten", 654f, 279f, 14f, dim, cormM, 1f, 300f)
 
+        ForecastDraw.grid(c, hours, 754f, 170f, cream, dim, cormM)
+
         // домики рынка вдоль низа
         val houses = listOf(
             floatArrayOf(0f, 140f, 0f, 96f, 24f, 78f, 48f, 96f, 48f, 140f),
@@ -849,5 +861,6 @@ class XmasView(ctx: Context) : View(ctx) {
             text.typeface = narrow; text.textSize = 17f
             x += text.measureText(t) + if (i < parts.size - 1) text.measureText(sep) else 0f
         }
+        ForecastDraw.row(c, hours, 422f, 370f, ink, dim, narrow, 15f)
     }
 }

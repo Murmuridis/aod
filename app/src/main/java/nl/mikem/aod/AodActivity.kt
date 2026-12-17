@@ -82,6 +82,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var bg: ImageView
     private lateinit var content: LinearLayout
     private lateinit var xmas: XmasView
+    private lateinit var forecastView: ForecastView
     private val xmasOn: Boolean get() = p.design.startsWith("xmas_")
     private lateinit var frame: ImageView
     private lateinit var clockBox: FrameLayout
@@ -448,10 +449,12 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         }
         renderBlocks()
         renderWeather()
+        renderForecast()
         Feeds.refresh(this, p) {
             if (!isDestroyed) {
                 renderBlocks()
                 renderWeather()
+                renderForecast()
             }
         }
         loadPhoto()
@@ -500,6 +503,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         renderAlarm()
         updateBoardClock(cal)
         if (::xmas.isInitialized && xmas.visibility == View.VISIBLE) xmas.tick()
+        if (cal.get(java.util.Calendar.MINUTE) == 0 || cal.get(java.util.Calendar.MINUTE) == 30) renderForecast()
         if (cal.get(java.util.Calendar.MINUTE) % 5 == 0 && !landscape) {
             if (Prefs.CALENDAR in p.blocks) renderCalendar()
             renderBoardRows()
@@ -2341,6 +2345,19 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         }
     }
 
+    /** Прогноз на ближайшие 3 часа — для любого дизайна, если включён в настройках. */
+    private fun renderForecast() {
+        if (!::forecastView.isInitialized) return
+        val hours = if (p.forecastOn) Weather.forecast(this) else emptyList()
+        xmas.setForecast(hours)
+        if (hours.isEmpty() || xmasOn || (landscape && p.landscapeClockOnly)) {
+            forecastView.visibility = View.GONE
+            return
+        }
+        forecastView.set(hours, if (boardOn) infoColor() else accentInfo)
+        forecastView.visibility = View.VISIBLE
+    }
+
     /** Одна строка над часами: значок, температура, давление. */
     private fun renderWeather() {
         if (p.compactTop || landscape) {
@@ -2747,6 +2764,11 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
         initBoardViews()
+
+        forecastView = ForecastView(this).apply { visibility = View.GONE }
+        content.addView(forecastView, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(22f).toInt() })
 
         xmas = XmasView(this).apply { visibility = View.GONE }
         root.addView(xmas, FrameLayout.LayoutParams(

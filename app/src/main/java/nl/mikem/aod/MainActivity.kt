@@ -638,6 +638,10 @@ class MainActivity : AppCompatActivity() {
             p.weatherOn = it
             Feeds.refresh(this, p, force = true)
         }
+        switch(wcard, "Прогноз на ближайшие 3 часа (во всех дизайнах)", p.forecastOn) {
+            p.forecastOn = it
+            Feeds.refresh(this, p, force = true)
+        }
         placeLabel = text("", M.style.TextAppearance_Material3_BodyMedium)
         wcard.addView(placeLabel, lp(top = 8))
         updatePlaceLabel()

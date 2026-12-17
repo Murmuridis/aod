@@ -200,6 +200,11 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("compactTop", true)
         set(v) = sp.edit().putBoolean("compactTop", v).apply()
 
+    /** Прогноз на ближайшие 3 часа — во всех дизайнах. */
+    var forecastOn: Boolean
+        get() = sp.getBoolean("forecastOn", false)
+        set(v) = sp.edit().putBoolean("forecastOn", v).apply()
+
     var weatherOn: Boolean
         get() = sp.getBoolean("weatherOn", true)
         set(v) = sp.edit().putBoolean("weatherOn", v).apply()

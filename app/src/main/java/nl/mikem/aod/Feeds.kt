@@ -102,7 +102,7 @@ object Feeds {
             "news",
             sp(app).getString("news.src", "") == p.newsSource && now - cachedAt(app, "news") < NEWS_TTL
         )
-        val wantWeather = p.weatherOn && (p.hasPlace || p.placeMode == "auto") &&
+        val wantWeather = (p.weatherOn || p.forecastOn) && (p.hasPlace || p.placeMode == "auto") &&
             (force || (Weather.isStale(app, p) && now - triedAt(app, "weather") > 5 * 60_000L))
         if (!wantHolidays && !wantSaints && !wantNews && !wantWeather) {
             if (onDone != null) main.post(onDone)
