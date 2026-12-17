@@ -42,6 +42,10 @@ class XmasView(ctx: Context) : View(ctx) {
             "xmas_toys" to "Новый год: ёлочные игрушки",
             "xmas_market" to "Рождество: рынок и адвент",
             "xmas_two" to "Новый год и Рождество: отсчёт",
+            "xmas_moscow" to "Ночная Москва",
+            "xmas_dvor" to "Новогодний двор",
+            "xmas_amsterdam" to "Каналы Амстердама (NL)",
+            "xmas_molens" to "Мельницы в снегу (NL)",
         )
 
         /** Для «авто»: до 25.12 — рынок, с 26.12 по 2.01 — игрушки, дальше — два праздника. */
@@ -91,6 +95,7 @@ class XmasView(ctx: Context) : View(ctx) {
     private var quoteDay = -1L
     private var quoteSource = "mysli"
     private var hours: List<Weather.Hour> = emptyList()
+    private var weatherNow: Weather.Now? = null
 
     fun setForecast(h: List<Weather.Hour>) {
         hours = h; invalidate()
@@ -128,6 +133,8 @@ class XmasView(ctx: Context) : View(ctx) {
     }
 
     fun tick() {
+        val pw = Prefs(context)
+        weatherNow = Weather.cached(context)?.takeIf { pw.weatherOn && System.currentTimeMillis() - it.at < 3 * 3600_000L }
         val day = LocalDate.now().toEpochDay()
         if (day != quoteDay) {
             quoteDay = day
@@ -155,6 +162,7 @@ class XmasView(ctx: Context) : View(ctx) {
         when (resolve(design)) {
             "xmas_market" -> if (land) drawMarketL(c) else drawMarket(c)
             "xmas_two" -> if (land) drawTwoL(c) else drawTwo(c)
+            "xmas_moscow", "xmas_dvor", "xmas_amsterdam", "xmas_molens" -> drawCity(c, resolve(design), land)
             else -> if (land) drawToysL(c) else drawToys(c)
         }
         c.restore()
@@ -862,5 +870,362 @@ class XmasView(ctx: Context) : View(ctx) {
             x += text.measureText(t) + if (i < parts.size - 1) text.measureText(sep) else 0f
         }
         ForecastDraw.row(c, hours, 422f, 370f, ink, dim, narrow, 15f)
+    }
+
+    // ================================================================ ночные города (крупный текст)
+
+    private class Win(val x: Float, val y: Float, val w: Float, val h: Float, val color: Int)
+
+    private val winCache = HashMap<String, List<Win>>()
+
+    /** Окна домов: неподвижный узор, одинаковый каждый день. */
+    private fun windows(key: String, seed: Long, rects: List<FloatArray>, base: Int, p: Double,
+                        w: Float, h: Float, gx: Float, gy: Float): List<Win> = winCache.getOrPut(key) {
+        val r = java.util.Random(seed)
+        val extra = intArrayOf(Color.parseColor("#C4302B"), Color.parseColor("#7FE0A0"), Color.parseColor("#7FB6C9"))
+        val out = ArrayList<Win>()
+        for (b in rects) {
+            var yy = b[1] + 10f
+            while (yy + h < b[1] + b[3] - 4f) {
+                var xx = b[0] + 6f
+                while (xx + w < b[0] + b[2] - 4f) {
+                    if (r.nextDouble() < p) {
+                        val col = if (r.nextDouble() > 0.12) base else extra[r.nextInt(3)]
+                        out.add(Win(xx, yy, w, h, alpha(col, 0.55f + r.nextFloat() * 0.4f)))
+                    }
+                    xx += gx
+                }
+                yy += gy
+            }
+        }
+        out
+    }
+
+    private fun drawWins(c: Canvas, list: List<Win>) {
+        list.forEach { fill.color = it.color; c.drawRect(it.x, it.y, it.x + it.w, it.y + it.h, fill) }
+    }
+
+    private fun bldg(c: Canvas, pts: FloatArray, body: Int, edge: Int) {
+        val pth = poly(pts)
+        fill.color = body; c.drawPath(pth, fill)
+        stroke.color = edge; stroke.strokeWidth = 1f; c.drawPath(pth, stroke)
+    }
+
+    private fun snowField(c: Canvas, seed: Long, w: Float, h: Float, n: Int, col: Int, skip: RectF?) {
+        val r = java.util.Random(seed)
+        repeat(n) {
+            val x = r.nextFloat() * w
+            val y = r.nextFloat() * h
+            val rad = 0.7f + r.nextFloat() * 1.1f
+            val a = 0.25f + r.nextFloat() * 0.35f
+            if (skip != null && skip.contains(x, y)) return@repeat
+            circle(c, x, y, rad, alpha(col, a))
+        }
+    }
+
+    private fun firework(c: Canvas, cx: Float, cy: Float, rad: Float, col: Int, n: Int) {
+        stroke.color = alpha(col, 0.9f); stroke.strokeWidth = 1.4f
+        for (i in 0 until n) {
+            val a = 2 * Math.PI * i / n
+            val cs = Math.cos(a).toFloat(); val sn = Math.sin(a).toFloat()
+            c.drawLine(cx + cs * rad * 0.35f, cy + sn * rad * 0.35f, cx + cs * rad, cy + sn * rad, stroke)
+            circle(c, cx + cs * rad, cy + sn * rad, 1.6f, col)
+        }
+    }
+
+    // ---- силуэты в координатах макета 390×844, земля на y = 844
+
+    private fun moscowGround(c: Canvas) {
+        val body = Color.parseColor("#0D0C0B"); val edge = Color.parseColor("#2A2621")
+        bldg(c, floatArrayOf(0f, 844f, 0f, 700f, 40f, 700f, 40f, 660f, 70f, 660f, 70f, 700f, 90f, 700f, 90f, 844f), body, edge)
+        bldg(c, floatArrayOf(88f, 844f, 88f, 600f, 98f, 600f, 98f, 560f, 110f, 520f, 122f, 560f, 122f, 600f, 132f, 600f, 132f, 844f), body, edge)
+        bldg(c, floatArrayOf(140f, 844f, 140f, 640f, 154f, 640f, 154f, 600f, 174f, 600f, 174f, 560f, 183f, 510f, 192f, 560f, 192f, 600f, 212f, 600f, 212f, 640f, 226f, 640f, 226f, 844f), body, edge)
+        bldg(c, floatArrayOf(232f, 844f, 232f, 690f, 282f, 690f, 282f, 844f), body, edge)
+        bldg(c, floatArrayOf(282f, 844f, 282f, 620f, 310f, 620f, 310f, 844f), body, edge)
+        bldg(c, floatArrayOf(290f, 620f, 290f, 470f, 296f, 440f, 302f, 470f, 302f, 620f), body, edge)
+        bldg(c, floatArrayOf(318f, 844f, 318f, 670f, 390f, 670f, 390f, 844f), body, edge)
+        val red = Color.parseColor("#C4302B")
+        fill.color = red
+        c.drawPath(star(110f, 505f, 0.41f), fill)
+        c.drawPath(star(183f, 494f, 0.41f), fill)
+        circle(c, 296f, 520f, 2f, red); circle(c, 296f, 580f, 2f, red)
+        drawWins(c, windows("moscow", 91, listOf(
+            floatArrayOf(0f, 700f, 40f, 144f), floatArrayOf(40f, 660f, 30f, 184f), floatArrayOf(88f, 600f, 44f, 244f),
+            floatArrayOf(140f, 640f, 86f, 204f), floatArrayOf(232f, 690f, 50f, 154f), floatArrayOf(318f, 670f, 72f, 174f),
+        ), Color.parseColor("#E6A94A"), 0.45, 5f, 7f, 10f, 13f))
+    }
+
+    private fun dvorGround(c: Canvas) {
+        val blocks = listOf(floatArrayOf(0f, 560f, 120f, 284f), floatArrayOf(140f, 600f, 110f, 244f), floatArrayOf(268f, 540f, 122f, 304f))
+        blocks.forEach {
+            fill.color = Color.parseColor("#0D0D0F"); c.drawRect(it[0], it[1], it[0] + it[2], it[1] + it[3], fill)
+            stroke.color = Color.parseColor("#26262B"); stroke.strokeWidth = 1f; c.drawRect(it[0], it[1], it[0] + it[2], it[1] + it[3], stroke)
+        }
+        drawWins(c, windows("dvor", 101, blocks, Color.parseColor("#FFCF7A"), 0.5, 7f, 8f, 13f, 16f))
+        // ёлка во дворе
+        fill.color = Color.parseColor("#163A20"); c.drawPath(poly(floatArrayOf(150f, 780f, 194f, 670f, 238f, 780f)), fill)
+        fill.color = Color.parseColor("#C4302B"); c.drawPath(star(194f, 654f, 0.41f), fill)
+        val balls = listOf(184f to 700f, 204f to 712f, 176f to 730f, 214f to 744f, 190f to 756f, 168f to 766f, 222f to 770f)
+        val bc = intArrayOf(Color.parseColor("#E0B04A"), Color.parseColor("#C4302B"), Color.parseColor("#7FB6C9"), Color.parseColor("#7FE0A0"))
+        balls.forEachIndexed { i, (x, y) -> circle(c, x, y, 2.6f, bc[i % 4]) }
+        rect(c, 0f, 790f, 390f, 54f, Color.parseColor("#121214"))
+        line(c, 0f, 790f, 390f, 789f, Color.parseColor("#3A3A42"), 1f)
+        line(c, 330f, 790f, 330f, 700f, Color.parseColor("#3A3A42"), 2f)
+        circle(c, 330f, 698f, 6f, alpha(Color.parseColor("#FFCF7A"), 0.85f))
+    }
+
+    private var amsHouses: List<Pair<Path, FloatArray>>? = null
+
+    private fun amsterdamGround(c: Canvas) {
+        val houses = amsHouses ?: run {
+            val r = java.util.Random(11)
+            val list = ArrayList<Pair<Path, FloatArray>>()
+            var x = 0f
+            while (x < 390f) {
+                val w = floatArrayOf(44f, 50f, 56f)[r.nextInt(3)]
+                val h = 150f + r.nextInt(61)
+                val y = 760f - h
+                val pth = Path()
+                pth.moveTo(x, 760f); pth.lineTo(x, y)
+                when (r.nextInt(3)) {
+                    0 -> { // трапы
+                        pth.rLineTo(6f, 0f); pth.rLineTo(0f, -10f); pth.rLineTo(8f, 0f); pth.rLineTo(0f, -10f)
+                        pth.rLineTo(w - 28f, 0f); pth.rLineTo(0f, 10f); pth.rLineTo(8f, 0f); pth.rLineTo(0f, 10f); pth.rLineTo(6f, 0f)
+                    }
+                    1 -> { // колокол
+                        pth.quadTo(x + 4f, y - 26f, x + w / 2f, y - 34f); pth.quadTo(x + w - 4f, y - 26f, x + w, y)
+                    }
+                    else -> { // шейка
+                        pth.rLineTo(10f, 0f); pth.rLineTo(6f, -12f); pth.rLineTo(0f, -14f); pth.rLineTo(w - 32f, 0f)
+                        pth.rLineTo(0f, 14f); pth.rLineTo(6f, 12f); pth.rLineTo(10f, 0f)
+                    }
+                }
+                pth.lineTo(x + w, 760f); pth.close()
+                list.add(pth to floatArrayOf(x, y, w, h))
+                x += w
+            }
+            amsHouses = list
+            list
+        }
+        houses.forEach { (pth, _) ->
+            fill.color = Color.parseColor("#0E0D0C"); c.drawPath(pth, fill)
+            stroke.color = Color.parseColor("#2C2822"); stroke.strokeWidth = 1f; c.drawPath(pth, stroke)
+        }
+        drawWins(c, windows("ams", 111, houses.map { it.second }, Color.parseColor("#F0B95A"), 0.55, 8f, 11f, 14f, 22f))
+        // гирлянда вдоль набережной
+        for (i in 0..16) circle(c, i * 24f + 8f, 751f + if (i % 2 == 1) 3f else 0f, 1.8f, Color.parseColor("#FFD27A"))
+        // канал и отражения
+        rect(c, 0f, 760f, 390f, 84f, Color.parseColor("#05070A"))
+        houses.forEachIndexed { i, (_, b) ->
+            line(c, b[0] + b[2] / 2f - 8f, 772f + (i % 3) * 10f, b[0] + b[2] / 2f + 8f, 772f + (i % 3) * 10f, alpha(Color.parseColor("#F0B95A"), 0.35f), 2f)
+        }
+        // мостик с огоньками
+        path.reset(); path.moveTo(120f, 760f); path.quadTo(195f, 720f, 270f, 760f)
+        stroke.color = Color.parseColor("#3A3226"); stroke.strokeWidth = 3f; c.drawPath(path, stroke)
+        for (i in 0..10) {
+            val x = 130f + i * 14f
+            val t = (x - 120f) / 150f
+            val y = (1 - t) * (1 - t) * 760f + 2 * t * (1 - t) * 720f + t * t * 760f
+            circle(c, x, y - 3f, 1.6f, Color.parseColor("#FFD27A"))
+        }
+    }
+
+    private fun molen(c: Canvas, x: Float, base: Float, k: Float, ang: Float, lit: Boolean) {
+        c.save(); c.translate(x, base); c.scale(k, k)
+        bldg(c, floatArrayOf(-22f, 0f, -14f, -120f, 14f, -120f, 22f, 0f), Color.parseColor("#0F0E0D"), Color.parseColor("#3A3530"))
+        path.reset(); path.moveTo(-18f, -120f); path.quadTo(0f, -146f, 18f, -120f); path.close()
+        fill.color = Color.parseColor("#0F0E0D"); c.drawPath(path, fill)
+        stroke.color = Color.parseColor("#3A3530"); stroke.strokeWidth = 1.2f; c.drawPath(path, stroke)
+        rect(c, -30f, -52f, 60f, 5f, Color.parseColor("#2A2621"))
+        if (lit) {
+            rect(c, -5f, -95f, 8f, 11f, Color.parseColor("#F0B95A"))
+            rect(c, -6f, -20f, 12f, 20f, alpha(Color.parseColor("#F0B95A"), 0.8f))
+        }
+        c.save(); c.translate(0f, -128f); c.rotate(ang)
+        for (i in 0..3) {
+            c.save(); c.rotate(i * 90f)
+            line(c, 0f, 0f, 0f, -96f, Color.parseColor("#5A5246"), 2.5f)
+            stroke.color = Color.parseColor("#5A5246"); stroke.strokeWidth = 1f
+            c.drawRect(1f, -92f, 15f, -18f, stroke)
+            for (j in 1..6) line(c, 1f, -92f + j * 12f, 15f, -92f + j * 12f, Color.parseColor("#4A4338"), 0.7f)
+            c.restore()
+        }
+        circle(c, 0f, 0f, 4f, Color.parseColor("#3A3530"))
+        c.restore()
+        c.restore()
+    }
+
+    private fun molensGround(c: Canvas) {
+        path.reset(); path.moveTo(0f, 700f)
+        path.quadTo(100f, 680f, 200f, 694f); path.quadTo(300f, 708f, 390f, 688f)
+        path.lineTo(390f, 844f); path.lineTo(0f, 844f); path.close()
+        fill.color = Color.parseColor("#0B0C0E"); c.drawPath(path, fill)
+        path.reset(); path.moveTo(0f, 700f); path.quadTo(100f, 680f, 200f, 694f); path.quadTo(300f, 708f, 390f, 688f)
+        stroke.color = alpha(Color.parseColor("#CFD6E0"), 0.6f); stroke.strokeWidth = 1.6f; c.drawPath(path, stroke)
+        molen(c, 90f, 700f, 1f, 20f, true)
+        molen(c, 260f, 694f, 0.8f, 55f, true)
+        molen(c, 360f, 690f, 0.5f, 5f, false)
+        rect(c, 0f, 760f, 390f, 84f, Color.parseColor("#05070A"))
+        line(c, 80f, 776f, 100f, 776f, alpha(Color.parseColor("#F0B95A"), 0.3f), 2f)
+        line(c, 250f, 784f, 268f, 784f, alpha(Color.parseColor("#F0B95A"), 0.3f), 2f)
+    }
+
+    // ---- тексты
+
+    private fun daysNl(n: Long) = if (n == 1L) "nog 1 dag" else "nog $n dagen"
+
+    private fun ruCountdown(t: LocalDate): String = when {
+        t.monthValue == 12 && t.dayOfMonth == 31 -> "сегодня в полночь!"
+        t.monthValue == 1 && t.dayOfMonth <= 2 -> "${t.year} наступил!"
+        t.monthValue == 1 && t.dayOfMonth <= 13 -> "до Старого Нового года " + days(ChronoUnit.DAYS.between(t, LocalDate.of(t.year, 1, 14)))
+        t.monthValue == 1 && t.dayOfMonth == 14 -> "Старый Новый год"
+        else -> "осталось " + days(ChronoUnit.DAYS.between(t, LocalDate.of(t.year + 1, 1, 1)))
+    }
+
+    /** Поздравление (нидерл.), перевод и строка отсчёта. */
+    private fun nlTexts(t: LocalDate, xmasGreet: String): Triple<String, String, String> {
+        val m = t.monthValue; val d = t.dayOfMonth
+        val newYear = Triple("Gelukkig Nieuwjaar!", "С Новым годом!", "")
+        return when {
+            m == 12 && d == 24 -> Triple(xmasGreet, "Счастливого Рождества", "Kerstavond")
+            m == 12 && d == 25 -> Triple(xmasGreet, "Счастливого Рождества", "Eerste Kerstdag")
+            m == 12 && d == 26 -> Triple(xmasGreet, "Счастливого Рождества", "Tweede Kerstdag")
+            m == 12 && d in 27..30 -> newYear.copy(third = daysNl(ChronoUnit.DAYS.between(t, LocalDate.of(t.year + 1, 1, 1))) + " tot Nieuwjaar")
+            m == 12 && d == 31 -> newYear.copy(third = "Oudejaarsavond")
+            m == 1 && d == 1 -> newYear.copy(third = "Nieuwjaarsdag")
+            m == 1 && d <= 14 -> newYear.copy(third = "het jaar ${t.year}")
+            else -> {
+                val x = LocalDate.of(t.year, 12, 25)
+                Triple(xmasGreet, "Счастливого Рождества", daysNl(ChronoUnit.DAYS.between(t, x)) + " tot Kerst")
+            }
+        }
+    }
+
+    private fun nlWeather(code: Int): String = when (code) {
+        0 -> "helder"; 1 -> "licht bewolkt"; 2 -> "half bewolkt"; 3 -> "bewolkt"
+        45, 48 -> "mist"
+        51, 53, 55, 56, 57 -> "motregen"
+        61, 63, 65, 66, 67, 80, 81, 82 -> "regen"
+        71, 73, 75, 77, 85, 86 -> "sneeuw"
+        95, 96, 99 -> "onweer"
+        else -> ""
+    }
+
+    private fun infoLine(nl: Boolean): String {
+        val parts = ArrayList<String>()
+        weatherNow?.let { parts.add((Weather.temp(it) + " " + if (nl) nlWeather(it.code) else Weather.describe(it.code)).trim()) }
+        bat().takeIf { it.isNotEmpty() }?.let { parts.add(it) }
+        return parts.joinToString("   ")
+    }
+
+    private class CityStyle(
+        val clock: Typeface, val clockSize: Float, val clockCol: Int,
+        val body: Typeface, val dateCol: Int, val infoCol: Int,
+        val greetTf: Typeface, val greetCol: Int, val subCol: Int, val nl: Boolean,
+    )
+
+    private fun cityStyle(d: String): CityStyle {
+        val narrow = font(context, "ptsansnarrow.ttf")
+        val marck = font(context, "marckscript.ttf")
+        return when (d) {
+            "xmas_moscow" -> CityStyle(font(context, "russoone.ttf"), 112f, Color.parseColor("#E0B04A"), narrow,
+                Color.parseColor("#C9BFA8"), Color.parseColor("#9A9282"), font(context, "lobster.ttf"), Color.parseColor("#C4302B"), Color.parseColor("#E0B04A"), false)
+            "xmas_dvor" -> CityStyle(font(context, "oswald.ttf", 300), 130f, Color.parseColor("#ECE6DA"), narrow,
+                Color.parseColor("#C9BFA8"), Color.parseColor("#9A9282"), font(context, "lobster.ttf"), Color.parseColor("#E0B04A"), Color.parseColor("#FFCF7A"), false)
+            "xmas_amsterdam" -> CityStyle(font(context, "cormorantgaramond.ttf", 600), 128f, Color.parseColor("#F1E9D8"), font(context, "cormorantgaramond.ttf", 500),
+                Color.parseColor("#D8CDB2"), Color.parseColor("#B5A888"), marck, Color.parseColor("#E6B867"), Color.parseColor("#D8CDB2"), true)
+            else -> CityStyle(font(context, "oswald.ttf", 300), 124f, Color.parseColor("#EEF1F5"), font(context, "nunito.ttf", 400),
+                Color.parseColor("#D7DDE6"), Color.parseColor("#9AA3B0"), marck, Color.parseColor("#F0B95A"), Color.parseColor("#CFD6E0"), true)
+        }
+    }
+
+    private fun cityGround(c: Canvas, d: String) = when (d) {
+        "xmas_moscow" -> moscowGround(c)
+        "xmas_dvor" -> dvorGround(c)
+        "xmas_amsterdam" -> amsterdamGround(c)
+        else -> molensGround(c)
+    }
+
+    private fun drawCity(c: Canvas, d: String, land: Boolean) {
+        val st = cityStyle(d)
+        val today = LocalDate.now()
+        val nlLoc = Locale("nl")
+        val dateNl = java.text.SimpleDateFormat("EEEE d MMMM", nlLoc).format(java.util.Date())
+        val dateRu = java.text.SimpleDateFormat("EEEE, d MMMM", ru).format(java.util.Date())
+        val (greet, greetRu, sub) = if (st.nl) nlTexts(today, if (d == "xmas_amsterdam") "Vrolijk Kerstfeest" else "Fijne kerstdagen")
+            else Triple("С Новым годом!", "", ruCountdown(today))
+        val snowCol = if (st.nl && d == "xmas_molens") Color.parseColor("#9AA3B0") else Color.parseColor("#8A8578")
+        val dim = alpha(st.infoCol, 0.9f)
+
+        if (!land) {
+            // небо
+            snowField(c, 9, W, 560f, 70, snowCol, null)
+            when (d) {
+                "xmas_moscow" -> {
+                    firework(c, 70f, 510f, 34f, Color.parseColor("#C4302B"), 14)
+                    firework(c, 340f, 480f, 26f, Color.parseColor("#E0B04A"), 14)
+                    firework(c, 230f, 540f, 18f, Color.parseColor("#7FE0A0"), 12)
+                }
+                "xmas_amsterdam" -> {
+                    circle(c, 350f, 60f, 18f, alpha(Color.parseColor("#E9E2C8"), 0.85f)); circle(c, 358f, 54f, 17f, Color.BLACK)
+                }
+                "xmas_molens" -> circle(c, 345f, 520f, 18f, alpha(Color.parseColor("#E9E2C8"), 0.8f))
+            }
+            cityGround(c, d)
+
+            // текст
+            val top = when (d) { "xmas_moscow" -> 60f; "xmas_dvor" -> 70f; "xmas_amsterdam" -> 96f; else -> 54f }
+            var y = top + st.clockSize * 0.86f
+            txtFit(c, timeText(), 195f, y, st.clockSize, st.clockCol, st.clock, 0f, 360f)
+            if (st.nl) {
+                y += 42f; txtFit(c, dateNl, 195f, y, 30f, st.dateCol, st.body, 0f, 360f)
+                y += 24f; txtFit(c, dateRu, 195f, y, 19f, dim, st.body, 0f, 360f)
+            } else {
+                y += 42f; txtFit(c, dateRu, 195f, y, 30f, st.dateCol, st.body, 0f, 360f)
+            }
+            val info = infoLine(st.nl)
+            if (info.isNotEmpty()) { y += 36f; txtFit(c, info, 195f, y, 28f, st.infoCol, st.body, 0f, 360f) }
+            y += 56f; txtFit(c, greet, 195f, y, 40f, st.greetCol, st.greetTf, 0f, 360f)
+            if (greetRu.isNotEmpty()) { y += 24f; txtFit(c, greetRu, 195f, y, 19f, dim, st.body, 0f, 360f) }
+            y += 32f; txtFit(c, sub, 195f, y, 26f, st.subCol, st.body, 0f, 360f)
+            if (notifIcons.isNotEmpty()) { y += 28f; drawNotifs(c, y, intArrayOf(st.subCol, st.greetCol, st.dateCol)); y += 8f }
+            if (hours.isNotEmpty()) { y += 34f; ForecastDraw.row(c, hours, 195f, y, st.dateCol, st.infoCol, st.body, 18f) }
+            return
+        }
+
+        // ---- альбомная: часы на весь экран, город вдоль низа
+        val k = 0.33f
+        snowField(c, 19, LW, 260f, 80, snowCol, RectF(200f, 40f, 644f, 300f))
+        when (d) {
+            "xmas_moscow" -> {
+                firework(c, 90f, 80f, 40f, Color.parseColor("#C4302B"), 16)
+                firework(c, 760f, 70f, 32f, Color.parseColor("#E0B04A"), 14)
+                firework(c, 160f, 170f, 18f, Color.parseColor("#7FE0A0"), 12)
+            }
+            "xmas_amsterdam", "xmas_molens" -> {
+                circle(c, 770f, 60f, 20f, alpha(Color.parseColor("#E9E2C8"), 0.85f))
+                if (d == "xmas_amsterdam") circle(c, 779f, 53f, 19f, Color.BLACK)
+            }
+        }
+        var tile = 0
+        var ox = 0f
+        while (ox < LW) {
+            c.save()
+            if (tile % 2 == 0) {
+                c.translate(ox, LH - 844f * k); c.scale(k, k)
+            } else {
+                c.translate(ox + W * k, LH - 844f * k); c.scale(-k, k)
+            }
+            cityGround(c, d)
+            c.restore()
+            ox += W * k; tile++
+        }
+        val ruDate = java.text.SimpleDateFormat("EEEE, d MMMM", ru).format(java.util.Date())
+        txtFit(c, timeText(), 422f, 176f, st.clockSize * 1.35f, st.clockCol, st.clock, 0f, 560f)
+        val info = infoLine(st.nl)
+        val line2 = listOf(if (st.nl) dateNl else ruDate, info).filter { it.isNotEmpty() }.joinToString("   ·   ")
+        txtFit(c, line2, 422f, 214f, 22f, st.dateCol, st.body, 0f, 600f)
+        txtFit(c, greet + "   " + sub, 422f, 250f, 26f, st.greetCol, st.greetTf, 0f, 640f)
+        if (hours.isNotEmpty()) ForecastDraw.row(c, hours, 422f, 30f, st.dateCol, st.infoCol, st.body, 16f)
     }
 }

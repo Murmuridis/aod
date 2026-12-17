@@ -1,4 +1,4 @@
 Шрифты новогодних экранов — из Google Fonts, лицензия SIL Open Font License 1.1 (https://openfontlicense.org):
 Lobster (Pablo Impallari), Marck Script (Denis Masharov), Oswald (Vernon Adams и др.),
-Cormorant Garamond (Christian Thalmann), Unbounded (NaN), PT Sans Narrow (ParaType).
+Cormorant Garamond (Christian Thalmann), Unbounded (NaN), PT Sans Narrow (ParaType), Russo One (Jovanny Lemonad), Nunito (Vernon Adams).
 Файлы урезаны до латиницы и кириллицы.
