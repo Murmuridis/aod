@@ -524,7 +524,7 @@ class MainActivity : AppCompatActivity() {
                 "board_b1" to "Бенто: тёмный с акцентом",
                 "board_b3" to "Бенто: неделя",
                 "board_b4" to "Бенто: данные",
-            ),
+            ) + XmasView.DESIGNS,
             p.design
         ) { p.design = it }
         screen.addView(hint("Все дизайны, кроме стандартного, показывают ближайшие события календаря списком. Для них нужен доступ к календарю."))

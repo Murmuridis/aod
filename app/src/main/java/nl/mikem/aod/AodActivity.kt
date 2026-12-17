@@ -81,6 +81,8 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var root: FrameLayout
     private lateinit var bg: ImageView
     private lateinit var content: LinearLayout
+    private lateinit var xmas: XmasView
+    private val xmasOn: Boolean get() = p.design.startsWith("xmas_")
     private lateinit var frame: ImageView
     private lateinit var clockBox: FrameLayout
     private var face: ClockFace? = null
@@ -155,6 +157,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         timedOut = true
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         content.animate().alpha(0f).setDuration(1500).start()
+        xmas.animate().alpha(0f).setDuration(1500).start()
         bg.animate().alpha(0f).setDuration(1500).start()
     }
 
@@ -162,6 +165,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         EventLog.add(this, "датчик приближения: в кармане — гасим")
         inPocket = true
         content.alpha = 0f
+        xmas.alpha = 0f
         bg.alpha = 0f
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
@@ -226,6 +230,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         wasShownAwake = false
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         content.alpha = 1f
+        xmas.alpha = 1f
         markActive()
         fill()
     }
@@ -409,6 +414,8 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
                 inPocket = false
                 if (!timedOut) {
                     content.alpha = 1f
+                    xmas.alpha = 1f
+        xmas.alpha = 1f
                     bg.alpha = bgAlpha
                     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 }
@@ -451,7 +458,10 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
 
         content.translationX = 0f
         content.translationY = 0f
+        xmas.translationX = 0f
+        xmas.translationY = 0f
         content.alpha = 1f
+        xmas.alpha = 1f
         handler.removeCallbacks(timeoutRunnable)
         if (!isPreview && p.timeoutMin > 0) {
             handler.postDelayed(timeoutRunnable, p.timeoutMin * 60_000L)
@@ -489,6 +499,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         renderInfoLine()
         renderAlarm()
         updateBoardClock(cal)
+        if (::xmas.isInitialized && xmas.visibility == View.VISIBLE) xmas.tick()
         if (cal.get(java.util.Calendar.MINUTE) % 5 == 0 && !landscape) {
             if (Prefs.CALENDAR in p.blocks) renderCalendar()
             renderBoardRows()
@@ -567,6 +578,22 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     /** Переключает стандартный экран и табло; при смене дизайна или ориентации пересобирает табло. */
     private fun applyDesign() {
         if (!::std.isInitialized) return
+        if (xmasOn) {
+            content.visibility = View.GONE
+            xmas.visibility = View.VISIBLE
+            xmas.setDesign(p.design)
+            xmas.setQuoteSource(when {
+                Prefs.MYSLI in p.blocks && Prefs.SLOVO in p.blocks -> "both"
+                Prefs.SLOVO in p.blocks -> "slovo"
+                Prefs.MYSLI in p.blocks -> "mysli"
+                p.quoteSource == "off" -> "both"
+                else -> p.quoteSource
+            })
+            xmas.tick()
+            return
+        }
+        xmas.visibility = View.GONE
+        content.visibility = View.VISIBLE
         (content.layoutParams as? FrameLayout.LayoutParams)?.let {
             val top = (resources.displayMetrics.heightPixels * (if (boardOn) 0.04f else 0.16f)).toInt()
             if (it.topMargin != top) { it.topMargin = top; content.requestLayout() }
@@ -2191,6 +2218,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             batCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
                 status == BatteryManager.BATTERY_STATUS_FULL
         }
+        if (::xmas.isInitialized) xmas.setBattery(batLevel, p.showBattery)
         if (!p.showBattery || p.compactTop || landscape || batLevel < 0) {
             battery.visibility = View.GONE
         } else {
@@ -2265,6 +2293,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
 
     private fun renderNotifs() {
         if (!::icons.isInitialized) return
+        if (::xmas.isInitialized) xmas.setNotifs(if (p.showNotifIcons) NotifListener.items else emptyList())
         icons.removeAllViews()
         notifText.removeAllViews()
         val items = NotifListener.items
@@ -2514,7 +2543,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         frame.visibility = View.GONE
         val style = p.photoStyle
         val list = p.photos
-        if (landscape || style == "off" || list.isEmpty()) return
+        if (landscape || xmasOn || style == "off" || list.isEmpty()) return
 
         val idx = p.photoIndex.mod(list.size)
         if (!isPreview) p.photoIndex = idx + 1
@@ -2570,6 +2599,11 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         content.animate()
             .translationX(Random.nextFloat() * 2 * dx - dx)
             .translationY(Random.nextFloat() * 2 * dy - dy)
+            .setDuration(2000)
+            .start()
+        xmas.animate()
+            .translationX(Random.nextFloat() * 2 * dx - dx)
+            .translationY(Random.nextFloat() * dy - dy / 2)
             .setDuration(2000)
             .start()
         if (bg.visibility == View.VISIBLE) {
@@ -2713,6 +2747,11 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
         initBoardViews()
+
+        xmas = XmasView(this).apply { visibility = View.GONE }
+        root.addView(xmas, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        ))
 
         val detector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
             override fun onDown(e: MotionEvent): Boolean = true
