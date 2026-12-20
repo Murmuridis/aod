@@ -515,10 +515,15 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private val NEW_BOARDS = setOf(
         "board_i", "board_j", "board_k", "board_l", "board_m", "board_n", "board_p",
         "board_q", "board_s", "board_t", "board_u", "board_v", "board_z", "board_sq", "board_orb",
-        "board_b1", "board_b3", "board_b4",
+        "board_b1", "board_b3", "board_b4", "board_ny",
     )
     private val SQ_BOARDS = setOf("board_sq", "board_b1", "board_b3", "board_b4")
     private var dayLine: DayLineView? = null
+    private val nyWord by lazy { NyWords.word(this) }
+    private val nySaying by lazy { NyWords.saying(this) }
+    private var nyDays: TextView? = null
+    private var nyNextTime: TextView? = null
+    private var nyNextTitle: TextView? = null
     private var bentoTemp: TextView? = null
     private var sqTemp: TextView? = null
     private var sqLabel: TextView? = null
@@ -635,6 +640,9 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         sqBarLbl = null
         sqNextBar = null
         weekView = null
+        nyDays = null
+        nyNextTime = null
+        nyNextTitle = null
         orbitView = null
         initBoardViews()
         boardRoot.removeAllViews()
@@ -980,6 +988,92 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
                 boardAlarm.setPadding(0, dp(6f).toInt(), 0, 0)
                 boardRoot.addView(boardAlarm, wrap().apply { gravity = Gravity.CENTER_HORIZONTAL })
                 boardRows.setPadding(pad + dp(18f).toInt(), dp(16f).toInt(), 0, 0)
+            }
+            "board_ny" -> {
+                fun bg(col: Int, r: Float = 30f) = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = dp(r)
+                    setColor(col)
+                }
+                val cream = Color.rgb(244, 236, 220)
+                val red = Color.rgb(210, 50, 50)
+                val green = Color.rgb(20, 110, 60)
+                val top = FrameLayout(this)
+                boardClock.apply {
+                    gravity = Gravity.START
+                    setTextColor(accentClock)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 84f * scale)
+                }
+                val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                left.addView(boardClock, lpMW())
+                boardAux.apply {
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    setTextColor(Color.rgb(150, 154, 170))
+                    gravity = Gravity.START
+                }
+                left.addView(boardAux, lpMW())
+                top.addView(left, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.START or Gravity.CENTER_VERTICAL).apply { marginStart = dp(8f).toInt() })
+                top.addView(NyTreeView(this), FrameLayout.LayoutParams(dp(120f).toInt(), dp(140f).toInt(), Gravity.END or Gravity.CENTER_VERTICAL).apply { marginEnd = dp(6f).toInt() })
+                boardRoot.addView(top, lpMW().apply { topMargin = dp(4f).toInt() })
+                boardAlarm.setPadding(pad + dp(6f).toInt(), dp(4f).toInt(), 0, 0)
+                boardRoot.addView(boardAlarm, wrap().apply { gravity = Gravity.START })
+
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = bg(cream)
+                    clipToOutline = true
+                }
+                val band = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    setBackgroundColor(red)
+                    setPadding(dp(20f).toInt(), dp(8f).toInt(), dp(20f).toInt(), dp(8f).toInt())
+                }
+                band.addView(textV("WOORD VAN DE DAG", 12f, Color.WHITE, true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                band.addView(textV("B1", 12f, Color.WHITE, true), wrap())
+                card.addView(band, lpMW())
+                val body = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(20f).toInt(), dp(10f).toInt(), dp(20f).toInt(), dp(14f).toInt())
+                }
+                val w = nyWord
+                val sy = nySaying
+                body.addView(textV(w?.w ?: "", 30f, Color.rgb(30, 60, 40), true), lpMW())
+                body.addView(textV(w?.tr ?: "", 18f, red, true), lpMW())
+                body.addView(textV(w?.ex ?: "", 15f, Color.rgb(50, 50, 45)), lpMW().apply { topMargin = dp(8f).toInt() })
+                body.addView(textV(w?.exr ?: "", 12f, Color.rgb(120, 115, 100)), lpMW())
+                body.addView(View(this).apply { setBackgroundColor(Color.rgb(205, 195, 175)) },
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1f).toInt()).apply { topMargin = dp(10f).toInt(); bottomMargin = dp(8f).toInt() })
+                body.addView(textV("SPREEKWOORD", 11f, green, true), lpMW())
+                body.addView(textV(sy?.t ?: "", 16f, Color.rgb(30, 60, 40), true).apply { typeface = Typeface.create("serif", Typeface.BOLD_ITALIC) }, lpMW())
+                body.addView(textV(sy?.tr ?: "", 12f, Color.rgb(120, 115, 100)), lpMW())
+                card.addView(body, lpMW())
+                boardRoot.addView(card, lpMW().apply { topMargin = dp(6f).toInt() })
+
+                val tiles = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                val dc = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = bg(green, 26f)
+                    setPadding(dp(18f).toInt(), dp(10f).toInt(), dp(12f).toInt(), dp(12f).toInt())
+                }
+                dc.addView(textV("ДО НОВОГО ГОДА", 11f, Color.rgb(200, 235, 210), true), lpMW())
+                val dl = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.BOTTOM }
+                nyDays = textV("—", 48f, Color.WHITE, true)
+                dl.addView(nyDays, wrap())
+                dl.addView(textV("дней", 18f, Color.rgb(200, 235, 210)).apply { setPadding(dp(8f).toInt(), 0, 0, dp(8f).toInt()) }, wrap())
+                dc.addView(dl, lpMW())
+                val ec = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = bg(Color.rgb(34, 36, 48), 26f)
+                    setPadding(dp(18f).toInt(), dp(10f).toInt(), dp(12f).toInt(), dp(12f).toInt())
+                }
+                ec.addView(textV("СЛЕДУЮЩЕЕ", 11f, Color.rgb(150, 154, 170), true), lpMW())
+                nyNextTime = textV("—", 34f, Color.rgb(255, 205, 90), true)
+                nyNextTitle = textV("", 14f, Color.rgb(215, 218, 230)).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
+                ec.addView(nyNextTime, lpMW()); ec.addView(nyNextTitle, lpMW())
+                tiles.addView(dc, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { marginEnd = dp(4f).toInt() })
+                tiles.addView(ec, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { marginStart = dp(4f).toInt() })
+                boardRoot.addView(tiles, lpMW().apply { topMargin = dp(8f).toInt() })
+                boardRows.setPadding(0, dp(8f).toInt(), 0, 0)
             }
             "board_b1", "board_b3", "board_b4" -> {
                 fun bg(col: Int) = android.graphics.drawable.GradientDrawable().apply {
@@ -1555,17 +1649,18 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private fun renderRowsNew(items: List<CalendarEvents.Item>) {
         val d = design
         if (d == "board_z") { bentoRows(items); return }
-        if (d == "board_b1" || d == "board_b3" || d == "board_b4") {
+        if (d == "board_b1" || d == "board_b3" || d == "board_b4" || d == "board_ny") {
             val f = SimpleDateFormat(if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a", ru)
             val ms = System.currentTimeMillis()
             nextEv = items.map { it.ev }.firstOrNull { !it.allDay && it.end > ms }
             weekView?.setEvents(items.map { it.offset }.toSet())
             updateSq()
+            updateNy()
             val tileCol = when (d) { "board_b1" -> Color.rgb(24, 26, 32); "board_b3" -> Color.rgb(34, 36, 48); else -> Color.rgb(26, 28, 38) }
             val first = nextEv
             items.forEach { item ->
                 val e = item.ev
-                if (d != "board_b3" && p.bentoNext && e === first) return@forEach
+                if (d != "board_b3" && (d == "board_ny" || p.bentoNext) && e === first) return@forEach
                 val row = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
@@ -2026,6 +2121,10 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
                 glyphClock?.setTime(boardClock.text.toString())
             }
             "board_s" -> boardAux.text = SimpleDateFormat("EEEE · d MMMM", ru).format(cal.time).uppercase(ru)
+            "board_ny" -> {
+                boardAux.text = SimpleDateFormat("EEEE, d MMMM", ru).format(cal.time).replaceFirstChar { it.titlecase(ru) }
+                updateNy()
+            }
             "board_v" -> boardAux.text = SimpleDateFormat("EE dd.MM.yyyy", ru).format(cal.time).uppercase(ru)
             "board_z" -> updateBento()
             "board_sq", "board_b1", "board_b3" -> updateSq()
@@ -2036,6 +2135,17 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             "board_j" -> boardAux.text = SimpleDateFormat("EEEE, d MMMM", ru).format(cal.time)
                 .replaceFirstChar { it.titlecase(ru) }
         }
+    }
+
+    private fun updateNy() {
+        val today = java.time.LocalDate.now()
+        var ny = java.time.LocalDate.of(today.year + 1, 1, 1)
+        val days = java.time.temporal.ChronoUnit.DAYS.between(today, ny).toInt()
+        nyDays?.text = days.toString()
+        val ev = nextEv
+        val tf = SimpleDateFormat(if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a", ru)
+        nyNextTime?.text = if (ev == null) "—" else tf.format(Date(ev.begin))
+        nyNextTitle?.text = ev?.title ?: "событий нет"
     }
 
     private fun untilText(ms: Long): String {
@@ -3408,5 +3518,42 @@ class WeekStripView(ctx: Context) : View(ctx) {
                 c.drawCircle(cx, 78f * d, 2.8f * d, p)
             }
         }
+    }
+}
+
+
+/** Маленькая ёлка с шарами и звездой. */
+class NyTreeView(ctx: Context) : View(ctx) {
+    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+
+    override fun onDraw(c: android.graphics.Canvas) {
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val cx = w / 2
+        p.style = android.graphics.Paint.Style.FILL
+        p.color = Color.rgb(110, 70, 30)
+        c.drawRect(cx - w * 0.07f, h * 0.88f, cx + w * 0.07f, h, p)
+        p.color = Color.rgb(20, 110, 60)
+        val tiers = listOf(0.12f to 0.52f, 0.34f to 0.74f, 0.56f to 0.98f)
+        tiers.forEach { (y0, half) ->
+            val path = android.graphics.Path().apply {
+                moveTo(cx, h * (y0 - 0.1f).coerceAtLeast(0.04f))
+                lineTo(cx - w * half / 2f, h * (y0 + 0.32f))
+                lineTo(cx + w * half / 2f, h * (y0 + 0.32f))
+                close()
+            }
+            c.drawPath(path, p)
+        }
+        val balls = listOf(
+            0.50f to 0.30f to Color.rgb(230, 60, 60), 0.40f to 0.52f to Color.rgb(255, 210, 70),
+            0.62f to 0.55f to Color.rgb(110, 190, 255), 0.30f to 0.76f to Color.rgb(230, 60, 60),
+            0.55f to 0.74f to Color.rgb(255, 210, 70), 0.72f to 0.82f to Color.rgb(110, 190, 255),
+        )
+        balls.forEach { (xy, col) ->
+            p.color = col
+            c.drawCircle(w * xy.first, h * xy.second, w * 0.045f, p)
+        }
+        p.color = Color.rgb(255, 210, 70)
+        c.drawCircle(cx, h * 0.05f, w * 0.06f, p)
     }
 }

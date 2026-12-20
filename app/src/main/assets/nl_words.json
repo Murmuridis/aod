@@ -1,0 +1,782 @@
+[
+{
+"w": "het voornemen",
+"tr": "решение, намерение",
+"ex": "Mijn goede voornemen is elke dag Nederlands oefenen.",
+"exr": "Моё решение: заниматься голландским каждый день."
+},
+{
+"w": "het vuurwerk",
+"tr": "фейерверк",
+"ex": "Om middernacht kijken we naar het vuurwerk.",
+"exr": "В полночь мы смотрим на фейерверк."
+},
+{
+"w": "de jaarwisseling",
+"tr": "смена года",
+"ex": "Tijdens de jaarwisseling zijn we bij vrienden.",
+"exr": "В смену года мы у друзей."
+},
+{
+"w": "de oudejaarsavond",
+"tr": "канун Нового года",
+"ex": "Op oudejaarsavond eten we oliebollen.",
+"exr": "В новогодний вечер мы едим олибол."
+},
+{
+"w": "de oliebol",
+"tr": "олибол (пончик)",
+"ex": "Ik heb drie oliebollen met poedersuiker gegeten.",
+"exr": "Я съел три олибола с сахарной пудрой."
+},
+{
+"w": "het cadeau",
+"tr": "подарок",
+"ex": "Ik moet nog een cadeau voor mijn vrouw kopen.",
+"exr": "Мне ещё нужно купить подарок жене."
+},
+{
+"w": "de gelegenheid",
+"tr": "случай, возможность",
+"ex": "Bij deze gelegenheid wil ik iedereen bedanken.",
+"exr": "По этому случаю хочу всех поблагодарить."
+},
+{
+"w": "de wens",
+"tr": "желание, пожелание",
+"ex": "Mijn beste wensen voor het nieuwe jaar!",
+"exr": "Мои наилучшие пожелания на новый год!"
+},
+{
+"w": "de afspraak",
+"tr": "договорённость, встреча",
+"ex": "Ik heb morgen een afspraak met de tandarts.",
+"exr": "У меня завтра приём у зубного."
+},
+{
+"w": "de ervaring",
+"tr": "опыт",
+"ex": "Ik heb veel ervaring met tenders.",
+"exr": "У меня большой опыт с тендерами."
+},
+{
+"w": "de verantwoordelijkheid",
+"tr": "ответственность",
+"ex": "Hij neemt de verantwoordelijkheid voor het project.",
+"exr": "Он берёт на себя ответственность за проект."
+},
+{
+"w": "de mogelijkheid",
+"tr": "возможность",
+"ex": "Er is geen andere mogelijkheid.",
+"exr": "Другой возможности нет."
+},
+{
+"w": "de overeenkomst",
+"tr": "соглашение; сходство",
+"ex": "We hebben een overeenkomst getekend.",
+"exr": "Мы подписали соглашение."
+},
+{
+"w": "het verschil",
+"tr": "разница",
+"ex": "Wat is het verschil tussen deze twee?",
+"exr": "В чём разница между этими двумя?"
+},
+{
+"w": "de oplossing",
+"tr": "решение (проблемы)",
+"ex": "We zoeken nog naar een goede oplossing.",
+"exr": "Мы всё ещё ищем хорошее решение."
+},
+{
+"w": "het probleem",
+"tr": "проблема",
+"ex": "Het probleem is dat de trein te laat is.",
+"exr": "Проблема в том, что поезд опаздывает."
+},
+{
+"w": "de bedoeling",
+"tr": "намерение, смысл",
+"ex": "Dat was niet mijn bedoeling.",
+"exr": "Я не это имел в виду."
+},
+{
+"w": "de gewoonte",
+"tr": "привычка",
+"ex": "Het is een slechte gewoonte om laat te komen.",
+"exr": "Приходить поздно — плохая привычка."
+},
+{
+"w": "het gebruik",
+"tr": "использование; обычай",
+"ex": "Het gebruik van de lift is gratis.",
+"exr": "Пользование лифтом бесплатно."
+},
+{
+"w": "de buurt",
+"tr": "район, окрестность",
+"ex": "Wij wonen in een rustige buurt.",
+"exr": "Мы живём в тихом районе."
+},
+{
+"w": "de buurman",
+"tr": "сосед",
+"ex": "Mijn buurman is erg aardig.",
+"exr": "Мой сосед очень приятный."
+},
+{
+"w": "de gemeente",
+"tr": "муниципалитет",
+"ex": "Ik moet naar de gemeente voor een nieuw paspoort.",
+"exr": "Мне нужно в муниципалитет за новым паспортом."
+},
+{
+"w": "de huur",
+"tr": "аренда, квартплата",
+"ex": "De huur is deze maand verhoogd.",
+"exr": "Квартплату в этом месяце повысили."
+},
+{
+"w": "de verzekering",
+"tr": "страховка",
+"ex": "Heb je een goede zorgverzekering?",
+"exr": "У тебя хорошая медицинская страховка?"
+},
+{
+"w": "de rekening",
+"tr": "счёт",
+"ex": "Mag ik de rekening, alstublieft?",
+"exr": "Можно счёт, пожалуйста?"
+},
+{
+"w": "de belasting",
+"tr": "налог",
+"ex": "Ik moet nog mijn belasting betalen.",
+"exr": "Мне ещё нужно заплатить налог."
+},
+{
+"w": "het loon",
+"tr": "зарплата",
+"ex": "Het loon wordt aan het einde van de maand betaald.",
+"exr": "Зарплата выплачивается в конце месяца."
+},
+{
+"w": "de vergadering",
+"tr": "собрание, совещание",
+"ex": "De vergadering begint om tien uur.",
+"exr": "Совещание начинается в десять."
+},
+{
+"w": "het bedrijf",
+"tr": "компания, предприятие",
+"ex": "Hij werkt bij een groot bedrijf.",
+"exr": "Он работает в большой компании."
+},
+{
+"w": "de klant",
+"tr": "клиент",
+"ex": "De klant is altijd koning.",
+"exr": "Клиент всегда прав."
+},
+{
+"w": "de aanbieding",
+"tr": "предложение; скидка",
+"ex": "Deze week is er een leuke aanbieding.",
+"exr": "На этой неделе хорошая акция."
+},
+{
+"w": "de uitnodiging",
+"tr": "приглашение",
+"ex": "Bedankt voor de uitnodiging!",
+"exr": "Спасибо за приглашение!"
+},
+{
+"w": "de bezorging",
+"tr": "доставка",
+"ex": "De bezorging duurt twee dagen.",
+"exr": "Доставка занимает два дня."
+},
+{
+"w": "het pakket",
+"tr": "посылка",
+"ex": "Het pakket is vanmorgen bezorgd.",
+"exr": "Посылку доставили сегодня утром."
+},
+{
+"w": "de vertraging",
+"tr": "задержка",
+"ex": "De trein heeft een vertraging van tien minuten.",
+"exr": "Поезд опаздывает на десять минут."
+},
+{
+"w": "de storing",
+"tr": "сбой, неисправность",
+"ex": "Er is een storing op het spoor.",
+"exr": "На путях неисправность."
+},
+{
+"w": "de reis",
+"tr": "поездка",
+"ex": "We maken volgende week een reis naar Frankrijk.",
+"exr": "На следующей неделе мы едем во Францию."
+},
+{
+"w": "de bestemming",
+"tr": "пункт назначения",
+"ex": "Wat is jullie bestemming?",
+"exr": "Какой у вас пункт назначения?"
+},
+{
+"w": "de bagage",
+"tr": "багаж",
+"ex": "Mijn bagage is nog niet aangekomen.",
+"exr": "Мой багаж ещё не прибыл."
+},
+{
+"w": "de grens",
+"tr": "граница",
+"ex": "We steken de grens bij Antwerpen over.",
+"exr": "Мы пересекаем границу у Антверпена."
+},
+{
+"w": "het onderwerp",
+"tr": "тема",
+"ex": "Dat is een interessant onderwerp.",
+"exr": "Это интересная тема."
+},
+{
+"w": "het besluit",
+"tr": "решение (официальное)",
+"ex": "Het besluit is gisteren genomen.",
+"exr": "Решение приняли вчера."
+},
+{
+"w": "de keuze",
+"tr": "выбор",
+"ex": "Het is een moeilijke keuze.",
+"exr": "Это трудный выбор."
+},
+{
+"w": "de mening",
+"tr": "мнение",
+"ex": "Wat is jouw mening hierover?",
+"exr": "Каково твоё мнение об этом?"
+},
+{
+"w": "het doel",
+"tr": "цель",
+"ex": "Mijn doel is het A2-examen halen.",
+"exr": "Моя цель — сдать экзамен A2."
+},
+{
+"w": "de vooruitgang",
+"tr": "прогресс",
+"ex": "Je maakt goede vooruitgang!",
+"exr": "Ты делаешь хорошие успехи!"
+},
+{
+"w": "de moeite",
+"tr": "труд, усилие",
+"ex": "Het is de moeite waard.",
+"exr": "Это стоит усилий."
+},
+{
+"w": "het geheugen",
+"tr": "память",
+"ex": "Mijn geheugen is niet zo goed.",
+"exr": "У меня не очень хорошая память."
+},
+{
+"w": "de herinnering",
+"tr": "воспоминание",
+"ex": "Dat is een mooie herinnering.",
+"exr": "Это прекрасное воспоминание."
+},
+{
+"w": "de ontmoeting",
+"tr": "встреча",
+"ex": "Het was een leuke ontmoeting.",
+"exr": "Это была приятная встреча."
+},
+{
+"w": "het gezelschap",
+"tr": "компания (общество)",
+"ex": "Dank voor het gezellige gezelschap.",
+"exr": "Спасибо за приятную компанию."
+},
+{
+"w": "gezellig",
+"tr": "уютный, душевный",
+"ex": "Wat een gezellig huis!",
+"exr": "Какой уютный дом!"
+},
+{
+"w": "eigenlijk",
+"tr": "на самом деле",
+"ex": "Eigenlijk heb ik geen zin.",
+"exr": "На самом деле мне не хочется."
+},
+{
+"w": "meestal",
+"tr": "обычно",
+"ex": "Meestal ga ik met de fiets naar mijn werk.",
+"exr": "Обычно я езжу на работу на велосипеде."
+},
+{
+"w": "zeker",
+"tr": "конечно; наверняка",
+"ex": "Ik kom zeker naar je feestje.",
+"exr": "Я обязательно приду на твою вечеринку."
+},
+{
+"w": "misschien",
+"tr": "может быть",
+"ex": "Misschien regent het morgen.",
+"exr": "Может быть, завтра будет дождь."
+},
+{
+"w": "daarom",
+"tr": "поэтому",
+"ex": "Ik ben ziek, daarom blijf ik thuis.",
+"exr": "Я болен, поэтому остаюсь дома."
+},
+{
+"w": "bovendien",
+"tr": "кроме того",
+"ex": "Het is duur en bovendien niet lekker.",
+"exr": "Это дорого и к тому же невкусно."
+},
+{
+"w": "echter",
+"tr": "однако",
+"ex": "Ik wil komen, echter ik heb weinig tijd.",
+"exr": "Я хочу прийти, однако у меня мало времени."
+},
+{
+"w": "namelijk",
+"tr": "а именно; дело в том, что",
+"ex": "Ik kom later, ik moet namelijk nog werken.",
+"exr": "Я приду позже: мне ещё нужно работать."
+},
+{
+"w": "toevallig",
+"tr": "случайно",
+"ex": "Ik zag hem toevallig in de stad.",
+"exr": "Я случайно увидел его в городе."
+},
+{
+"w": "natuurlijk",
+"tr": "конечно, естественно",
+"ex": "Natuurlijk help ik je!",
+"exr": "Конечно, я тебе помогу!"
+},
+{
+"w": "vooral",
+"tr": "особенно",
+"ex": "Ik hou vooral van winter.",
+"exr": "Я особенно люблю зиму."
+},
+{
+"w": "inmiddels",
+"tr": "тем временем; уже",
+"ex": "Het is inmiddels half twaalf.",
+"exr": "Уже половина двенадцатого."
+},
+{
+"w": "voortaan",
+"tr": "впредь",
+"ex": "Voortaan kom ik op tijd.",
+"exr": "Впредь я буду приходить вовремя."
+},
+{
+"w": "daardoor",
+"tr": "из-за этого",
+"ex": "Het sneeuwt, daardoor rijden de treinen niet.",
+"exr": "Идёт снег, из-за этого поезда не ходят."
+},
+{
+"w": "tenminste",
+"tr": "по крайней мере",
+"ex": "Probeer het tenminste eens.",
+"exr": "Попробуй хотя бы раз."
+},
+{
+"w": "sowieso",
+"tr": "в любом случае",
+"ex": "Ik kom sowieso naar het feest.",
+"exr": "Я в любом случае приду на праздник."
+},
+{
+"w": "ondertussen",
+"tr": "между тем",
+"ex": "Ondertussen kook ik het eten.",
+"exr": "Между тем я готовлю еду."
+},
+{
+"w": "tegenwoordig",
+"tr": "в наши дни",
+"ex": "Tegenwoordig koop ik alles online.",
+"exr": "Сейчас я покупаю всё онлайн."
+},
+{
+"w": "meteen",
+"tr": "сразу",
+"ex": "Ik bel je meteen terug.",
+"exr": "Я сразу перезвоню."
+},
+{
+"w": "vervelend",
+"tr": "неприятный; скучный",
+"ex": "Wat vervelend dat je ziek bent.",
+"exr": "Как неприятно, что ты болен."
+},
+{
+"w": "gelukkig",
+"tr": "счастливый; к счастью",
+"ex": "Gelukkig is er niemand gewond.",
+"exr": "К счастью, никто не пострадал."
+},
+{
+"w": "ongeveer",
+"tr": "примерно",
+"ex": "Het kost ongeveer tien euro.",
+"exr": "Это стоит примерно десять евро."
+},
+{
+"w": "verplicht",
+"tr": "обязательный",
+"ex": "De cursus is verplicht.",
+"exr": "Курс обязателен."
+},
+{
+"w": "beschikbaar",
+"tr": "доступный, в наличии",
+"ex": "Is deze kamer nog beschikbaar?",
+"exr": "Эта комната ещё свободна?"
+},
+{
+"w": "tevreden",
+"tr": "довольный",
+"ex": "Ik ben tevreden over het resultaat.",
+"exr": "Я доволен результатом."
+},
+{
+"w": "teleurgesteld",
+"tr": "разочарованный",
+"ex": "Hij was teleurgesteld over het nieuws.",
+"exr": "Он был разочарован новостью."
+},
+{
+"w": "verrassend",
+"tr": "удивительный",
+"ex": "Dat is verrassend goed nieuws.",
+"exr": "Это на удивление хорошая новость."
+},
+{
+"w": "ongelooflijk",
+"tr": "невероятный",
+"ex": "Het is ongelooflijk koud vandaag.",
+"exr": "Сегодня невероятно холодно."
+},
+{
+"w": "nodig",
+"tr": "нужный",
+"ex": "Heb je hulp nodig?",
+"exr": "Тебе нужна помощь?"
+},
+{
+"w": "duidelijk",
+"tr": "ясный, понятный",
+"ex": "Is alles duidelijk?",
+"exr": "Всё понятно?"
+},
+{
+"w": "moeilijk",
+"tr": "трудный",
+"ex": "Nederlands is soms moeilijk.",
+"exr": "Голландский иногда труден."
+},
+{
+"w": "gevaarlijk",
+"tr": "опасный",
+"ex": "Het ijs is gevaarlijk dun.",
+"exr": "Лёд опасно тонкий."
+},
+{
+"w": "belangrijk",
+"tr": "важный",
+"ex": "Het is belangrijk om te oefenen.",
+"exr": "Важно упражняться."
+},
+{
+"w": "beroemd",
+"tr": "знаменитый",
+"ex": "Amsterdam is beroemd om de grachten.",
+"exr": "Амстердам знаменит каналами."
+},
+{
+"w": "ontbijten",
+"tr": "завтракать",
+"ex": "Wij ontbijten altijd om acht uur.",
+"exr": "Мы всегда завтракаем в восемь."
+},
+{
+"w": "afspreken",
+"tr": "договориться, назначить встречу",
+"ex": "Zullen we morgen afspreken?",
+"exr": "Договоримся встретиться завтра?"
+},
+{
+"w": "uitleggen",
+"tr": "объяснять",
+"ex": "Kun je dat nog een keer uitleggen?",
+"exr": "Можешь объяснить это ещё раз?"
+},
+{
+"w": "onthouden",
+"tr": "запоминать",
+"ex": "Ik kan nieuwe woorden goed onthouden.",
+"exr": "Я хорошо запоминаю новые слова."
+},
+{
+"w": "vergeten",
+"tr": "забывать",
+"ex": "Ik ben mijn sleutels vergeten.",
+"exr": "Я забыл ключи."
+},
+{
+"w": "proberen",
+"tr": "пытаться, пробовать",
+"ex": "Ik ga het proberen.",
+"exr": "Я попробую."
+},
+{
+"w": "beslissen",
+"tr": "решать",
+"ex": "We moeten snel beslissen.",
+"exr": "Нам нужно быстро решить."
+},
+{
+"w": "verwachten",
+"tr": "ожидать",
+"ex": "Ik verwacht je om zeven uur.",
+"exr": "Я жду тебя в семь."
+},
+{
+"w": "herinneren",
+"tr": "напоминать; помнить",
+"ex": "Herinner me eraan om te bellen.",
+"exr": "Напомни мне позвонить."
+},
+{
+"w": "verbeteren",
+"tr": "улучшать",
+"ex": "Ik wil mijn Nederlands verbeteren.",
+"exr": "Я хочу улучшить свой голландский."
+},
+{
+"w": "bestellen",
+"tr": "заказывать",
+"ex": "Ik wil graag een koffie bestellen.",
+"exr": "Я хотел бы заказать кофе."
+},
+{
+"w": "betalen",
+"tr": "платить",
+"ex": "Kan ik met pinpas betalen?",
+"exr": "Могу я заплатить картой?"
+},
+{
+"w": "ophalen",
+"tr": "забирать",
+"ex": "Ik moet mijn pakket ophalen.",
+"exr": "Мне нужно забрать посылку."
+},
+{
+"w": "opruimen",
+"tr": "убирать",
+"ex": "Na het feest ruimen we alles op.",
+"exr": "После праздника мы всё уберём."
+},
+{
+"w": "uitnodigen",
+"tr": "приглашать",
+"ex": "Ik wil jullie graag uitnodigen.",
+"exr": "Я хочу пригласить вас."
+},
+{
+"w": "bedanken",
+"tr": "благодарить",
+"ex": "Ik wil je bedanken voor alles.",
+"exr": "Я хочу поблагодарить тебя за всё."
+},
+{
+"w": "feliciteren",
+"tr": "поздравлять",
+"ex": "Gefeliciteerd! Ik feliciteer je met je verjaardag.",
+"exr": "Поздравляю! Я поздравляю тебя с днём рождения."
+},
+{
+"w": "toosten",
+"tr": "чокаться",
+"ex": "We toosten op het nieuwe jaar.",
+"exr": "Мы поднимаем бокалы за новый год."
+},
+{
+"w": "de sneeuw",
+"tr": "снег",
+"ex": "Er ligt veel sneeuw in de tuin.",
+"exr": "В саду лежит много снега."
+},
+{
+"w": "de vorst",
+"tr": "мороз",
+"ex": "Er is vorst voorspeld voor vannacht.",
+"exr": "На ночь обещают мороз."
+},
+{
+"w": "het ijs",
+"tr": "лёд; мороженое",
+"ex": "Kunnen we al schaatsen op het ijs?",
+"exr": "Можно ли уже кататься на коньках по льду?"
+},
+{
+"w": "de schaats",
+"tr": "конёк",
+"ex": "Ik heb nieuwe schaatsen gekocht.",
+"exr": "Я купил новые коньки."
+},
+{
+"w": "de kerstboom",
+"tr": "ёлка",
+"ex": "De kerstboom staat in de woonkamer.",
+"exr": "Ёлка стоит в гостиной."
+},
+{
+"w": "de kerstman",
+"tr": "Дед Мороз",
+"ex": "De kinderen wachten op de kerstman.",
+"exr": "Дети ждут Деда Мороза."
+},
+{
+"w": "de slinger",
+"tr": "гирлянда",
+"ex": "We hangen een slinger in de boom.",
+"exr": "Мы вешаем гирлянду на ёлку."
+},
+{
+"w": "de kaars",
+"tr": "свеча",
+"ex": "Ze steken een kaars aan.",
+"exr": "Они зажигают свечу."
+},
+{
+"w": "de champagne",
+"tr": "шампанское",
+"ex": "We drinken champagne om middernacht.",
+"exr": "Мы пьём шампанское в полночь."
+},
+{
+"w": "het feest",
+"tr": "праздник, вечеринка",
+"ex": "Het feest duurt tot laat.",
+"exr": "Праздник длится допоздна."
+},
+{
+"w": "de goede wensen",
+"tr": "добрые пожелания",
+"ex": "Ik stuur je mijn goede wensen.",
+"exr": "Я посылаю тебе добрые пожелания."
+},
+{
+"w": "de kaart",
+"tr": "открытка; карта; меню",
+"ex": "Ik schrijf een kaart naar mijn familie.",
+"exr": "Я пишу открытку семье."
+},
+{
+"w": "de vakantie",
+"tr": "отпуск, каникулы",
+"ex": "We gaan in de kerstvakantie skiën.",
+"exr": "На рождественских каникулах мы поедем кататься на лыжах."
+},
+{
+"w": "vrij",
+"tr": "свободный; выходной",
+"ex": "Ik heb morgen een vrije dag.",
+"exr": "У меня завтра выходной."
+},
+{
+"w": "de verjaardag",
+"tr": "день рождения",
+"ex": "Mijn verjaardag is in januari.",
+"exr": "Мой день рождения в январе."
+},
+{
+"w": "het begin",
+"tr": "начало",
+"ex": "Aan het begin van het jaar maak ik plannen.",
+"exr": "В начале года я строю планы."
+},
+{
+"w": "het einde",
+"tr": "конец",
+"ex": "Aan het einde van de maand betaal ik de huur.",
+"exr": "В конце месяца я плачу аренду."
+},
+{
+"w": "de toekomst",
+"tr": "будущее",
+"ex": "Wat zijn jouw plannen voor de toekomst?",
+"exr": "Каковы твои планы на будущее?"
+},
+{
+"w": "het verleden",
+"tr": "прошлое",
+"ex": "Het verleden kunnen we niet veranderen.",
+"exr": "Прошлое мы изменить не можем."
+},
+{
+"w": "de gezondheid",
+"tr": "здоровье",
+"ex": "Gezondheid is het allerbelangrijkste.",
+"exr": "Здоровье — самое важное."
+},
+{
+"w": "het geluk",
+"tr": "счастье, удача",
+"ex": "Veel geluk in het nieuwe jaar!",
+"exr": "Много счастья в новом году!"
+},
+{
+"w": "de hoop",
+"tr": "надежда",
+"ex": "Ik heb goede hoop voor volgend jaar.",
+"exr": "У меня хорошие надежды на следующий год."
+},
+{
+"w": "de vriendschap",
+"tr": "дружба",
+"ex": "Vriendschap is veel waard.",
+"exr": "Дружба многого стоит."
+},
+{
+"w": "het gesprek",
+"tr": "разговор",
+"ex": "We hadden een lang gesprek.",
+"exr": "У нас был долгий разговор."
+},
+{
+"w": "de ontwikkeling",
+"tr": "развитие",
+"ex": "De ontwikkeling gaat snel.",
+"exr": "Развитие идёт быстро."
+},
+{
+"w": "de samenwerking",
+"tr": "сотрудничество",
+"ex": "Wij waarderen de goede samenwerking.",
+"exr": "Мы ценим хорошее сотрудничество."
+}
+]

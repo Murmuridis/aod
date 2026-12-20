@@ -524,6 +524,7 @@ class MainActivity : AppCompatActivity() {
                 "board_b1" to "Бенто: тёмный с акцентом",
                 "board_b3" to "Бенто: неделя",
                 "board_b4" to "Бенто: данные",
+                "board_ny" to "Новый год: слово дня (нидерландский)",
             ) + XmasView.DESIGNS,
             p.design
         ) { p.design = it }
