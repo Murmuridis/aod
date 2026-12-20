@@ -521,6 +521,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private var dayLine: DayLineView? = null
     private val nyWord by lazy { NyWords.word(this) }
     private val nySaying by lazy { NyWords.saying(this) }
+    private val nyFact by lazy { NyWords.fact(this) }
     private var nyDays: TextView? = null
     private var nyNextTime: TextView? = null
     private var nyNextTitle: TextView? = null
@@ -1046,6 +1047,12 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
                 body.addView(textV("SPREEKWOORD", 11f, green, true), lpMW())
                 body.addView(textV(sy?.t ?: "", 16f, Color.rgb(30, 60, 40), true).apply { typeface = Typeface.create("serif", Typeface.BOLD_ITALIC) }, lpMW())
                 body.addView(textV(sy?.tr ?: "", 12f, Color.rgb(120, 115, 100)), lpMW())
+                val fc = nyFact
+                body.addView(View(this).apply { setBackgroundColor(Color.rgb(205, 195, 175)) },
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1f).toInt()).apply { topMargin = dp(8f).toInt(); bottomMargin = dp(8f).toInt() })
+                body.addView(textV("WIST JE DAT? · НИДЕРЛАНДЫ", 11f, red, true), lpMW())
+                body.addView(textV(fc?.t ?: "", 14f, Color.rgb(50, 50, 45)), lpMW())
+                body.addView(textV(fc?.tr ?: "", 12f, Color.rgb(120, 115, 100)), lpMW())
                 card.addView(body, lpMW())
                 boardRoot.addView(card, lpMW().apply { topMargin = dp(6f).toInt() })
 

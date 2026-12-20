@@ -778,5 +778,1181 @@
 "tr": "сотрудничество",
 "ex": "Wij waarderen de goede samenwerking.",
 "exr": "Мы ценим хорошее сотрудничество."
+},
+{
+"w": "de woning",
+"tr": "жильё, квартира",
+"ex": "Wij zoeken een grotere woning.",
+"exr": "Мы ищем жильё побольше."
+},
+{
+"w": "de verhuizing",
+"tr": "переезд",
+"ex": "De verhuizing is volgende week.",
+"exr": "Переезд на следующей неделе."
+},
+{
+"w": "de straat",
+"tr": "улица",
+"ex": "Mijn kantoor ligt in een drukke straat.",
+"exr": "Мой офис на оживлённой улице."
+},
+{
+"w": "het plein",
+"tr": "площадь",
+"ex": "Op het plein is een kerstmarkt.",
+"exr": "На площади рождественский рынок."
+},
+{
+"w": "de brug",
+"tr": "мост",
+"ex": "We fietsen over de brug.",
+"exr": "Мы едем на велосипеде по мосту."
+},
+{
+"w": "de gracht",
+"tr": "канал (городской)",
+"ex": "Aan de gracht staan mooie oude huizen.",
+"exr": "На канале стоят красивые старые дома."
+},
+{
+"w": "de molen",
+"tr": "мельница",
+"ex": "De molen draait door de wind.",
+"exr": "Мельница вращается от ветра."
+},
+{
+"w": "de dijk",
+"tr": "дамба",
+"ex": "De dijk beschermt het land tegen water.",
+"exr": "Дамба защищает землю от воды."
+},
+{
+"w": "de polder",
+"tr": "польдер",
+"ex": "Veel polders liggen onder de zeespiegel.",
+"exr": "Многие польдеры лежат ниже уровня моря."
+},
+{
+"w": "het weer",
+"tr": "погода",
+"ex": "Wat is het weer vandaag?",
+"exr": "Какая сегодня погода?"
+},
+{
+"w": "de wind",
+"tr": "ветер",
+"ex": "Er staat een harde wind.",
+"exr": "Дует сильный ветер."
+},
+{
+"w": "de mist",
+"tr": "туман",
+"ex": "Door de mist rijdt hij langzaam.",
+"exr": "Из-за тумана он едет медленно."
+},
+{
+"w": "de regen",
+"tr": "дождь",
+"ex": "Neem een paraplu mee, het gaat regenen.",
+"exr": "Возьми зонт, будет дождь."
+},
+{
+"w": "de storm",
+"tr": "шторм",
+"ex": "Morgen komt er een zware storm.",
+"exr": "Завтра будет сильный шторм."
+},
+{
+"w": "de temperatuur",
+"tr": "температура",
+"ex": "De temperatuur daalt onder nul.",
+"exr": "Температура опускается ниже нуля."
+},
+{
+"w": "de fiets",
+"tr": "велосипед",
+"ex": "Mijn fiets is gestolen.",
+"exr": "Мой велосипед украли."
+},
+{
+"w": "het fietspad",
+"tr": "велодорожка",
+"ex": "Op het fietspad mag je niet parkeren.",
+"exr": "На велодорожке нельзя парковаться."
+},
+{
+"w": "het verkeer",
+"tr": "движение, транспорт",
+"ex": "Het verkeer staat vast.",
+"exr": "Движение стоит."
+},
+{
+"w": "de file",
+"tr": "пробка",
+"ex": "Er staat een file op de snelweg.",
+"exr": "На автостраде пробка."
+},
+{
+"w": "de snelweg",
+"tr": "автострада",
+"ex": "Op de snelweg mag je honderddertig rijden.",
+"exr": "На автостраде можно ехать сто тридцать."
+},
+{
+"w": "het station",
+"tr": "вокзал, станция",
+"ex": "Het station is vlakbij.",
+"exr": "Вокзал совсем рядом."
+},
+{
+"w": "het perron",
+"tr": "платформа",
+"ex": "Ik wacht op het perron.",
+"exr": "Я жду на платформе."
+},
+{
+"w": "de overstap",
+"tr": "пересадка",
+"ex": "Je hebt één overstap in Utrecht.",
+"exr": "У тебя одна пересадка в Утрехте."
+},
+{
+"w": "het kaartje",
+"tr": "билет",
+"ex": "Heb je al een kaartje gekocht?",
+"exr": "Ты уже купил билет?"
+},
+{
+"w": "de chauffeur",
+"tr": "водитель",
+"ex": "De chauffeur wacht bij de ingang.",
+"exr": "Водитель ждёт у входа."
+},
+{
+"w": "de bestuurder",
+"tr": "водитель (за рулём)",
+"ex": "De bestuurder remde plotseling.",
+"exr": "Водитель внезапно затормозил."
+},
+{
+"w": "de parkeerplaats",
+"tr": "парковка",
+"ex": "Er is geen parkeerplaats meer.",
+"exr": "Парковочных мест больше нет."
+},
+{
+"w": "de benzine",
+"tr": "бензин",
+"ex": "De benzine is weer duurder geworden.",
+"exr": "Бензин снова подорожал."
+},
+{
+"w": "de auto",
+"tr": "машина",
+"ex": "Onze auto staat in de garage.",
+"exr": "Наша машина стоит в гараже."
+},
+{
+"w": "de winkel",
+"tr": "магазин",
+"ex": "De winkel is op zondag dicht.",
+"exr": "Магазин по воскресеньям закрыт."
+},
+{
+"w": "de supermarkt",
+"tr": "супермаркет",
+"ex": "Ik ga even naar de supermarkt.",
+"exr": "Я схожу в супермаркет."
+},
+{
+"w": "de markt",
+"tr": "рынок",
+"ex": "Op zaterdag is er markt in het centrum.",
+"exr": "По субботам в центре рынок."
+},
+{
+"w": "de kassa",
+"tr": "касса",
+"ex": "Er is een lange rij bij de kassa.",
+"exr": "У кассы длинная очередь."
+},
+{
+"w": "het bonnetje",
+"tr": "чек",
+"ex": "Mag ik het bonnetje?",
+"exr": "Можно чек?"
+},
+{
+"w": "de korting",
+"tr": "скидка",
+"ex": "Vandaag krijg je twintig procent korting.",
+"exr": "Сегодня скидка двадцать процентов."
+},
+{
+"w": "de prijs",
+"tr": "цена",
+"ex": "De prijs is erg hoog.",
+"exr": "Цена очень высокая."
+},
+{
+"w": "goedkoop",
+"tr": "дешёвый",
+"ex": "Dit hotel is goedkoop maar schoon.",
+"exr": "Этот отель дешёвый, но чистый."
+},
+{
+"w": "duur",
+"tr": "дорогой",
+"ex": "Dat is mij te duur.",
+"exr": "Это для меня слишком дорого."
+},
+{
+"w": "het geld",
+"tr": "деньги",
+"ex": "Ik heb geen geld bij me.",
+"exr": "У меня нет с собой денег."
+},
+{
+"w": "de pinpas",
+"tr": "банковская карта",
+"ex": "Mijn pinpas werkt niet.",
+"exr": "Моя карта не работает."
+},
+{
+"w": "het bedrag",
+"tr": "сумма",
+"ex": "Het bedrag staat op de factuur.",
+"exr": "Сумма указана в счёте."
+},
+{
+"w": "de factuur",
+"tr": "счёт-фактура",
+"ex": "Ik heb de factuur gisteren betaald.",
+"exr": "Я оплатил счёт вчера."
+},
+{
+"w": "de offerte",
+"tr": "коммерческое предложение",
+"ex": "We sturen u graag een offerte.",
+"exr": "Мы с радостью пришлём вам предложение."
+},
+{
+"w": "de aanbesteding",
+"tr": "тендер",
+"ex": "De aanbesteding sluit op vrijdag.",
+"exr": "Тендер закрывается в пятницу."
+},
+{
+"w": "de levering",
+"tr": "поставка",
+"ex": "De levering is vertraagd.",
+"exr": "Поставка задержалась."
+},
+{
+"w": "een afspraak maken",
+"tr": "назначить встречу",
+"ex": "Ik wil graag een afspraak maken.",
+"exr": "Я хотел бы записаться на приём."
+},
+{
+"w": "de collega",
+"tr": "коллега",
+"ex": "Mijn collega is vandaag ziek.",
+"exr": "Мой коллега сегодня болен."
+},
+{
+"w": "de baas",
+"tr": "начальник",
+"ex": "Mijn baas is erg tevreden.",
+"exr": "Мой начальник очень доволен."
+},
+{
+"w": "het contract",
+"tr": "контракт",
+"ex": "Het contract loopt een jaar.",
+"exr": "Контракт действует год."
+},
+{
+"w": "het overleg",
+"tr": "совещание, обсуждение",
+"ex": "We hebben morgen overleg met het team.",
+"exr": "Завтра у нас совещание с командой."
+},
+{
+"w": "het verslag",
+"tr": "отчёт",
+"ex": "Ik schrijf een verslag van de vergadering.",
+"exr": "Я пишу отчёт о совещании."
+},
+{
+"w": "de deadline",
+"tr": "крайний срок",
+"ex": "De deadline is vrijdag.",
+"exr": "Крайний срок — пятница."
+},
+{
+"w": "het resultaat",
+"tr": "результат",
+"ex": "Het resultaat is beter dan verwacht.",
+"exr": "Результат лучше ожидаемого."
+},
+{
+"w": "de aanvraag",
+"tr": "заявка",
+"ex": "Ik heb een aanvraag ingediend.",
+"exr": "Я подал заявку."
+},
+{
+"w": "het formulier",
+"tr": "бланк, форма",
+"ex": "Vul dit formulier in.",
+"exr": "Заполните эту форму."
+},
+{
+"w": "de handtekening",
+"tr": "подпись",
+"ex": "Zet hier uw handtekening.",
+"exr": "Поставьте здесь вашу подпись."
+},
+{
+"w": "het adres",
+"tr": "адрес",
+"ex": "Wat is uw adres?",
+"exr": "Какой у вас адрес?"
+},
+{
+"w": "het telefoonnummer",
+"tr": "номер телефона",
+"ex": "Mag ik je telefoonnummer?",
+"exr": "Можно твой номер телефона?"
+},
+{
+"w": "de brief",
+"tr": "письмо",
+"ex": "Er ligt een brief op de mat.",
+"exr": "На коврике лежит письмо."
+},
+{
+"w": "het bericht",
+"tr": "сообщение",
+"ex": "Ik stuur je een bericht.",
+"exr": "Я отправлю тебе сообщение."
+},
+{
+"w": "de bijlage",
+"tr": "вложение",
+"ex": "Zie de bijlage voor meer informatie.",
+"exr": "Больше информации см. во вложении."
+},
+{
+"w": "de huisarts",
+"tr": "семейный врач",
+"ex": "Ik heb een afspraak bij de huisarts.",
+"exr": "У меня приём у семейного врача."
+},
+{
+"w": "de apotheek",
+"tr": "аптека",
+"ex": "De apotheek is tot zes uur open.",
+"exr": "Аптека открыта до шести."
+},
+{
+"w": "de pijn",
+"tr": "боль",
+"ex": "Ik heb pijn in mijn rug.",
+"exr": "У меня болит спина."
+},
+{
+"w": "de koorts",
+"tr": "температура (жар)",
+"ex": "Het kind heeft koorts.",
+"exr": "У ребёнка температура."
+},
+{
+"w": "de verkoudheid",
+"tr": "простуда",
+"ex": "Ik heb een zware verkoudheid.",
+"exr": "У меня сильная простуда."
+},
+{
+"w": "het ziekenhuis",
+"tr": "больница",
+"ex": "Hij ligt in het ziekenhuis.",
+"exr": "Он лежит в больнице."
+},
+{
+"w": "beter",
+"tr": "лучше",
+"ex": "Ik hoop dat je snel beter wordt.",
+"exr": "Надеюсь, ты скоро поправишься."
+},
+{
+"w": "de slaap",
+"tr": "сон",
+"ex": "Ik heb te weinig slaap gehad.",
+"exr": "Я слишком мало спал."
+},
+{
+"w": "moe",
+"tr": "усталый",
+"ex": "Na het werk ben ik moe.",
+"exr": "После работы я устал."
+},
+{
+"w": "het ontbijt",
+"tr": "завтрак",
+"ex": "Het ontbijt is inbegrepen.",
+"exr": "Завтрак включён."
+},
+{
+"w": "de lunch",
+"tr": "обед (дневной)",
+"ex": "We lunchen vaak samen.",
+"exr": "Мы часто обедаем вместе."
+},
+{
+"w": "het avondeten",
+"tr": "ужин",
+"ex": "Het avondeten is om zes uur.",
+"exr": "Ужин в шесть часов."
+},
+{
+"w": "de boterham",
+"tr": "бутерброд",
+"ex": "Ik eet een boterham met kaas.",
+"exr": "Я ем бутерброд с сыром."
+},
+{
+"w": "de kaas",
+"tr": "сыр",
+"ex": "Gouda is een beroemde Nederlandse kaas.",
+"exr": "Гауда — знаменитый голландский сыр."
+},
+{
+"w": "de stroopwafel",
+"tr": "строопвафля",
+"ex": "Een stroopwafel op de koffie is lekker.",
+"exr": "Строопвафля к кофе — вкусно."
+},
+{
+"w": "de haring",
+"tr": "сельдь",
+"ex": "Rauwe haring is typisch Nederlands.",
+"exr": "Сырая сельдь — типично голландское блюдо."
+},
+{
+"w": "de drop",
+"tr": "лакрица",
+"ex": "Veel Nederlanders houden van drop.",
+"exr": "Многие голландцы любят лакрицу."
+},
+{
+"w": "de stamppot",
+"tr": "стампот (пюре с овощами)",
+"ex": "In de winter eten we stamppot.",
+"exr": "Зимой мы едим стампот."
+},
+{
+"w": "de erwtensoep",
+"tr": "гороховый суп",
+"ex": "De erwtensoep is lekker dik.",
+"exr": "Гороховый суп вкусный и густой."
+},
+{
+"w": "de pannenkoek",
+"tr": "блин, панкейк",
+"ex": "Wij eten vanavond pannenkoeken.",
+"exr": "Сегодня вечером мы едим блины."
+},
+{
+"w": "het recept",
+"tr": "рецепт",
+"ex": "Kun je mij het recept geven?",
+"exr": "Можешь дать мне рецепт?"
+},
+{
+"w": "het gerecht",
+"tr": "блюдо",
+"ex": "Dit gerecht is erg populair.",
+"exr": "Это блюдо очень популярно."
+},
+{
+"w": "lekker",
+"tr": "вкусный; приятный",
+"ex": "Het eten is echt lekker.",
+"exr": "Еда действительно вкусная."
+},
+{
+"w": "de honger",
+"tr": "голод",
+"ex": "Ik heb honger.",
+"exr": "Я голоден."
+},
+{
+"w": "de dorst",
+"tr": "жажда",
+"ex": "Ik heb dorst, heb je water?",
+"exr": "Хочу пить, есть вода?"
+},
+{
+"w": "het glas",
+"tr": "стакан, бокал",
+"ex": "Mag ik een glas water?",
+"exr": "Можно стакан воды?"
+},
+{
+"w": "de fles",
+"tr": "бутылка",
+"ex": "We bestellen een fles wijn.",
+"exr": "Мы заказываем бутылку вина."
+},
+{
+"w": "de wijn",
+"tr": "вино",
+"ex": "Rode of witte wijn?",
+"exr": "Красное или белое вино?"
+},
+{
+"w": "het bier",
+"tr": "пиво",
+"ex": "Een biertje na het werk is gezellig.",
+"exr": "Кружка пива после работы — это уютно."
+},
+{
+"w": "de koffie",
+"tr": "кофе",
+"ex": "Wil je koffie of thee?",
+"exr": "Хочешь кофе или чай?"
+},
+{
+"w": "de keuken",
+"tr": "кухня",
+"ex": "Hij staat in de keuken te koken.",
+"exr": "Он стоит на кухне и готовит."
+},
+{
+"w": "de woonkamer",
+"tr": "гостиная",
+"ex": "De bank staat in de woonkamer.",
+"exr": "Диван стоит в гостиной."
+},
+{
+"w": "de slaapkamer",
+"tr": "спальня",
+"ex": "De slaapkamer is op de eerste verdieping.",
+"exr": "Спальня на втором этаже."
+},
+{
+"w": "de verdieping",
+"tr": "этаж",
+"ex": "Wij wonen op de derde verdieping.",
+"exr": "Мы живём на четвёртом этаже."
+},
+{
+"w": "de trap",
+"tr": "лестница",
+"ex": "Neem de trap, de lift is kapot.",
+"exr": "Иди по лестнице, лифт сломан."
+},
+{
+"w": "de deur",
+"tr": "дверь",
+"ex": "Doe de deur dicht, het tocht.",
+"exr": "Закрой дверь, дует."
+},
+{
+"w": "het raam",
+"tr": "окно",
+"ex": "Het raam staat open.",
+"exr": "Окно открыто."
+},
+{
+"w": "de sleutel",
+"tr": "ключ",
+"ex": "Ik kan mijn sleutel niet vinden.",
+"exr": "Я не могу найти свой ключ."
+},
+{
+"w": "de verwarming",
+"tr": "отопление",
+"ex": "De verwarming staat te hoog.",
+"exr": "Отопление включено слишком сильно."
+},
+{
+"w": "de was",
+"tr": "стирка, бельё",
+"ex": "Ik moet nog de was doen.",
+"exr": "Мне ещё нужно постирать."
+},
+{
+"w": "de afwas",
+"tr": "мытьё посуды",
+"ex": "Wie doet vanavond de afwas?",
+"exr": "Кто сегодня вечером моет посуду?"
+},
+{
+"w": "de boodschappen",
+"tr": "покупки, продукты",
+"ex": "Ik doe vanmiddag boodschappen.",
+"exr": "Днём я иду за продуктами."
+},
+{
+"w": "de tuin",
+"tr": "сад",
+"ex": "Onze tuin is in de winter kaal.",
+"exr": "Наш сад зимой голый."
+},
+{
+"w": "de bloem",
+"tr": "цветок",
+"ex": "Ze krijgt een mooie bloem.",
+"exr": "Ей дарят красивый цветок."
+},
+{
+"w": "de tulp",
+"tr": "тюльпан",
+"ex": "Nederland staat bekend om de tulp.",
+"exr": "Нидерланды известны тюльпанами."
+},
+{
+"w": "de hond",
+"tr": "собака",
+"ex": "Wij gaan met de hond wandelen.",
+"exr": "Мы идём гулять с собакой."
+},
+{
+"w": "de kat",
+"tr": "кошка",
+"ex": "De kat slaapt op de bank.",
+"exr": "Кошка спит на диване."
+},
+{
+"w": "het kind",
+"tr": "ребёнок",
+"ex": "Het kind speelt buiten in de sneeuw.",
+"exr": "Ребёнок играет на улице в снегу."
+},
+{
+"w": "de ouders",
+"tr": "родители",
+"ex": "Mijn ouders wonen in Rusland.",
+"exr": "Мои родители живут в России."
+},
+{
+"w": "de familie",
+"tr": "семья, родственники",
+"ex": "Met kerst bezoeken we onze familie.",
+"exr": "На Рождество мы навещаем родственников."
+},
+{
+"w": "de vriend",
+"tr": "друг",
+"ex": "Hij is een goede vriend van mij.",
+"exr": "Он мой хороший друг."
+},
+{
+"w": "de vriendin",
+"tr": "подруга",
+"ex": "Mijn vriendin komt vanavond eten.",
+"exr": "Моя подруга приходит сегодня на ужин."
+},
+{
+"w": "de man",
+"tr": "мужчина, муж",
+"ex": "Mijn man werkt in Veghel.",
+"exr": "Мой муж работает в Вехеле."
+},
+{
+"w": "de vrouw",
+"tr": "женщина, жена",
+"ex": "Mijn vrouw breit een sjaal.",
+"exr": "Моя жена вяжет шарф."
+},
+{
+"w": "breien",
+"tr": "вязать (спицами)",
+"ex": "Zij breit graag in de winter.",
+"exr": "Зимой она любит вязать."
+},
+{
+"w": "haken",
+"tr": "вязать крючком",
+"ex": "Ze leert haken van haar oma.",
+"exr": "Она учится вязать крючком у бабушки."
+},
+{
+"w": "de wol",
+"tr": "шерсть",
+"ex": "Deze sjaal is van zuivere wol.",
+"exr": "Этот шарф из чистой шерсти."
+},
+{
+"w": "de sjaal",
+"tr": "шарф",
+"ex": "Doe een sjaal om, het is koud.",
+"exr": "Надень шарф, холодно."
+},
+{
+"w": "de muts",
+"tr": "шапка",
+"ex": "Ik draag een warme muts.",
+"exr": "Я ношу тёплую шапку."
+},
+{
+"w": "de handschoen",
+"tr": "перчатка",
+"ex": "Ik ben mijn handschoenen kwijt.",
+"exr": "Я потерял перчатки."
+},
+{
+"w": "de jas",
+"tr": "куртка, пальто",
+"ex": "Trek je jas aan.",
+"exr": "Надень куртку."
+},
+{
+"w": "de schoen",
+"tr": "туфля, ботинок",
+"ex": "Deze schoenen zijn te klein.",
+"exr": "Эти туфли малы."
+},
+{
+"w": "de les",
+"tr": "урок",
+"ex": "De les begint om negen uur.",
+"exr": "Урок начинается в девять."
+},
+{
+"w": "de cursus",
+"tr": "курс",
+"ex": "Ik volg een cursus Nederlands.",
+"exr": "Я хожу на курс голландского."
+},
+{
+"w": "de leraar",
+"tr": "учитель",
+"ex": "De leraar legt het geduldig uit.",
+"exr": "Учитель терпеливо объясняет."
+},
+{
+"w": "het woordenboek",
+"tr": "словарь",
+"ex": "Zoek het woord in het woordenboek.",
+"exr": "Поищи слово в словаре."
+},
+{
+"w": "de zin",
+"tr": "предложение; смысл",
+"ex": "Maak een zin met dit woord.",
+"exr": "Составь предложение с этим словом."
+},
+{
+"w": "de fout",
+"tr": "ошибка",
+"ex": "Er zit een fout in de tekst.",
+"exr": "В тексте есть ошибка."
+},
+{
+"w": "het examen",
+"tr": "экзамен",
+"ex": "Het examen is volgende maand.",
+"exr": "Экзамен в следующем месяце."
+},
+{
+"w": "het antwoord",
+"tr": "ответ",
+"ex": "Ik wacht nog op je antwoord.",
+"exr": "Я всё ещё жду твоего ответа."
+},
+{
+"w": "de vraag",
+"tr": "вопрос",
+"ex": "Heb je nog een vraag?",
+"exr": "У тебя есть ещё вопрос?"
+},
+{
+"w": "de uitspraak",
+"tr": "произношение; заявление",
+"ex": "Je uitspraak is al heel goed.",
+"exr": "Твоё произношение уже очень хорошее."
+},
+{
+"w": "de taal",
+"tr": "язык",
+"ex": "Welke talen spreek jij?",
+"exr": "На каких языках ты говоришь?"
+},
+{
+"w": "de cultuur",
+"tr": "культура",
+"ex": "Ik leer veel over de Nederlandse cultuur.",
+"exr": "Я узнаю много о голландской культуре."
+},
+{
+"w": "de geschiedenis",
+"tr": "история",
+"ex": "Hij houdt van geschiedenis.",
+"exr": "Он любит историю."
+},
+{
+"w": "het museum",
+"tr": "музей",
+"ex": "Het museum is op maandag gesloten.",
+"exr": "Музей по понедельникам закрыт."
+},
+{
+"w": "de tentoonstelling",
+"tr": "выставка",
+"ex": "We bezoeken een tentoonstelling.",
+"exr": "Мы идём на выставку."
+},
+{
+"w": "het schilderij",
+"tr": "картина",
+"ex": "Dit schilderij is van Rembrandt.",
+"exr": "Эта картина Рембрандта."
+},
+{
+"w": "de film",
+"tr": "фильм",
+"ex": "Wil je met mij naar de film?",
+"exr": "Пойдёшь со мной в кино?"
+},
+{
+"w": "het boek",
+"tr": "книга",
+"ex": "Ik lees graag een boek voor het slapen.",
+"exr": "Я люблю читать книгу перед сном."
+},
+{
+"w": "de krant",
+"tr": "газета",
+"ex": "Hij leest elke ochtend de krant.",
+"exr": "Он читает газету каждое утро."
+},
+{
+"w": "het nieuws",
+"tr": "новости",
+"ex": "Heb je het nieuws al gezien?",
+"exr": "Ты уже видел новости?"
+},
+{
+"w": "de muziek",
+"tr": "музыка",
+"ex": "Zullen we wat muziek opzetten?",
+"exr": "Включим музыку?"
+},
+{
+"w": "het lied",
+"tr": "песня",
+"ex": "Dit lied ken ik uit mijn jeugd.",
+"exr": "Эту песню я знаю с юности."
+},
+{
+"w": "het concert",
+"tr": "концерт",
+"ex": "Het concert begint om acht uur.",
+"exr": "Концерт начинается в восемь."
+},
+{
+"w": "de sport",
+"tr": "спорт",
+"ex": "Sport is goed voor je gezondheid.",
+"exr": "Спорт полезен для здоровья."
+},
+{
+"w": "wandelen",
+"tr": "гулять, ходить пешком",
+"ex": "We gaan zondag wandelen in het bos.",
+"exr": "В воскресенье мы идём гулять в лес."
+},
+{
+"w": "zwemmen",
+"tr": "плавать",
+"ex": "Ik ga elke week zwemmen.",
+"exr": "Я хожу плавать каждую неделю."
+},
+{
+"w": "schaatsen",
+"tr": "кататься на коньках",
+"ex": "In de winter gaan veel mensen schaatsen.",
+"exr": "Зимой многие катаются на коньках."
+},
+{
+"w": "de voetbalwedstrijd",
+"tr": "футбольный матч",
+"ex": "De voetbalwedstrijd begint om negen uur.",
+"exr": "Футбольный матч начинается в девять."
+},
+{
+"w": "de ploeg",
+"tr": "команда",
+"ex": "Onze ploeg heeft gewonnen.",
+"exr": "Наша команда выиграла."
+},
+{
+"w": "winnen",
+"tr": "выигрывать",
+"ex": "Wie gaat de wedstrijd winnen?",
+"exr": "Кто выиграет матч?"
+},
+{
+"w": "verliezen",
+"tr": "проигрывать; терять",
+"ex": "We hebben helaas verloren.",
+"exr": "К сожалению, мы проиграли."
+},
+{
+"w": "de computer",
+"tr": "компьютер",
+"ex": "Mijn computer start niet op.",
+"exr": "Мой компьютер не включается."
+},
+{
+"w": "het wachtwoord",
+"tr": "пароль",
+"ex": "Ik ben mijn wachtwoord vergeten.",
+"exr": "Я забыл пароль."
+},
+{
+"w": "de wifi",
+"tr": "вай-фай",
+"ex": "Wat is het wachtwoord van de wifi?",
+"exr": "Какой пароль от вай-фая?"
+},
+{
+"w": "de batterij",
+"tr": "батарея, аккумулятор",
+"ex": "De batterij van mijn telefoon is leeg.",
+"exr": "Батарея моего телефона разряжена."
+},
+{
+"w": "opladen",
+"tr": "заряжать",
+"ex": "Ik moet mijn telefoon opladen.",
+"exr": "Мне нужно зарядить телефон."
+},
+{
+"w": "downloaden",
+"tr": "скачивать",
+"ex": "Je kunt de app gratis downloaden.",
+"exr": "Приложение можно скачать бесплатно."
+},
+{
+"w": "de update",
+"tr": "обновление",
+"ex": "Er is een nieuwe update beschikbaar.",
+"exr": "Доступно новое обновление."
+},
+{
+"w": "het scherm",
+"tr": "экран",
+"ex": "Het scherm is gebarsten.",
+"exr": "Экран треснул."
+},
+{
+"w": "de wekker",
+"tr": "будильник",
+"ex": "Ik zet de wekker op zeven uur.",
+"exr": "Я ставлю будильник на семь."
+},
+{
+"w": "de verjaardagskaart",
+"tr": "открытка ко дню рождения",
+"ex": "Ik stuur haar een verjaardagskaart.",
+"exr": "Я отправлю ей открытку ко дню рождения."
+},
+{
+"w": "de ruzie",
+"tr": "ссора",
+"ex": "Ze hebben ruzie gehad.",
+"exr": "Они поссорились."
+},
+{
+"w": "het misverstand",
+"tr": "недоразумение",
+"ex": "Dat is een misverstand.",
+"exr": "Это недоразумение."
+},
+{
+"w": "de excuses",
+"tr": "извинения",
+"ex": "Mijn excuses voor de vertraging.",
+"exr": "Приношу извинения за задержку."
+},
+{
+"w": "sorry",
+"tr": "извините",
+"ex": "Sorry, ik heb je niet verstaan.",
+"exr": "Извини, я тебя не расслышал."
+},
+{
+"w": "alsjeblieft",
+"tr": "пожалуйста",
+"ex": "Een koffie, alsjeblieft.",
+"exr": "Кофе, пожалуйста."
+},
+{
+"w": "graag gedaan",
+"tr": "не за что",
+"ex": "Dank je wel! — Graag gedaan.",
+"exr": "Спасибо! — Не за что."
+},
+{
+"w": "eventjes",
+"tr": "на минутку",
+"ex": "Kan ik je eventjes spreken?",
+"exr": "Можно с тобой поговорить на минутку?"
+},
+{
+"w": "straks",
+"tr": "позже, скоро",
+"ex": "Ik bel je straks terug.",
+"exr": "Я перезвоню тебе позже."
+},
+{
+"w": "vanavond",
+"tr": "сегодня вечером",
+"ex": "Wat doe je vanavond?",
+"exr": "Что ты делаешь сегодня вечером?"
+},
+{
+"w": "vanochtend",
+"tr": "сегодня утром",
+"ex": "Vanochtend was het mistig.",
+"exr": "Сегодня утром был туман."
+},
+{
+"w": "gisteren",
+"tr": "вчера",
+"ex": "Gisteren heeft het geregend.",
+"exr": "Вчера шёл дождь."
+},
+{
+"w": "overmorgen",
+"tr": "послезавтра",
+"ex": "Overmorgen ga ik op reis.",
+"exr": "Послезавтра я еду в поездку."
+},
+{
+"w": "volgende week",
+"tr": "на следующей неделе",
+"ex": "Volgende week heb ik vakantie.",
+"exr": "На следующей неделе у меня отпуск."
+},
+{
+"w": "nooit",
+"tr": "никогда",
+"ex": "Ik ben nog nooit in Spanje geweest.",
+"exr": "Я никогда не был в Испании."
+},
+{
+"w": "altijd",
+"tr": "всегда",
+"ex": "Hij is altijd op tijd.",
+"exr": "Он всегда приходит вовремя."
+},
+{
+"w": "soms",
+"tr": "иногда",
+"ex": "Soms neem ik de trein.",
+"exr": "Иногда я езжу на поезде."
+},
+{
+"w": "vaak",
+"tr": "часто",
+"ex": "Wij gaan vaak naar het strand.",
+"exr": "Мы часто ходим на пляж."
+},
+{
+"w": "zelden",
+"tr": "редко",
+"ex": "Ik kijk zelden televisie.",
+"exr": "Я редко смотрю телевизор."
+},
+{
+"w": "binnenkort",
+"tr": "скоро",
+"ex": "Binnenkort verhuizen we naar een nieuw huis.",
+"exr": "Скоро мы переезжаем в новый дом."
+},
+{
+"w": "daarna",
+"tr": "после этого",
+"ex": "Eerst eten we, daarna gaan we wandelen.",
+"exr": "Сначала поедим, потом пойдём гулять."
+},
+{
+"w": "eerst",
+"tr": "сначала",
+"ex": "Eerst moet ik even iets afmaken.",
+"exr": "Сначала мне нужно кое-что закончить."
+},
+{
+"w": "tenslotte",
+"tr": "ведь; в конце концов",
+"ex": "Hij is tenslotte mijn broer.",
+"exr": "Он ведь мой брат."
+},
+{
+"w": "hoewel",
+"tr": "хотя",
+"ex": "Hoewel het koud is, ga ik fietsen.",
+"exr": "Хотя холодно, я поеду на велосипеде."
+},
+{
+"w": "omdat",
+"tr": "потому что",
+"ex": "Ik blijf thuis omdat ik ziek ben.",
+"exr": "Я остаюсь дома, потому что я болен."
+},
+{
+"w": "zodat",
+"tr": "чтобы, так что",
+"ex": "Ik schrijf het op, zodat ik het niet vergeet.",
+"exr": "Я записываю, чтобы не забыть."
+},
+{
+"w": "terwijl",
+"tr": "пока, в то время как",
+"ex": "Ik kook terwijl hij afwast.",
+"exr": "Я готовлю, пока он моет посуду."
+},
+{
+"w": "voordat",
+"tr": "прежде чем",
+"ex": "Bel me voordat je vertrekt.",
+"exr": "Позвони мне, прежде чем уедешь."
+},
+{
+"w": "nadat",
+"tr": "после того как",
+"ex": "Nadat we gegeten hadden, gingen we wandelen.",
+"exr": "После того как мы поели, мы пошли гулять."
+},
+{
+"w": "tenzij",
+"tr": "если только не",
+"ex": "Ik kom, tenzij het sneeuwt.",
+"exr": "Я приду, если только не будет снега."
+},
+{
+"w": "niettemin",
+"tr": "тем не менее",
+"ex": "Het was koud; niettemin gingen we naar buiten.",
+"exr": "Было холодно; тем не менее мы вышли на улицу."
+},
+{
+"w": "bijvoorbeeld",
+"tr": "например",
+"ex": "Ik hou van fruit, bijvoorbeeld appels.",
+"exr": "Я люблю фрукты, например яблоки."
+},
+{
+"w": "ten slotte",
+"tr": "наконец, в заключение",
+"ex": "Ten slotte wil ik iedereen bedanken.",
+"exr": "В заключение хочу всех поблагодарить."
 }
 ]
