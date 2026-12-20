@@ -1954,5 +1954,1331 @@
 "tr": "наконец, в заключение",
 "ex": "Ten slotte wil ik iedereen bedanken.",
 "exr": "В заключение хочу всех поблагодарить."
+},
+{
+"w": "de koelkast",
+"tr": "холодильник",
+"ex": "De melk staat in de koelkast.",
+"exr": "Молоко стоит в холодильнике."
+},
+{
+"w": "de magnetron",
+"tr": "микроволновка",
+"ex": "Ik warm de soep op in de magnetron.",
+"exr": "Я разогреваю суп в микроволновке."
+},
+{
+"w": "de oven",
+"tr": "духовка",
+"ex": "De taart zit al een uur in de oven.",
+"exr": "Пирог уже час в духовке."
+},
+{
+"w": "het fornuis",
+"tr": "плита",
+"ex": "Zet de pan op het fornuis.",
+"exr": "Поставь кастрюлю на плиту."
+},
+{
+"w": "de wasmachine",
+"tr": "стиральная машина",
+"ex": "De wasmachine is kapot.",
+"exr": "Стиральная машина сломана."
+},
+{
+"w": "de stofzuiger",
+"tr": "пылесос",
+"ex": "Ik pak even de stofzuiger.",
+"exr": "Сейчас возьму пылесос."
+},
+{
+"w": "de bezem",
+"tr": "веник, метла",
+"ex": "Veeg de vloer met de bezem.",
+"exr": "Подмети пол веником."
+},
+{
+"w": "het strijkijzer",
+"tr": "утюг",
+"ex": "Het strijkijzer staat nog aan.",
+"exr": "Утюг ещё включён."
+},
+{
+"w": "het gordijn",
+"tr": "штора",
+"ex": "Doe de gordijnen dicht.",
+"exr": "Закрой шторы."
+},
+{
+"w": "het kussen",
+"tr": "подушка",
+"ex": "Ik slaap met twee kussens.",
+"exr": "Я сплю на двух подушках."
+},
+{
+"w": "de deken",
+"tr": "одеяло",
+"ex": "In de winter pak ik een extra deken.",
+"exr": "Зимой я беру дополнительное одеяло."
+},
+{
+"w": "het bed",
+"tr": "кровать",
+"ex": "Het bed is lekker warm.",
+"exr": "В кровати приятно тепло."
+},
+{
+"w": "de kast",
+"tr": "шкаф",
+"ex": "De kleren hangen in de kast.",
+"exr": "Одежда висит в шкафу."
+},
+{
+"w": "de lade",
+"tr": "ящик",
+"ex": "De sleutels liggen in de lade.",
+"exr": "Ключи лежат в ящике."
+},
+{
+"w": "de spiegel",
+"tr": "зеркало",
+"ex": "Er hangt een grote spiegel in de gang.",
+"exr": "В коридоре висит большое зеркало."
+},
+{
+"w": "de lamp",
+"tr": "лампа",
+"ex": "Doe de lamp aan, het is donker.",
+"exr": "Включи лампу, темно."
+},
+{
+"w": "het stopcontact",
+"tr": "розетка",
+"ex": "Er zit geen stopcontact bij het bed.",
+"exr": "Рядом с кроватью нет розетки."
+},
+{
+"w": "de badkamer",
+"tr": "ванная",
+"ex": "De badkamer is net schoongemaakt.",
+"exr": "Ванную только что убрали."
+},
+{
+"w": "de handdoek",
+"tr": "полотенце",
+"ex": "Pak een schone handdoek.",
+"exr": "Возьми чистое полотенце."
+},
+{
+"w": "de zeep",
+"tr": "мыло",
+"ex": "De zeep ruikt lekker.",
+"exr": "Мыло приятно пахнет."
+},
+{
+"w": "de tandenborstel",
+"tr": "зубная щётка",
+"ex": "Vergeet je tandenborstel niet.",
+"exr": "Не забудь зубную щётку."
+},
+{
+"w": "de vuilnisbak",
+"tr": "мусорное ведро",
+"ex": "De vuilnisbak is vol.",
+"exr": "Мусорное ведро полное."
+},
+{
+"w": "het afval",
+"tr": "мусор, отходы",
+"ex": "Het afval gaat op dinsdag mee.",
+"exr": "Мусор вывозят по вторникам."
+},
+{
+"w": "de reparatie",
+"tr": "ремонт (починка)",
+"ex": "De reparatie duurt twee dagen.",
+"exr": "Ремонт займёт два дня."
+},
+{
+"w": "de loodgieter",
+"tr": "сантехник",
+"ex": "De loodgieter komt morgenochtend.",
+"exr": "Сантехник придёт завтра утром."
+},
+{
+"w": "de gereedschapskist",
+"tr": "ящик с инструментами",
+"ex": "Haal de gereedschapskist uit de schuur.",
+"exr": "Принеси ящик с инструментами из сарая."
+},
+{
+"w": "de hamer",
+"tr": "молоток",
+"ex": "Pak de hamer en een spijker.",
+"exr": "Возьми молоток и гвоздь."
+},
+{
+"w": "de schroevendraaier",
+"tr": "отвёртка",
+"ex": "Heb je een schroevendraaier?",
+"exr": "У тебя есть отвёртка?"
+},
+{
+"w": "de buren",
+"tr": "соседи",
+"ex": "De buren maken veel lawaai.",
+"exr": "Соседи сильно шумят."
+},
+{
+"w": "de wijk",
+"tr": "квартал, микрорайон",
+"ex": "Onze wijk is erg groen.",
+"exr": "Наш район очень зелёный."
+},
+{
+"w": "het gemak",
+"tr": "удобство",
+"ex": "Voor het gemak bestel ik online.",
+"exr": "Для удобства я заказываю онлайн."
+},
+{
+"w": "de stilte",
+"tr": "тишина",
+"ex": "Ik hou van de stilte in de ochtend.",
+"exr": "Я люблю утреннюю тишину."
+},
+{
+"w": "de hobby",
+"tr": "хобби",
+"ex": "Breien is haar favoriete hobby.",
+"exr": "Вязание — её любимое хобби."
+},
+{
+"w": "de vrije tijd",
+"tr": "свободное время",
+"ex": "Wat doe je in je vrije tijd?",
+"exr": "Что ты делаешь в свободное время?"
+},
+{
+"w": "verzamelen",
+"tr": "коллекционировать",
+"ex": "Hij verzamelt oude munten.",
+"exr": "Он коллекционирует старинные монеты."
+},
+{
+"w": "de verzameling",
+"tr": "коллекция",
+"ex": "Zijn verzameling is heel groot.",
+"exr": "Его коллекция очень большая."
+},
+{
+"w": "tekenen",
+"tr": "рисовать",
+"ex": "Mijn dochter tekent graag.",
+"exr": "Моя дочь любит рисовать."
+},
+{
+"w": "schilderen",
+"tr": "писать красками; красить",
+"ex": "Ze schildert elke zondag.",
+"exr": "Она рисует красками каждое воскресенье."
+},
+{
+"w": "fotograferen",
+"tr": "фотографировать",
+"ex": "Ik fotografeer graag oude gebouwen.",
+"exr": "Я люблю фотографировать старые здания."
+},
+{
+"w": "de camera",
+"tr": "фотоаппарат, камера",
+"ex": "Neem je camera mee naar de reis.",
+"exr": "Возьми камеру в поездку."
+},
+{
+"w": "lezen",
+"tr": "читать",
+"ex": "Ik lees elke avond een uur.",
+"exr": "Я читаю каждый вечер по часу."
+},
+{
+"w": "schrijven",
+"tr": "писать",
+"ex": "Hij schrijft een lange brief.",
+"exr": "Он пишет длинное письмо."
+},
+{
+"w": "zingen",
+"tr": "петь",
+"ex": "Wij zingen samen kerstliedjes.",
+"exr": "Мы вместе поём рождественские песни."
+},
+{
+"w": "dansen",
+"tr": "танцевать",
+"ex": "Zullen we dansen?",
+"exr": "Потанцуем?"
+},
+{
+"w": "koken",
+"tr": "готовить",
+"ex": "Ik kook graag voor vrienden.",
+"exr": "Я люблю готовить для друзей."
+},
+{
+"w": "bakken",
+"tr": "печь, жарить",
+"ex": "Zij bakt elke week brood.",
+"exr": "Она каждую неделю печёт хлеб."
+},
+{
+"w": "tuinieren",
+"tr": "заниматься садом",
+"ex": "In de lente begin ik met tuinieren.",
+"exr": "Весной я начинаю заниматься садом."
+},
+{
+"w": "puzzelen",
+"tr": "собирать пазлы; разгадывать",
+"ex": "Met kerst puzzelen we graag.",
+"exr": "На Рождество мы любим собирать пазлы."
+},
+{
+"w": "het bordspel",
+"tr": "настольная игра",
+"ex": "Zullen we een bordspel spelen?",
+"exr": "Сыграем в настольную игру?"
+},
+{
+"w": "het kaartspel",
+"tr": "карточная игра",
+"ex": "Wij spelen vaak een kaartspel.",
+"exr": "Мы часто играем в карты."
+},
+{
+"w": "de gitaar",
+"tr": "гитара",
+"ex": "Hij speelt gitaar in een band.",
+"exr": "Он играет на гитаре в группе."
+},
+{
+"w": "de piano",
+"tr": "пианино",
+"ex": "Onze buurvrouw geeft pianoles.",
+"exr": "Наша соседка даёт уроки фортепиано."
+},
+{
+"w": "het instrument",
+"tr": "инструмент (музыкальный)",
+"ex": "Welk instrument speel jij?",
+"exr": "На каком инструменте ты играешь?"
+},
+{
+"w": "het toneel",
+"tr": "театр, сцена",
+"ex": "Mijn zus speelt op het toneel.",
+"exr": "Моя сестра играет на сцене."
+},
+{
+"w": "de voorstelling",
+"tr": "представление, спектакль",
+"ex": "De voorstelling begint om acht uur.",
+"exr": "Спектакль начинается в восемь."
+},
+{
+"w": "het vrijwilligerswerk",
+"tr": "волонтёрство",
+"ex": "Hij doet vrijwilligerswerk bij de voedselbank.",
+"exr": "Он занимается волонтёрством в продуктовом банке."
+},
+{
+"w": "het dier",
+"tr": "животное",
+"ex": "Welk dier vind jij het mooist?",
+"exr": "Какое животное тебе нравится больше всего?"
+},
+{
+"w": "het huisdier",
+"tr": "домашнее животное",
+"ex": "Wij hebben geen huisdier.",
+"exr": "У нас нет домашнего животного."
+},
+{
+"w": "het paard",
+"tr": "лошадь",
+"ex": "Het paard galoppeert door de wei.",
+"exr": "Лошадь скачет по лугу."
+},
+{
+"w": "de koe",
+"tr": "корова",
+"ex": "De koeien staan in de wei.",
+"exr": "Коровы стоят на лугу."
+},
+{
+"w": "het schaap",
+"tr": "овца",
+"ex": "De schapen lopen op de dijk.",
+"exr": "Овцы пасутся на дамбе."
+},
+{
+"w": "het varken",
+"tr": "свинья",
+"ex": "Het varken zit in de stal.",
+"exr": "Свинья в стойле."
+},
+{
+"w": "de kip",
+"tr": "курица",
+"ex": "De kippen leggen elke dag eieren.",
+"exr": "Куры каждый день несут яйца."
+},
+{
+"w": "het ei",
+"tr": "яйцо",
+"ex": "Ik bak een ei voor het ontbijt.",
+"exr": "Я жарю яйцо на завтрак."
+},
+{
+"w": "de eend",
+"tr": "утка",
+"ex": "De eenden zwemmen in de gracht.",
+"exr": "Утки плавают в канале."
+},
+{
+"w": "de zwaan",
+"tr": "лебедь",
+"ex": "Een zwaan zwemt over het meer.",
+"exr": "Лебедь плывёт по озеру."
+},
+{
+"w": "de vogel",
+"tr": "птица",
+"ex": "Een vogel zit op het dak.",
+"exr": "Птица сидит на крыше."
+},
+{
+"w": "de mus",
+"tr": "воробей",
+"ex": "De mussen eten de broodkruimels.",
+"exr": "Воробьи едят хлебные крошки."
+},
+{
+"w": "de uil",
+"tr": "сова",
+"ex": "De uil roept in het bos.",
+"exr": "Сова ухает в лесу."
+},
+{
+"w": "de vis",
+"tr": "рыба",
+"ex": "Ik eet graag vis op vrijdag.",
+"exr": "Я люблю есть рыбу по пятницам."
+},
+{
+"w": "de zeehond",
+"tr": "тюлень",
+"ex": "Bij Texel zie je veel zeehonden.",
+"exr": "У Тексела видно много тюленей."
+},
+{
+"w": "de vos",
+"tr": "лиса",
+"ex": "De vos sluipt door de tuin.",
+"exr": "Лиса крадётся по саду."
+},
+{
+"w": "de haas",
+"tr": "заяц",
+"ex": "Een haas rent over het veld.",
+"exr": "Заяц бежит по полю."
+},
+{
+"w": "het konijn",
+"tr": "кролик",
+"ex": "Het konijn eet een wortel.",
+"exr": "Кролик ест морковку."
+},
+{
+"w": "de egel",
+"tr": "ёж",
+"ex": "Een egel slaapt in de winter.",
+"exr": "Ёж зимой спит."
+},
+{
+"w": "de muis",
+"tr": "мышь",
+"ex": "Er zit een muis in de kelder.",
+"exr": "В подвале сидит мышь."
+},
+{
+"w": "de vlinder",
+"tr": "бабочка",
+"ex": "Een vlinder landt op de bloem.",
+"exr": "Бабочка садится на цветок."
+},
+{
+"w": "de bij",
+"tr": "пчела",
+"ex": "De bijen maken honing.",
+"exr": "Пчёлы делают мёд."
+},
+{
+"w": "de vlieg",
+"tr": "муха",
+"ex": "Er zit een vlieg in de kamer.",
+"exr": "В комнате муха."
+},
+{
+"w": "de mier",
+"tr": "муравей",
+"ex": "De mieren lopen over de tafel.",
+"exr": "Муравьи бегут по столу."
+},
+{
+"w": "de dierenarts",
+"tr": "ветеринар",
+"ex": "Ik ga met de kat naar de dierenarts.",
+"exr": "Я иду с кошкой к ветеринару."
+},
+{
+"w": "de riem",
+"tr": "поводок; ремень",
+"ex": "Doe de hond aan de riem.",
+"exr": "Надень на собаку поводок."
+},
+{
+"w": "blaffen",
+"tr": "лаять",
+"ex": "De hond blaft naar de postbode.",
+"exr": "Собака лает на почтальона."
+},
+{
+"w": "miauwen",
+"tr": "мяукать",
+"ex": "De kat miauwt voor de deur.",
+"exr": "Кошка мяукает у двери."
+},
+{
+"w": "de dierentuin",
+"tr": "зоопарк",
+"ex": "Wij gaan zaterdag naar de dierentuin.",
+"exr": "В субботу мы идём в зоопарк."
+},
+{
+"w": "de breinaald",
+"tr": "спица",
+"ex": "Ik heb nieuwe breinaalden gekocht.",
+"exr": "Я купил новые спицы."
+},
+{
+"w": "de haaknaald",
+"tr": "крючок (для вязания)",
+"ex": "Deze haaknaald is te dik.",
+"exr": "Этот крючок слишком толстый."
+},
+{
+"w": "het garen",
+"tr": "пряжа, нитки",
+"ex": "Het garen is heel zacht.",
+"exr": "Пряжа очень мягкая."
+},
+{
+"w": "de bol wol",
+"tr": "клубок шерсти",
+"ex": "Er ligt een bol wol op de bank.",
+"exr": "На диване лежит клубок шерсти."
+},
+{
+"w": "de steek",
+"tr": "петля; стежок",
+"ex": "Ik ben een steek kwijtgeraakt.",
+"exr": "Я потеряла петлю."
+},
+{
+"w": "het patroon",
+"tr": "узор; выкройка",
+"ex": "Dit patroon is makkelijk te volgen.",
+"exr": "Этот узор легко повторить."
+},
+{
+"w": "het breipatroon",
+"tr": "схема вязания",
+"ex": "Ze volgt een breipatroon uit een tijdschrift.",
+"exr": "Она вяжет по схеме из журнала."
+},
+{
+"w": "recht (лицевая петля)",
+"tr": "лицевая петля",
+"ex": "Brei eerst vijf steken recht.",
+"exr": "Сначала свяжи пять петель лицевыми."
+},
+{
+"w": "averechts",
+"tr": "изнаночный",
+"ex": "Het averechtse deel ligt aan de binnenkant.",
+"exr": "Изнаночная сторона — внутри."
+},
+{
+"w": "de naald",
+"tr": "игла",
+"ex": "Deze naald is te dik.",
+"exr": "Эта игла слишком толстая."
+},
+{
+"w": "naaien",
+"tr": "шить",
+"ex": "Ze naait een jurk voor haar nichtje.",
+"exr": "Она шьёт платье для племянницы."
+},
+{
+"w": "borduren",
+"tr": "вышивать",
+"ex": "Mijn oma borduurde mooie kussens.",
+"exr": "Моя бабушка вышивала красивые подушки."
+},
+{
+"w": "de trui",
+"tr": "свитер",
+"ex": "De trui is gebreid van schapenwol.",
+"exr": "Свитер связан из овечьей шерсти."
+},
+{
+"w": "de sokken",
+"tr": "носки",
+"ex": "Warme sokken zijn fijn in de winter.",
+"exr": "Тёплые носки приятны зимой."
+},
+{
+"w": "het knoopje",
+"tr": "пуговица",
+"ex": "Er ontbreekt een knoopje.",
+"exr": "Не хватает пуговицы."
+},
+{
+"w": "de rits",
+"tr": "молния (застёжка)",
+"ex": "De rits van mijn jas is stuk.",
+"exr": "Молния на куртке сломана."
+},
+{
+"w": "de stof",
+"tr": "ткань",
+"ex": "Deze stof voelt zacht aan.",
+"exr": "Эта ткань на ощупь мягкая."
+},
+{
+"w": "de maat",
+"tr": "размер, мерка",
+"ex": "Welke maat heb je?",
+"exr": "Какой у тебя размер?"
+},
+{
+"w": "passen",
+"tr": "подходить, быть впору",
+"ex": "Deze muts past precies.",
+"exr": "Эта шапка в самый раз."
+},
+{
+"w": "het kleurtje",
+"tr": "цвет, оттенок",
+"ex": "Wat een mooi kleurtje!",
+"exr": "Какой красивый оттенок!"
+},
+{
+"w": "de reiziger",
+"tr": "путешественник",
+"ex": "De reizigers wachten op het perron.",
+"exr": "Путешественники ждут на платформе."
+},
+{
+"w": "de toerist",
+"tr": "турист",
+"ex": "Veel toeristen bezoeken de grachten.",
+"exr": "Много туристов посещают каналы."
+},
+{
+"w": "de bezienswaardigheid",
+"tr": "достопримечательность",
+"ex": "Wat zijn de belangrijkste bezienswaardigheden?",
+"exr": "Какие главные достопримечательности?"
+},
+{
+"w": "de reisgids",
+"tr": "путеводитель; гид",
+"ex": "Ik lees de reisgids in de trein.",
+"exr": "Я читаю путеводитель в поезде."
+},
+{
+"w": "de plattegrond",
+"tr": "план города, карта",
+"ex": "Op de plattegrond staat het museum.",
+"exr": "На плане города отмечен музей."
+},
+{
+"w": "de route",
+"tr": "маршрут",
+"ex": "Wat is de mooiste route?",
+"exr": "Какой маршрут самый красивый?"
+},
+{
+"w": "de wandeling",
+"tr": "прогулка",
+"ex": "We maken een lange wandeling.",
+"exr": "Мы совершаем долгую прогулку."
+},
+{
+"w": "het uitzicht",
+"tr": "вид",
+"ex": "Vanaf de toren heb je een mooi uitzicht.",
+"exr": "С башни открывается красивый вид."
+},
+{
+"w": "de toren",
+"tr": "башня",
+"ex": "De toren is bijna honderd meter hoog.",
+"exr": "Башня почти сто метров высотой."
+},
+{
+"w": "het kasteel",
+"tr": "замок",
+"ex": "Het kasteel is open voor bezoekers.",
+"exr": "Замок открыт для посетителей."
+},
+{
+"w": "het paleis",
+"tr": "дворец",
+"ex": "Het koninklijk paleis staat op de Dam.",
+"exr": "Королевский дворец стоит на площади Дам."
+},
+{
+"w": "de kerk",
+"tr": "церковь",
+"ex": "De kerk is vierhonderd jaar oud.",
+"exr": "Церкви четыреста лет."
+},
+{
+"w": "de kathedraal",
+"tr": "собор",
+"ex": "De kathedraal is prachtig verlicht.",
+"exr": "Собор великолепно освещён."
+},
+{
+"w": "het klooster",
+"tr": "монастырь",
+"ex": "Het klooster ligt in de bergen.",
+"exr": "Монастырь стоит в горах."
+},
+{
+"w": "de ruïne",
+"tr": "руины",
+"ex": "De ruïne is een populaire fotoplek.",
+"exr": "Руины — популярное место для фото."
+},
+{
+"w": "de oude stad",
+"tr": "старый город",
+"ex": "In de oude stad zijn smalle straatjes.",
+"exr": "В старом городе узкие улочки."
+},
+{
+"w": "het stadscentrum",
+"tr": "центр города",
+"ex": "Het stadscentrum is autovrij.",
+"exr": "Центр города закрыт для машин."
+},
+{
+"w": "het strand",
+"tr": "пляж",
+"ex": "Op het strand waait het altijd.",
+"exr": "На пляже всегда дует ветер."
+},
+{
+"w": "de duinen",
+"tr": "дюны",
+"ex": "Wij wandelen door de duinen.",
+"exr": "Мы гуляем по дюнам."
+},
+{
+"w": "de zee",
+"tr": "море",
+"ex": "De zee is vandaag onrustig.",
+"exr": "Сегодня море неспокойно."
+},
+{
+"w": "het meer",
+"tr": "озеро",
+"ex": "We zwemmen in het meer.",
+"exr": "Мы купаемся в озере."
+},
+{
+"w": "de berg",
+"tr": "гора",
+"ex": "We gaan op wintersport naar de bergen.",
+"exr": "Мы едем в горы кататься на лыжах."
+},
+{
+"w": "het bos",
+"tr": "лес",
+"ex": "In het bos ruikt het naar dennen.",
+"exr": "В лесу пахнет хвоей."
+},
+{
+"w": "het eiland",
+"tr": "остров",
+"ex": "Je neemt de veerboot naar het eiland.",
+"exr": "На остров плывут на пароме."
+},
+{
+"w": "de veerboot",
+"tr": "паром",
+"ex": "De veerboot vaart elk uur.",
+"exr": "Паром ходит каждый час."
+},
+{
+"w": "het vliegveld",
+"tr": "аэропорт (небольшой)",
+"ex": "Het vliegveld ligt buiten de stad.",
+"exr": "Аэропорт находится за городом."
+},
+{
+"w": "de vlucht",
+"tr": "рейс, полёт",
+"ex": "Onze vlucht is vertraagd.",
+"exr": "Наш рейс задерживается."
+},
+{
+"w": "de instapkaart",
+"tr": "посадочный талон",
+"ex": "Houd uw instapkaart bij de hand.",
+"exr": "Держите посадочный талон под рукой."
+},
+{
+"w": "de douane",
+"tr": "таможня",
+"ex": "Bij de douane moet je je paspoort laten zien.",
+"exr": "На таможне нужно показать паспорт."
+},
+{
+"w": "het paspoort",
+"tr": "паспорт",
+"ex": "Mijn paspoort is nog geldig.",
+"exr": "Мой паспорт ещё действителен."
+},
+{
+"w": "het visum",
+"tr": "виза",
+"ex": "Voor dit land heb je een visum nodig.",
+"exr": "Для этой страны нужна виза."
+},
+{
+"w": "de koffer",
+"tr": "чемодан",
+"ex": "Mijn koffer is te zwaar.",
+"exr": "Мой чемодан слишком тяжёлый."
+},
+{
+"w": "de rugzak",
+"tr": "рюкзак",
+"ex": "Hij reist alleen met een rugzak.",
+"exr": "Он путешествует только с рюкзаком."
+},
+{
+"w": "inpakken",
+"tr": "упаковывать вещи",
+"ex": "Ik moet morgen nog inpakken.",
+"exr": "Мне завтра ещё нужно собирать вещи."
+},
+{
+"w": "het hotel",
+"tr": "отель",
+"ex": "Het hotel ligt vlak bij het station.",
+"exr": "Отель находится рядом с вокзалом."
+},
+{
+"w": "de kamer",
+"tr": "комната, номер",
+"ex": "Heeft u nog een kamer vrij?",
+"exr": "У вас есть свободный номер?"
+},
+{
+"w": "de receptie",
+"tr": "стойка регистрации",
+"ex": "Vraag het even bij de receptie.",
+"exr": "Спроси на ресепшене."
+},
+{
+"w": "inchecken",
+"tr": "регистрироваться",
+"ex": "Je kunt vanaf drie uur inchecken.",
+"exr": "Заселиться можно с трёх часов."
+},
+{
+"w": "uitchecken",
+"tr": "выселяться",
+"ex": "Wij checken morgen om tien uur uit.",
+"exr": "Мы выезжаем завтра в десять."
+},
+{
+"w": "de reservering",
+"tr": "бронь",
+"ex": "Ik heb een reservering op naam Murmuridis.",
+"exr": "У меня бронь на фамилию Мурмуридис."
+},
+{
+"w": "de kassa (билетная)",
+"tr": "билетная касса",
+"ex": "De kassa sluit om vijf uur.",
+"exr": "Касса закрывается в пять."
+},
+{
+"w": "de rondleiding",
+"tr": "экскурсия",
+"ex": "Er is een rondleiding om twee uur.",
+"exr": "Экскурсия в два часа."
+},
+{
+"w": "de ingang",
+"tr": "вход",
+"ex": "De ingang is om de hoek.",
+"exr": "Вход за углом."
+},
+{
+"w": "de uitgang",
+"tr": "выход",
+"ex": "Waar is de uitgang?",
+"exr": "Где выход?"
+},
+{
+"w": "de wc",
+"tr": "туалет",
+"ex": "Waar is de wc, alstublieft?",
+"exr": "Где туалет, пожалуйста?"
+},
+{
+"w": "het souvenir",
+"tr": "сувенир",
+"ex": "Ik koop een souvenir voor mijn zus.",
+"exr": "Я куплю сувенир для сестры."
+},
+{
+"w": "de koning",
+"tr": "король",
+"ex": "De koning houdt een toespraak.",
+"exr": "Король произносит речь."
+},
+{
+"w": "de koningin",
+"tr": "королева",
+"ex": "De koningin opent het museum.",
+"exr": "Королева открывает музей."
+},
+{
+"w": "de regering",
+"tr": "правительство",
+"ex": "De regering maakt nieuwe plannen.",
+"exr": "Правительство строит новые планы."
+},
+{
+"w": "de Tweede Kamer",
+"tr": "Вторая палата (нижняя палата парламента)",
+"ex": "De Tweede Kamer stemt vandaag.",
+"exr": "Вторая палата сегодня голосует."
+},
+{
+"w": "de burgemeester",
+"tr": "бургомистр, мэр",
+"ex": "De burgemeester opent de kerstmarkt.",
+"exr": "Бургомистр открывает рождественский рынок."
+},
+{
+"w": "de provincie",
+"tr": "провинция",
+"ex": "Noord-Brabant is een provincie in het zuiden.",
+"exr": "Северный Брабант — провинция на юге."
+},
+{
+"w": "het waterschap",
+"tr": "водный совет",
+"ex": "Het waterschap zorgt voor de dijken.",
+"exr": "Водный совет следит за дамбами."
+},
+{
+"w": "de zeespiegel",
+"tr": "уровень моря",
+"ex": "De zeespiegel stijgt langzaam.",
+"exr": "Уровень моря медленно растёт."
+},
+{
+"w": "de overstroming",
+"tr": "наводнение",
+"ex": "Na de overstroming is veel veranderd.",
+"exr": "После наводнения многое изменилось."
+},
+{
+"w": "het water",
+"tr": "вода",
+"ex": "Nederland heeft veel water.",
+"exr": "В Нидерландах много воды."
+},
+{
+"w": "de sluis",
+"tr": "шлюз",
+"ex": "Het schip vaart de sluis in.",
+"exr": "Судно входит в шлюз."
+},
+{
+"w": "de windmolen",
+"tr": "ветряная мельница",
+"ex": "Een windmolen maalt het koren.",
+"exr": "Ветряная мельница мелет зерно."
+},
+{
+"w": "de klomp",
+"tr": "деревянный башмак",
+"ex": "Oude klompen zijn nu souvenirs.",
+"exr": "Старые деревянные башмаки теперь сувениры."
+},
+{
+"w": "de kaasmarkt",
+"tr": "сырный рынок",
+"ex": "De kaasmarkt trekt veel toeristen.",
+"exr": "Сырный рынок привлекает много туристов."
+},
+{
+"w": "de bloembol",
+"tr": "цветочная луковица",
+"ex": "In de herfst plant ik bloembollen.",
+"exr": "Осенью я сажаю цветочные луковицы."
+},
+{
+"w": "het bloemenveld",
+"tr": "цветочное поле",
+"ex": "De bloemenvelden zijn in april prachtig.",
+"exr": "Цветочные поля в апреле великолепны."
+},
+{
+"w": "de grachtengordel",
+"tr": "пояс каналов",
+"ex": "De grachtengordel staat op de werelderfgoedlijst.",
+"exr": "Пояс каналов входит в список всемирного наследия."
+},
+{
+"w": "het grachtenpand",
+"tr": "дом на канале",
+"ex": "Een grachtenpand is vaak smal en hoog.",
+"exr": "Дом на канале часто узкий и высокий."
+},
+{
+"w": "het volkslied",
+"tr": "гимн",
+"ex": "Bij de wedstrijd zingen ze het volkslied.",
+"exr": "Перед матчем поют гимн."
+},
+{
+"w": "de vlag",
+"tr": "флаг",
+"ex": "Op Koningsdag hangt de vlag uit.",
+"exr": "В День короля вывешивают флаг."
+},
+{
+"w": "de feestdag",
+"tr": "праздничный день",
+"ex": "Tweede kerstdag is een feestdag.",
+"exr": "Второй день Рождества — праздничный день."
+},
+{
+"w": "Koningsdag",
+"tr": "День короля",
+"ex": "Op Koningsdag is er een vrijmarkt.",
+"exr": "В День короля проходит свободный рынок."
+},
+{
+"w": "de vrijmarkt",
+"tr": "блошиный рынок (свободная торговля)",
+"ex": "Op de vrijmarkt verkoop ik oude boeken.",
+"exr": "На свободном рынке я продаю старые книги."
+},
+{
+"w": "Sinterklaas",
+"tr": "Синтерклаас",
+"ex": "Sinterklaas komt in november met de boot.",
+"exr": "Синтерклаас приезжает в ноябре на корабле."
+},
+{
+"w": "de pakjesavond",
+"tr": "вечер подарков (5 декабря)",
+"ex": "Op pakjesavond krijgen de kinderen cadeautjes.",
+"exr": "В вечер подарков дети получают подарки."
+},
+{
+"w": "de pepernoot",
+"tr": "пеперноот (имбирное печенье)",
+"ex": "Met Sinterklaas eten we pepernoten.",
+"exr": "На Синтерклааса мы едим пеперноты."
+},
+{
+"w": "de speculaas",
+"tr": "спекулос (пряник)",
+"ex": "Speculaas is koek met kruiden.",
+"exr": "Спекулос — это пряное печенье."
+},
+{
+"w": "de hagelslag",
+"tr": "шоколадная посыпка",
+"ex": "Hagelslag op brood is typisch Nederlands.",
+"exr": "Хлеб с посыпкой — типично по-голландски."
+},
+{
+"w": "de vla",
+"tr": "ванильный пудинг (vla)",
+"ex": "Als toetje eten we vla.",
+"exr": "На десерт мы едим vla — ванильный пудинг."
+},
+{
+"w": "de poffertjes",
+"tr": "поффертье (мини-панкейки)",
+"ex": "Poffertjes eet je met poedersuiker.",
+"exr": "Поффертьес едят с сахарной пудрой."
+},
+{
+"w": "de frikandel",
+"tr": "фрикандель",
+"ex": "Een frikandel speciaal is een snack.",
+"exr": "Фрикандель «спесиаль» — это снек."
+},
+{
+"w": "de patat",
+"tr": "картофель фри",
+"ex": "Wij halen patat bij de snackbar.",
+"exr": "Мы берём картошку фри в снек-баре."
+},
+{
+"w": "de bitterbal",
+"tr": "биттербаллен (шарик во фритюре)",
+"ex": "Bij het bier hoort een bitterbal.",
+"exr": "К пиву подают биттербаллен."
+},
+{
+"w": "de snackbar",
+"tr": "снек-бар",
+"ex": "De snackbar is tot middernacht open.",
+"exr": "Снек-бар открыт до полуночи."
+},
+{
+"w": "het café",
+"tr": "кафе, бар",
+"ex": "We drinken iets in een café.",
+"exr": "Мы выпьем что-нибудь в кафе."
+},
+{
+"w": "de borrel",
+"tr": "напиток с друзьями; выпивка",
+"ex": "Na het werk gaan we een borrel drinken.",
+"exr": "После работы мы идём выпить."
+},
+{
+"w": "het terras",
+"tr": "терраса",
+"ex": "Als de zon schijnt, zit iedereen op het terras.",
+"exr": "Когда светит солнце, все сидят на террасе."
+},
+{
+"w": "de Gouden Eeuw",
+"tr": "Золотой век",
+"ex": "In de Gouden Eeuw was Nederland erg rijk.",
+"exr": "В Золотой век Нидерланды были очень богаты."
+},
+{
+"w": "de schilder",
+"tr": "художник",
+"ex": "Rembrandt was een beroemde schilder.",
+"exr": "Рембрандт был знаменитым художником."
+},
+{
+"w": "de kunstenaar",
+"tr": "художник, артист",
+"ex": "De kunstenaar maakt een nieuw werk.",
+"exr": "Художник создаёт новую работу."
+},
+{
+"w": "het kunstwerk",
+"tr": "произведение искусства",
+"ex": "Dit kunstwerk is erg oud.",
+"exr": "Это произведение искусства очень старое."
+},
+{
+"w": "de schrijver",
+"tr": "писатель",
+"ex": "Hij is een bekende schrijver.",
+"exr": "Он известный писатель."
+},
+{
+"w": "de dichter",
+"tr": "поэт",
+"ex": "De dichter leest zijn gedicht voor.",
+"exr": "Поэт читает своё стихотворение."
+},
+{
+"w": "het gedicht",
+"tr": "стихотворение",
+"ex": "Zij schrijft een gedicht voor haar moeder.",
+"exr": "Она пишет стихотворение для мамы."
+},
+{
+"w": "de legende",
+"tr": "легенда",
+"ex": "Er is een legende over dit kasteel.",
+"exr": "Об этом замке есть легенда."
+},
+{
+"w": "het sprookje",
+"tr": "сказка",
+"ex": "Het sprookje gaat over een koning.",
+"exr": "Сказка о короле."
+},
+{
+"w": "de traditie",
+"tr": "традиция",
+"ex": "Het is een mooie traditie.",
+"exr": "Это красивая традиция."
+},
+{
+"w": "het gebruik (traditie)",
+"tr": "обычай",
+"ex": "Dit gebruik bestaat al eeuwen.",
+"exr": "Этот обычай существует веками."
+},
+{
+"w": "de eeuw",
+"tr": "век",
+"ex": "Het huis is uit de zeventiende eeuw.",
+"exr": "Дом из семнадцатого века."
+},
+{
+"w": "het jaartal",
+"tr": "год (дата)",
+"ex": "Het jaartal staat boven de deur.",
+"exr": "Год указан над дверью."
+},
+{
+"w": "de oorlog",
+"tr": "война",
+"ex": "Na de oorlog werd de stad herbouwd.",
+"exr": "После войны город отстроили."
+},
+{
+"w": "de vrede",
+"tr": "мир",
+"ex": "Iedereen wil vrede.",
+"exr": "Все хотят мира."
+},
+{
+"w": "de bevrijding",
+"tr": "освобождение",
+"ex": "De bevrijding wordt elk jaar herdacht.",
+"exr": "Освобождение отмечают каждый год."
+},
+{
+"w": "de herdenking",
+"tr": "памятная церемония",
+"ex": "Om acht uur is er twee minuten stilte tijdens de herdenking.",
+"exr": "В восемь на церемонии минута молчания."
+},
+{
+"w": "het monument",
+"tr": "памятник",
+"ex": "Het monument staat op de Dam.",
+"exr": "Памятник стоит на площади Дам."
+},
+{
+"w": "het standbeeld",
+"tr": "статуя",
+"ex": "Voor het station staat een standbeeld.",
+"exr": "Перед вокзалом стоит статуя."
+},
+{
+"w": "de uitvinding",
+"tr": "изобретение",
+"ex": "De fiets was een belangrijke uitvinding.",
+"exr": "Велосипед был важным изобретением."
+},
+{
+"w": "de ontdekking",
+"tr": "открытие",
+"ex": "Dat was een grote ontdekking.",
+"exr": "Это было большое открытие."
+},
+{
+"w": "de handel",
+"tr": "торговля",
+"ex": "De handel bracht rijkdom naar de stad.",
+"exr": "Торговля принесла городу богатство."
+},
+{
+"w": "de koopman",
+"tr": "купец",
+"ex": "De koopman verkoopt specerijen.",
+"exr": "Купец продаёт пряности."
+},
+{
+"w": "de specerij",
+"tr": "пряность",
+"ex": "Nederland handelde vroeger in specerijen.",
+"exr": "Нидерланды раньше торговали пряностями."
+},
+{
+"w": "het erfgoed",
+"tr": "наследие",
+"ex": "Dit gebouw is cultureel erfgoed.",
+"exr": "Это здание — культурное наследие."
+},
+{
+"w": "het ambacht",
+"tr": "ремесло",
+"ex": "Klompen maken is een oud ambacht.",
+"exr": "Изготовление деревянных башмаков — старое ремесло."
+},
+{
+"w": "de streek",
+"tr": "регион, край",
+"ex": "Deze streek is bekend om de kaas.",
+"exr": "Этот край известен сыром."
+},
+{
+"w": "de volkscultuur",
+"tr": "народная культура",
+"ex": "De volkscultuur leeft nog in dorpen.",
+"exr": "Народная культура ещё жива в деревнях."
+},
+{
+"w": "het dialect",
+"tr": "диалект",
+"ex": "In Brabant spreken mensen een zacht dialect.",
+"exr": "В Брабанте говорят на мягком диалекте."
+},
+{
+"w": "de gastvrijheid",
+"tr": "гостеприимство",
+"ex": "De gastvrijheid hier is hartelijk.",
+"exr": "Здешнее гостеприимство сердечное."
+},
+{
+"w": "nuchter",
+"tr": "трезвый; практичный (о характере)",
+"ex": "Nederlanders zijn vaak nuchter.",
+"exr": "Голландцы часто рассудительны и практичны."
+},
+{
+"w": "direct",
+"tr": "прямой",
+"ex": "Nederlanders zijn heel direct.",
+"exr": "Голландцы очень прямолинейны."
+},
+{
+"w": "zuinig",
+"tr": "бережливый",
+"ex": "Zij zijn zuinig met energie.",
+"exr": "Они бережливы с энергией."
 }
 ]
