@@ -35,6 +35,10 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("battery", true)
         set(v) = sp.edit().putBoolean("battery", v).apply()
 
+    var swipeUnlock: Boolean
+        get() = sp.getBoolean("swipeUnlock", true)
+        set(v) = sp.edit().putBoolean("swipeUnlock", v).apply()
+
     var doubleTap: Boolean
         get() = sp.getBoolean("doubleTap", true)
         set(v) = sp.edit().putBoolean("doubleTap", v).apply()

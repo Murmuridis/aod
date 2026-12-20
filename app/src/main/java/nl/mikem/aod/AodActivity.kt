@@ -2892,8 +2892,24 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
         ))
 
+        var swiped = false
         val detector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onDown(e: MotionEvent): Boolean = true
+            override fun onDown(e: MotionEvent): Boolean {
+                swiped = false
+                return true
+            }
+            override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dx: Float, dy: Float): Boolean {
+                if (e1 == null || swiped || !(p.swipeUnlock || isPreview)) return false
+                val up = e1.y - e2.y
+                val side = Math.abs(e2.x - e1.x)
+                // свайп вверх, начатый в нижней половине экрана, почти вертикальный
+                if (e1.y > root.height * 0.45f && up > dp(110f) && up > side * 1.5f) {
+                    swiped = true
+                    unlock()
+                    return true
+                }
+                return false
+            }
             override fun onDoubleTap(e: MotionEvent): Boolean {
                 if (p.doubleTap || isPreview) unlock()
                 return true

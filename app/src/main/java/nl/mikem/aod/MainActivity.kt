@@ -592,6 +592,7 @@ class MainActivity : AppCompatActivity() {
         switch(screen, "День, дата, погода и заряд — одной строкой над часами", p.compactTop) { p.compactTop = it }
         switch(screen, "Показывать заряд батареи", p.showBattery) { p.showBattery = it }
         switch(screen, "Двойное касание — разблокировать", p.doubleTap) { p.doubleTap = it }
+        switch(screen, "Свайп снизу вверх — разблокировать", p.swipeUnlock) { p.swipeUnlock = it }
         switch(screen, "Гасить в кармане (датчик приближения)", p.pocket) { p.pocket = it }
         screen.addView(hint("На многих Samsung датчик приближения ошибается и гасит AOD — поэтому по умолчанию выключено."))
 
