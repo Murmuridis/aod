@@ -2,7 +2,7 @@
 {
 "w": "het voornemen",
 "tr": "решение, намерение",
-"ex": "Mijn goede voornemen is elke dag Nederlands oefenen.",
+"ex": "Mijn goede voornemen is om elke dag Nederlands te oefenen.",
 "exr": "Моё решение: заниматься голландским каждый день."
 },
 {
@@ -44,8 +44,8 @@
 {
 "w": "de wens",
 "tr": "желание, пожелание",
-"ex": "Mijn beste wensen voor het nieuwe jaar!",
-"exr": "Мои наилучшие пожелания на новый год!"
+"ex": "De beste wensen voor het nieuwe jaar!",
+"exr": "Наилучшие пожелания на новый год!"
 },
 {
 "w": "de afspraak",
@@ -266,13 +266,13 @@
 {
 "w": "het doel",
 "tr": "цель",
-"ex": "Mijn doel is het A2-examen halen.",
+"ex": "Mijn doel is om het A2-examen te halen.",
 "exr": "Моя цель — сдать экзамен A2."
 },
 {
 "w": "de vooruitgang",
 "tr": "прогресс",
-"ex": "Je maakt goede vooruitgang!",
+"ex": "Je boekt goede vooruitgang!",
 "exr": "Ты делаешь хорошие успехи!"
 },
 {
@@ -302,8 +302,8 @@
 {
 "w": "het gezelschap",
 "tr": "компания (общество)",
-"ex": "Dank voor het gezellige gezelschap.",
-"exr": "Спасибо за приятную компанию."
+"ex": "Hij is altijd in gezelschap van zijn hond.",
+"exr": "Он всегда в компании своей собаки."
 },
 {
 "w": "gezellig",
@@ -350,8 +350,8 @@
 {
 "w": "echter",
 "tr": "однако",
-"ex": "Ik wil komen, echter ik heb weinig tijd.",
-"exr": "Я хочу прийти, однако у меня мало времени."
+"ex": "Ik wil graag komen, ik heb echter weinig tijd.",
+"exr": "Я бы хотел прийти, однако у меня мало времени."
 },
 {
 "w": "namelijk",
@@ -398,8 +398,8 @@
 {
 "w": "tenminste",
 "tr": "по крайней мере",
-"ex": "Probeer het tenminste eens.",
-"exr": "Попробуй хотя бы раз."
+"ex": "Je kunt het tenminste proberen.",
+"exr": "Ты можешь хотя бы попробовать."
 },
 {
 "w": "sowieso",
@@ -464,7 +464,7 @@
 {
 "w": "teleurgesteld",
 "tr": "разочарованный",
-"ex": "Hij was teleurgesteld over het nieuws.",
+"ex": "Hij was teleurgesteld door het nieuws.",
 "exr": "Он был разочарован новостью."
 },
 {
@@ -638,7 +638,7 @@
 {
 "w": "het ijs",
 "tr": "лёд; мороженое",
-"ex": "Kunnen we al schaatsen op het ijs?",
+"ex": "Kunnen we al op het ijs schaatsen?",
 "exr": "Можно ли уже кататься на коньках по льду?"
 },
 {
@@ -655,14 +655,14 @@
 },
 {
 "w": "de kerstman",
-"tr": "Дед Мороз",
+"tr": "Санта-Клаус (Рождественский дед)",
 "ex": "De kinderen wachten op de kerstman.",
 "exr": "Дети ждут Деда Мороза."
 },
 {
-"w": "de slinger",
-"tr": "гирлянда",
-"ex": "We hangen een slinger in de boom.",
+"w": "de lichtslinger",
+"tr": "гирлянда с лампочками",
+"ex": "We hangen een lichtslinger in de kerstboom.",
 "exr": "Мы вешаем гирлянду на ёлку."
 },
 {
@@ -684,16 +684,16 @@
 "exr": "Праздник длится допоздна."
 },
 {
-"w": "de goede wensen",
-"tr": "добрые пожелания",
-"ex": "Ik stuur je mijn goede wensen.",
-"exr": "Я посылаю тебе добрые пожелания."
+"w": "de nieuwjaarsreceptie",
+"tr": "новогодний приём (встреча)",
+"ex": "Morgen is de nieuwjaarsreceptie van ons bedrijf.",
+"exr": "Завтра новогодний приём в нашей компании."
 },
 {
 "w": "de kaart",
 "tr": "открытка; карта; меню",
-"ex": "Ik schrijf een kaart naar mijn familie.",
-"exr": "Я пишу открытку семье."
+"ex": "Ik stuur een kaart naar mijn familie.",
+"exr": "Я отправляю открытку своей семье."
 },
 {
 "w": "de vakantie",
@@ -752,8 +752,8 @@
 {
 "w": "de hoop",
 "tr": "надежда",
-"ex": "Ik heb goede hoop voor volgend jaar.",
-"exr": "У меня хорошие надежды на следующий год."
+"ex": "Ik heb goede hoop dat volgend jaar beter wordt.",
+"exr": "Я искренне надеюсь, что следующий год будет лучше."
 },
 {
 "w": "de vriendschap",
