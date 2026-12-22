@@ -175,13 +175,71 @@ class XmasView(ctx: Context) : View(ctx) {
         return "%02d:%02d".format(h, cal.get(Calendar.MINUTE))
     }
 
-    private fun bat(): String = if (showBattery && batLevel >= 0) "$batLevel%" else ""
+    private fun batOn(): Boolean = showBattery && batLevel >= 0
+
+    /** Ёлка-индикатор заряда: зелёная заливка поднимается снизу по уровню батареи. [base] — базовая линия текста. */
+    private fun drawBatTree(c: Canvas, cx: Float, base: Float, h: Float) {
+        val w = h * 0.78f
+        val top = base - h * 0.92f
+        val bottom = base + h * 0.08f
+        val trunkH = h * 0.12f
+        val bodyBottom = bottom - trunkH
+        fill.color = Color.parseColor("#5A3D24")
+        c.drawRect(cx - w * 0.07f, bodyBottom, cx + w * 0.07f, bottom, fill)
+        val tree = Path()
+        listOf(0.0f to 0.52f, 0.28f to 0.76f, 0.54f to 1.0f).forEach { (t0, half) ->
+            val y0 = top + (bodyBottom - top) * t0
+            val y1 = top + (bodyBottom - top) * (t0 + 0.46f).coerceAtMost(1f)
+            tree.moveTo(cx, y0)
+            tree.lineTo(cx - w * half / 2f, y1)
+            tree.lineTo(cx + w * half / 2f, y1)
+            tree.close()
+        }
+        c.save()
+        c.clipPath(tree)
+        fill.color = Color.parseColor("#1F3D2A")
+        c.drawRect(cx - w / 2f, top, cx + w / 2f, bodyBottom, fill)
+        val frac = (batLevel / 100f).coerceIn(0f, 1f)
+        fill.color = Color.parseColor("#2ECC71")
+        c.drawRect(cx - w / 2f, bodyBottom - (bodyBottom - top) * frac, cx + w / 2f, bodyBottom, fill)
+        c.restore()
+        circle(c, cx, top, h * 0.07f, Color.parseColor("#FFD24A"))
+    }
+
+    /** Как txtFit, но в конце строки — ёлка-индикатор заряда и проценты (если показ заряда включён). */
+    private fun txtFitBat(c: Canvas, t: String, cx: Float, y: Float, size: Float, color: Int, tf: Typeface,
+                          spacingPx: Float, maxW: Float) {
+        if (!batOn()) { txtFit(c, t, cx, y, size, color, tf, spacingPx, maxW); return }
+        val pct = "$batLevel%"
+        var sz = size
+        var tw = 0f; var pw = 0f; var th = 0f; var gap = 0f; var tot = 0f
+        text.typeface = tf
+        while (true) {
+            text.textSize = sz
+            text.letterSpacing = spacingPx / sz
+            th = sz * 1.15f; tw = th * 0.78f; gap = if (t.isEmpty()) 0f else sz * 0.6f
+            pw = text.measureText(pct)
+            tot = (if (t.isEmpty()) 0f else text.measureText(t)) + gap + tw + 4f + pw
+            if (tot <= maxW || sz <= 8f) break
+            sz -= 0.5f
+        }
+        text.letterSpacing = 0f
+        val start = cx - tot / 2f
+        var x = start
+        if (t.isNotEmpty()) {
+            txt(c, t, x, y, sz, color, tf, spacingPx, Paint.Align.LEFT)
+            text.textSize = sz; text.letterSpacing = spacingPx / sz
+            x += text.measureText(t) + gap
+            text.letterSpacing = 0f
+        }
+        drawBatTree(c, x + tw / 2f, y, th)
+        txt(c, pct, x + tw + 4f, y, sz, color, tf, spacingPx, Paint.Align.LEFT)
+    }
 
     private fun dateLine(pattern: String, sep: String, upper: Boolean): String {
         var d = java.text.SimpleDateFormat(pattern, ru).format(java.util.Date())
         d = if (upper) d.uppercase(ru) else d
-        val b = bat()
-        return if (b.isEmpty()) d else "$d$sep$b"
+        return d
     }
 
     private fun txt(c: Canvas, t: String, x: Float, y: Float, size: Float, color: Int, tf: Typeface,
@@ -347,7 +405,7 @@ class XmasView(ctx: Context) : View(ctx) {
 
         // часы и дата
         txt(c, timeText(), 195f, 365f, 112f, Color.parseColor("#E8E4DC"), oswald, -2f)
-        txtFit(c, dateLine("EE · d MMMM", " · ", true), 195f, 407f, 17f, Color.parseColor("#9A9488"), oswaldR, 2f, 340f)
+        txtFitBat(c, dateLine("EE · d MMMM", " · ", true), 195f, 407f, 17f, Color.parseColor("#9A9488"), oswaldR, 2f, 340f)
         drawNotifs(c, 436f, intArrayOf(gold, Color.parseColor("#7FB6C9"), red))
 
         // поздравление и отсчёт
@@ -407,7 +465,7 @@ class XmasView(ctx: Context) : View(ctx) {
         c.restore()
 
         txt(c, timeText(), 195f, 252f, 104f, cream, corm)
-        txtFit(c, dateLine("EEEE, d MMMM", " · ", false), 195f, 296f, 20f, Color.parseColor("#B5A888"), cormI, 0f, 340f)
+        txtFitBat(c, dateLine("EEEE, d MMMM", " · ", false), 195f, 296f, 20f, Color.parseColor("#B5A888"), cormI, 0f, 340f)
         drawNotifs(c, 320f, intArrayOf(gold, Color.parseColor("#C94A4A"), cream))
 
         // адвентский венок
@@ -519,7 +577,7 @@ class XmasView(ctx: Context) : View(ctx) {
         c.restore()
 
         txtFit(c, timeText(), 195f, 334f, 84f, ink, unb, 0f, 330f)
-        txtFit(c, dateLine("EE, d MMMM", " · ", true), 195f, 370f, 17f, dim, narrow, 2f, 330f)
+        txtFitBat(c, dateLine("EE, d MMMM", " · ", true), 195f, 370f, 17f, dim, narrow, 2f, 330f)
         drawNotifs(c, 394f, intArrayOf(gold, red, green))
 
         txt(c, "С Новым годом", 195f, 432f, 16f, ink, unbM)
@@ -664,7 +722,7 @@ class XmasView(ctx: Context) : View(ctx) {
 
         // часы на весь экран
         txtFit(c, timeText(), 422f, 258f, 176f, Color.parseColor("#E8E4DC"), oswald, -3f, 640f)
-        txtFit(c, dateLine("EE · d MMMM", " · ", true), 422f, 292f, 17f, Color.parseColor("#9A9488"), oswaldR, 2f, 600f)
+        txtFitBat(c, dateLine("EE · d MMMM", " · ", true), 422f, 292f, 17f, Color.parseColor("#9A9488"), oswaldR, 2f, 600f)
         txt(c, "С Новым годом!", 422f, 330f, 30f, red, font(context, "lobster.ttf"))
         txtFit(c, countdownToys(LocalDate.now()), 422f, 350f, 13f, gold, oswaldR, 3f, 600f)
 
@@ -754,7 +812,7 @@ class XmasView(ctx: Context) : View(ctx) {
             lit > 0 -> "$lit-й адвент · до Рождества " + days(toXmas)
             else -> "до Рождества " + days(toXmas)
         }
-        txtFit(c, dateLine("EEEE, d MMMM", " · ", false) + "   ·   " + sub, 422f, 232f, 19f,
+        txtFitBat(c, dateLine("EEEE, d MMMM", " · ", false) + "   ·   " + sub, 422f, 232f, 19f,
             Color.parseColor("#B5A888"), cormI, 0f, 640f)
 
         // адвентский венок в центре
@@ -845,7 +903,7 @@ class XmasView(ctx: Context) : View(ctx) {
         path.reset(); path.moveTo(664f, 300f); path.quadTo(744f, 286f, 824f, 300f); c.drawPath(path, stroke)
 
         txtFit(c, timeText(), 422f, 212f, 128f, ink, font(context, "unbounded.ttf", 300), 0f, 450f)
-        txtFit(c, dateLine("EE, d MMMM", " · ", true), 422f, 252f, 17f, dim, narrow, 2f, 440f)
+        txtFitBat(c, dateLine("EE, d MMMM", " · ", true), 422f, 252f, 17f, dim, narrow, 2f, 440f)
         txtFit(c, "С Новым годом и Рождеством!", 422f, 292f, 15f, ink, font(context, "unbounded.ttf", 500), 0f, 440f)
 
         // отсчёт одной строкой
@@ -1114,7 +1172,6 @@ class XmasView(ctx: Context) : View(ctx) {
     private fun infoLine(nl: Boolean): String {
         val parts = ArrayList<String>()
         weatherNow?.let { parts.add((Weather.temp(it) + " " + if (nl) nlWeather(it.code) else Weather.describe(it.code)).trim()) }
-        bat().takeIf { it.isNotEmpty() }?.let { parts.add(it) }
         return parts.joinToString("   ")
     }
 
@@ -1184,7 +1241,7 @@ class XmasView(ctx: Context) : View(ctx) {
                 y += 42f; txtFit(c, dateRu, 195f, y, 30f, st.dateCol, st.body, 0f, 360f)
             }
             val info = infoLine(st.nl)
-            if (info.isNotEmpty()) { y += 36f; txtFit(c, info, 195f, y, 28f, st.infoCol, st.body, 0f, 360f) }
+            if (info.isNotEmpty() || batOn()) { y += 36f; txtFitBat(c, info, 195f, y, 28f, st.infoCol, st.body, 0f, 360f) }
             y += 56f; txtFit(c, greet, 195f, y, 40f, st.greetCol, st.greetTf, 0f, 360f)
             if (greetRu.isNotEmpty()) { y += 24f; txtFit(c, greetRu, 195f, y, 19f, dim, st.body, 0f, 360f) }
             y += 32f; txtFit(c, sub, 195f, y, 26f, st.subCol, st.body, 0f, 360f)
@@ -1224,7 +1281,7 @@ class XmasView(ctx: Context) : View(ctx) {
         txtFit(c, timeText(), 422f, 176f, st.clockSize * 1.35f, st.clockCol, st.clock, 0f, 560f)
         val info = infoLine(st.nl)
         val line2 = listOf(if (st.nl) dateNl else ruDate, info).filter { it.isNotEmpty() }.joinToString("   ·   ")
-        txtFit(c, line2, 422f, 214f, 22f, st.dateCol, st.body, 0f, 600f)
+        txtFitBat(c, line2, 422f, 214f, 22f, st.dateCol, st.body, 0f, 600f)
         txtFit(c, greet + "   " + sub, 422f, 250f, 26f, st.greetCol, st.greetTf, 0f, 640f)
         if (hours.isNotEmpty()) ForecastDraw.row(c, hours, 422f, 30f, st.dateCol, st.infoCol, st.body, 16f)
     }
