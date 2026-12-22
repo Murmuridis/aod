@@ -523,6 +523,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
     private val nySaying by lazy { NyWords.saying(this) }
     private val nyFact by lazy { NyWords.fact(this) }
     private var nyDays: TextView? = null
+    private var nyTree: NyTreeView? = null
     private var nyNextTime: TextView? = null
     private var nyNextTitle: TextView? = null
     private var bentoTemp: TextView? = null
@@ -642,6 +643,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         sqNextBar = null
         weekView = null
         nyDays = null
+        nyTree = null
         nyNextTime = null
         nyNextTitle = null
         orbitView = null
@@ -1014,7 +1016,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
                 }
                 left.addView(boardAux, lpMW())
                 top.addView(left, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.START or Gravity.CENTER_VERTICAL).apply { marginStart = dp(8f).toInt() })
-                top.addView(NyTreeView(this), FrameLayout.LayoutParams(dp(120f).toInt(), dp(140f).toInt(), Gravity.END or Gravity.CENTER_VERTICAL).apply { marginEnd = dp(6f).toInt() })
+                top.addView(NyTreeView(this).also { nyTree = it; it.setLevel(batLevel, batCharging, p.showBattery) }, FrameLayout.LayoutParams(dp(120f).toInt(), dp(140f).toInt(), Gravity.END or Gravity.CENTER_VERTICAL).apply { marginEnd = dp(6f).toInt() })
                 boardRoot.addView(top, lpMW().apply { topMargin = dp(4f).toInt() })
                 boardAlarm.setPadding(pad + dp(6f).toInt(), dp(4f).toInt(), 0, 0)
                 boardRoot.addView(boardAlarm, wrap().apply { gravity = Gravity.START })
@@ -2149,6 +2151,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
         var ny = java.time.LocalDate.of(today.year + 1, 1, 1)
         val days = java.time.temporal.ChronoUnit.DAYS.between(today, ny).toInt()
         nyDays?.text = days.toString()
+        nyTree?.setLevel(batLevel, batCharging, p.showBattery)
         val ev = nextEv
         val tf = SimpleDateFormat(if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a", ru)
         nyNextTime?.text = if (ev == null) "—" else tf.format(Date(ev.begin))
@@ -2340,6 +2343,7 @@ class AodActivity : AppCompatActivity(), SensorEventListener {
                 status == BatteryManager.BATTERY_STATUS_FULL
         }
         if (::xmas.isInitialized) xmas.setBattery(batLevel, p.showBattery)
+        nyTree?.setLevel(batLevel, batCharging, p.showBattery)
         if (!p.showBattery || p.compactTop || landscape || batLevel < 0) {
             battery.visibility = View.GONE
         } else {
@@ -3545,38 +3549,72 @@ class WeekStripView(ctx: Context) : View(ctx) {
 }
 
 
-/** Маленькая ёлка с шарами и звездой. */
+/** Ёлка-индикатор заряда: зелёная заливка поднимается снизу вверх по уровню батареи. */
 class NyTreeView(ctx: Context) : View(ctx) {
     private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private var level = -1
+    private var charging = false
+    private var showPct = true
+
+    fun setLevel(l: Int, ch: Boolean, pct: Boolean) {
+        if (l != level || ch != charging || pct != showPct) {
+            level = l; charging = ch; showPct = pct
+            invalidate()
+        }
+    }
 
     override fun onDraw(c: android.graphics.Canvas) {
         val w = width.toFloat()
         val h = height.toFloat()
         val cx = w / 2
         p.style = android.graphics.Paint.Style.FILL
+        // ствол
         p.color = Color.rgb(110, 70, 30)
         c.drawRect(cx - w * 0.07f, h * 0.88f, cx + w * 0.07f, h, p)
-        p.color = Color.rgb(20, 110, 60)
-        val tiers = listOf(0.12f to 0.52f, 0.34f to 0.74f, 0.56f to 0.98f)
-        tiers.forEach { (y0, half) ->
-            val path = android.graphics.Path().apply {
-                moveTo(cx, h * (y0 - 0.1f).coerceAtLeast(0.04f))
-                lineTo(cx - w * half / 2f, h * (y0 + 0.32f))
-                lineTo(cx + w * half / 2f, h * (y0 + 0.32f))
-                close()
-            }
-            c.drawPath(path, p)
+        // силуэт ёлки из трёх ярусов
+        val tree = android.graphics.Path()
+        listOf(0.12f to 0.52f, 0.34f to 0.74f, 0.56f to 0.98f).forEach { (y0, half) ->
+            tree.moveTo(cx, h * (y0 - 0.1f).coerceAtLeast(0.04f))
+            tree.lineTo(cx - w * half / 2f, h * (y0 + 0.32f))
+            tree.lineTo(cx + w * half / 2f, h * (y0 + 0.32f))
+            tree.close()
         }
-        val balls = listOf(
+        c.save()
+        c.clipPath(tree)
+        p.color = Color.rgb(24, 52, 38)
+        c.drawRect(0f, 0f, w, h, p)
+        val top = h * 0.04f
+        val bottom = h * 0.88f
+        val frac = (if (level < 0) 1f else level / 100f).coerceIn(0f, 1f)
+        val y = bottom - (bottom - top) * frac
+        p.color = Color.rgb(46, 204, 113)
+        c.drawRect(0f, y, w, bottom, p)
+        c.restore()
+        // шары
+        listOf(
             0.50f to 0.30f to Color.rgb(230, 60, 60), 0.40f to 0.52f to Color.rgb(255, 210, 70),
             0.62f to 0.55f to Color.rgb(110, 190, 255), 0.30f to 0.76f to Color.rgb(230, 60, 60),
             0.55f to 0.74f to Color.rgb(255, 210, 70), 0.72f to 0.82f to Color.rgb(110, 190, 255),
-        )
-        balls.forEach { (xy, col) ->
+        ).forEach { (xy, col) ->
             p.color = col
-            c.drawCircle(w * xy.first, h * xy.second, w * 0.045f, p)
+            c.drawCircle(w * xy.first, h * xy.second, w * 0.04f, p)
+        }
+        // звезда: при зарядке — с ореолом
+        if (charging) {
+            p.color = Color.argb(90, 255, 210, 70)
+            c.drawCircle(cx, h * 0.05f, w * 0.12f, p)
         }
         p.color = Color.rgb(255, 210, 70)
         c.drawCircle(cx, h * 0.05f, w * 0.06f, p)
+        // проценты
+        if (showPct && level >= 0) {
+            p.color = Color.WHITE
+            p.textAlign = android.graphics.Paint.Align.CENTER
+            p.typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+            p.textSize = w * 0.2f
+            p.setShadowLayer(w * 0.03f, 0f, 0f, Color.BLACK)
+            c.drawText("$level%", cx, h * 0.665f, p)
+            p.clearShadowLayer()
+        }
     }
 }
